@@ -114,7 +114,7 @@ func launch() error {
 	if err != nil {
 		return err
 	}
-	a := &app{data: filepath.Join(data, "FlovaCutter"), cache: filepath.Join(cache, "FlovaCutter")}
+	a := &app{data: filepath.Join(data, "VideoCutter"), cache: filepath.Join(cache, "VideoCutter")}
 	a.binDir = filepath.Join(a.cache, "bin")
 	if err := os.MkdirAll(a.data, 0700); err != nil {
 		return err
@@ -155,7 +155,7 @@ func launch() error {
 	if err := os.MkdirAll(a.binDir, 0700); err != nil {
 		return fail(err)
 	}
-	a.config = settings{"flova", "best", filepath.Join(home, "Downloads", "Flova Cutter")}
+	a.config = settings{"flova", "best", filepath.Join(home, "Downloads", "Video Cutter")}
 	cfg, err := os.ReadFile(filepath.Join(a.data, "config.json"))
 	if err == nil {
 		saved := a.config
@@ -258,7 +258,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	queryToken := sameToken(r.URL.Query().Get("t"), a.Token)
 	if r.Method == "GET" && path == "/" {
 		if !queryToken {
-			http.Error(w, "Open Flova Cutter from its app icon.", 403)
+			http.Error(w, "Open Video Cutter from its app icon.", 403)
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")

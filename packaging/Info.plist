@@ -2,15 +2,15 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key>
-  <string>Flova Cutter</string>
+  <string>Video Cutter</string>
   <key>CFBundleIdentifier</key>
-  <string>app.flovacutter</string>
+  <string>app.videocutter</string>
   <key>CFBundleExecutable</key>
-  <string>flova-cutter</string>
+  <string>video-cutter</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.0.0</string>
+  <string>1.1.0</string>
   <key>LSUIElement</key>
   <true/>
   <key>LSMinimumSystemVersion</key>

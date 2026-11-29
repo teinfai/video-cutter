@@ -47,7 +47,7 @@ func (a *app) ytArgs(args ...string) []string {
 }
 
 func (a *app) prepareTools() {
-	message := "Could not get the video tools. Check your internet and reopen Flova Cutter."
+	message := "Could not get the video tools. Check your internet and reopen Video Cutter."
 	if err := a.installTools(); err != nil {
 		log.Print(err)
 	} else {

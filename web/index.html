@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flova Cutter</title>
+<title>Video Cutter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
@@ -193,14 +193,19 @@ h2.result-title { font-size: clamp(1.35rem,2.4vw,1.9rem); font-weight: 700; line
   *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
 }
 .help, .link-button, .arrow { min-height: 44px; min-width: 44px; }
-.save-block { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 22px; }
-.quality-switch { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); }
+.save-block { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.quality-row { display: flex; align-items: center; gap: 12px; }
+.quality-switch { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: var(--radius); }
 .quality-switch button { min-height: 44px; border: 0; padding: 0 12px; border-radius: 5px; background: var(--surface); color: var(--muted); font-weight: 700; font-size: .8125rem; }
 .quality-switch [aria-pressed=true] { background: var(--tint); color: var(--focus); }
-#quality-note { margin-top: 3px; color: var(--muted); font-size: .75rem; }
+#quality-beside { color: var(--muted); font-size: .75rem; }
+#quality:has([data-quality=best][aria-pressed=true]) .best-line,
+#quality:has([data-quality=fast][aria-pressed=true]) .fast-line { color: var(--text); }
 .save-line, .save-line span, .source, .status-line p { min-width: 0; overflow-wrap: anywhere; }
 #start:disabled { background: var(--muted); }
-@media (max-width:640px) { .save-block { flex-direction: column; } }
+@media (max-width:640px) {
+  .quality-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
 </style>
 </head>
 <body>
@@ -222,8 +227,8 @@ h2.result-title { font-size: clamp(1.35rem,2.4vw,1.9rem); font-weight: 700; line
 </svg>
 <header class="top">
   <div class="nav">
-    <div class="brand"><span class="mark"><svg aria-hidden="true"><use href="#i-cut"/></svg></span>Flova Cutter</div>
-    <a class="help" href="https://github.com/teinfai/flova-cutter#how-to-use" target="_blank" rel="noreferrer" id="help"><svg aria-hidden="true"><use href="#i-help"/></svg>Help</a>
+    <div class="brand"><span class="mark"><svg aria-hidden="true"><use href="#i-cut"/></svg></span>Video Cutter</div>
+    <a class="help" href="https://github.com/teinfai/video-cutter#how-to-use" target="_blank" rel="noreferrer" id="help"><svg aria-hidden="true"><use href="#i-help"/></svg>Help</a>
   </div>
 </header>
 <main>
@@ -266,11 +271,16 @@ h2.result-title { font-size: clamp(1.35rem,2.4vw,1.9rem); font-weight: 700; line
         </div>
         <div class="save-block">
           <div id="quality" hidden>
-            <div class="quality-switch" role="group" aria-label="Upload quality" aria-describedby="quality-note">
-              <button type="button" data-quality="best" aria-pressed="true">Best quality</button>
-              <button type="button" data-quality="fast" aria-pressed="false">Fast</button>
+            <div class="quality-row">
+              <div class="quality-switch" role="group" aria-label="Upload quality" aria-describedby="quality-beside">
+                <button type="button" data-quality="best" aria-pressed="true">Best quality</button>
+                <button type="button" data-quality="fast" aria-pressed="false">Fast</button>
+              </div>
+              <div id="quality-beside">
+                <p class="best-line"><strong>Best quality</strong> — Sharpest picture. Makes a new 1080p video, so it takes longer.</p>
+                <p class="fast-line"><strong>Fast</strong> — Quick. Uses YouTube's own 1080p file, so the picture is softer.</p>
+              </div>
             </div>
-            <p id="quality-note">Sharper picture, takes longer.</p>
           </div>
           <div class="save-line"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>Saves to <b id="destination"></b></span>
             <button type="button" class="link-button" id="change">Change</button>
@@ -408,7 +418,7 @@ async function api(path, body) {
     options.body = JSON.stringify(body);
   }
   const response = await fetch("/api/" + path, options).catch(error => {
-    connectionError = "Flova Cutter has closed. Open it again from its app icon.";
+    connectionError = "Video Cutter has closed. Open it again from its app icon.";
     render();
     throw error;
   });
@@ -461,7 +471,6 @@ function updateTarget() {
   $("whole-label").textContent = "Whole video (a clip every " + option.dataset.seconds + " s)";
   $("quality").hidden = target.value !== "flova";
   mark("quality",quality);
-  $("quality-note").textContent = quality === "best" ? "Sharper picture, takes longer." : "Quicker, softer picture.";
 }
 function fillTimestamp() {
   const url = videoURL(link.value);

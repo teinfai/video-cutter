@@ -1,13 +1,13 @@
-# Flova Cutter
+# Video Cutter
 
-Flova Cutter downloads a YouTube video and cuts it into MP4 files for Flova upload or model references. It runs on your computer. You can preview each finished part in your browser while the rest of the video is being cut.
+Video Cutter downloads a YouTube video and cuts it into MP4 files for Flova upload or model references. It runs on your computer. You can preview each finished part in your browser while the rest of the video is being cut.
 
 ## Download and first open
 
-Download the file for your computer from [Releases](https://github.com/teinfai/flova-cutter/releases).
+Download the file for your computer from [Releases](https://github.com/teinfai/video-cutter/releases).
 
-- **Mac (Apple silicon or Intel)**. Download `FlovaCutter-mac.zip`, unzip it, and open **Flova Cutter.app**. If macOS blocks the app, open **System Settings → Privacy & Security → Open Anyway**.
-- **Windows x64**. Download and open `FlovaCutter.exe`. If SmartScreen appears, choose **More info → Run anyway**.
+- **Mac (Apple silicon or Intel)**. Download `VideoCutter-mac.zip`, unzip it, and open **Video Cutter.app**. If macOS blocks the app, open **System Settings → Privacy & Security → Open Anyway**.
+- **Windows x64**. Download and open `VideoCutter.exe`. If SmartScreen appears, choose **More info → Run anyway**.
 
 The app opens a local page in your default browser. The first time you open it, it needs an internet connection to download and check the video tools. Start becomes available when they are ready.
 
@@ -30,18 +30,23 @@ The app opens a local page in your default browser. The first time you open it, 
 | Seedance 2.5 reference | Up to 30 seconds |
 | Kling 4.0 reference | Up to 30 seconds |
 
-Best quality makes H.264 video up to 1080p with AAC audio. Fast keeps the downloaded picture and sound and cuts at points where playback can start. If a Fast part runs longer than eight minutes, run it again with Best quality. Reference clips always use the precise cut.
+## Quality
+
+- **Best quality** — Sharpest picture. Makes a new 1080p video, so it takes longer.
+- **Fast** — Quick. Uses YouTube's own 1080p file, so the picture is softer.
+
+If a Fast part runs longer than eight minutes, run it again with Best quality. Reference clips always use the precise cut.
 
 ## Where files go
 
-By default, each video gets a folder named after its title inside **Downloads → Flova Cutter**. Cutting the same video again creates a numbered folder. The result shows the full path. The app remembers your target, upload quality, and save folder.
+By default, each video gets a folder named after its title inside **Downloads → Video Cutter**. Cutting the same video again creates a numbered folder. The result shows the full path. The app remembers your target, upload quality, and save folder.
 
 ## Troubleshooting
 
 - **YouTube blocked the download.** If a VPN is on, turn it off and try again.
-- **Could not get the video tools.** Check your internet connection and reopen Flova Cutter.
+- **Could not get the video tools.** Check your internet connection and reopen Video Cutter.
 - **Not enough free space.** Free the space shown in the message. The download and the finished parts both need room.
-- **Something went wrong.** The last run’s log is at `~/Library/Application Support/FlovaCutter/log.txt` on Mac or `%AppData%\FlovaCutter\log.txt` on Windows.
+- **Something went wrong.** The last run’s log is at `~/Library/Application Support/VideoCutter/log.txt` on Mac or `%AppData%\VideoCutter\log.txt` on Windows.
 
 ## Quit
 

@@ -1,9 +1,10 @@
-# Flova Cutter
+# Video Cutter
 
 Local web app: paste a YouTube link, get mp4 parts and reference clips sized for Flova. One Go binary serves the
 embedded page `web/index.html` on 127.0.0.1 and opens the browser; yt-dlp, ffmpeg, ffprobe and deno are fetched on
-first run into the cache folder. The approved v1 plan, with every decision and its source, is
-`docs/plans/261121-plan-flova-cutter-v1.md`; read it before changing behaviour.
+first run into the cache folder. The approved plans, with every decision and its source, are in `docs/plans/`:
+`261121-plan-flova-cutter-v1.md` (v1) and `261129-plan-video-cutter-rename.md` (rename + quality help). Read them
+before changing behaviour.
 
 ## House rules
 
@@ -57,15 +58,15 @@ request checks `Host`, the token (`X-Token` header, or `t` query for `/files/` a
 
 ## Where things are on a user's machine
 
-- Data: `os.UserConfigDir()/FlovaCutter` holds `config.json`, `instance.json`, and `log.txt` (every command line and
+- Data: `os.UserConfigDir()/VideoCutter` holds `config.json`, `instance.json`, and `log.txt` (every command line and
   stderr of the last run: read it first when debugging).
-- Cache: `os.UserCacheDir()/FlovaCutter` holds `bin/`, `work/`, `thumbs/`; `work/` and `thumbs/` are wiped at start.
-- Output: `~/Downloads/Flova Cutter/<title>/` by default, changeable in the page.
+- Cache: `os.UserCacheDir()/VideoCutter` holds `bin/`, `work/`, `thumbs/`; `work/` and `thumbs/` are wiped at start.
+- Output: `~/Downloads/Video Cutter/<title>/` by default, changeable in the page.
 
 ## Verify a change
 
 1. `scripts/build.sh` passes (gofmt, vet, two macOS builds joined with `lipo`, codesign check, Windows build).
-2. Run `dist/Flova Cutter.app/Contents/MacOS/flova-cutter`, read `port` and `token` from `instance.json`, and drive
+2. Run `dist/Video Cutter.app/Contents/MacOS/video-cutter`, read `port` and `token` from `instance.json`, and drive
    `POST /api/start` + `GET /api/state` with the `X-Token` header.
 3. Reference results on an M1 Pro Mac:
 
@@ -80,5 +81,5 @@ Windows has only been cross-built; a change touching `platform_windows.go` needs
 ## Release
 
 Bump `CFBundleShortVersionString` in `packaging/Info.plist`, run `scripts/build.sh`, tag `vX.Y.Z` on `main`, and attach
-`dist/FlovaCutter-mac.zip` and `dist/FlovaCutter.exe` to the GitHub Release. Commits use the repo-local GitHub
+`dist/VideoCutter-mac.zip` and `dist/VideoCutter.exe` to the GitHub Release. Commits use the repo-local GitHub
 noreply address already set in `.git/config`.
