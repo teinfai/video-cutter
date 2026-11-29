@@ -26,6 +26,8 @@ import (
 //go:embed web/index.html
 var page []byte
 
+var version = "dev"
+
 type instance struct {
 	Port  int    `json:"port"`
 	Token string `json:"token"`
@@ -40,12 +42,18 @@ type settings struct {
 	OutputDir string `json:"outputDir"`
 }
 
+type updateState struct {
+	State   string `json:"state"`
+	Version string `json:"version"`
+}
+
 type app struct {
 	instance
 	mu                           sync.Mutex
 	data, cache, binDir, encoder string
 	config                       settings
 	tools                        toolState
+	update                       updateState
 	job                          *job
 	lastPing                     time.Time
 	closing                      bool
@@ -116,6 +124,21 @@ func launch() error {
 	}
 	a := &app{data: filepath.Join(data, "VideoCutter"), cache: filepath.Join(cache, "VideoCutter")}
 	a.binDir = filepath.Join(a.cache, "bin")
+	handedOff := os.Getenv("VIDEO_CUTTER_HANDOFF") != ""
+	os.Unsetenv("VIDEO_CUTTER_HANDOFF")
+	if version != "dev" && !handedOff {
+		path, err := a.newestSavedVersion()
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Print(err)
+		}
+		if path != "" {
+			err := handoff(path, append(os.Environ(), "VIDEO_CUTTER_HANDOFF=1"))
+			if err == nil {
+				return nil
+			}
+			log.Print(err)
+		}
+	}
 	if err := os.MkdirAll(a.data, 0700); err != nil {
 		return err
 	}
@@ -155,7 +178,7 @@ func launch() error {
 	if err := os.MkdirAll(a.binDir, 0700); err != nil {
 		return fail(err)
 	}
-	a.config = settings{"flova", "best", filepath.Join(home, "Downloads", "Video Cutter")}
+	a.config = settings{"flova", "best", filepath.Join(home, "Downloads")}
 	cfg, err := os.ReadFile(filepath.Join(a.data, "config.json"))
 	if err == nil {
 		saved := a.config
@@ -188,6 +211,9 @@ func launch() error {
 	}
 	defer os.Remove(lockPath)
 	a.background.Go(func() { a.prepareTools() })
+	if version != "dev" {
+		a.startUpdateCheck()
+	}
 	a.background.Go(func() {
 		if err := openURL(a.pageURL()); err != nil {
 			log.Print(err)
@@ -290,7 +316,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if runtime.GOOS == "windows" {
 			platform = "windows"
 		}
-		data, err := json.Marshal(map[string]any{"tools": a.tools, "settings": a.config, "os": platform, "job": a.job, "targets": targets})
+		data, err := json.Marshal(map[string]any{"version": version, "update": a.update, "canCheckUpdate": true, "tools": a.tools, "settings": a.config, "os": platform, "job": a.job, "targets": targets})
 		a.mu.Unlock()
 		if err != nil {
 			reply(w, 500, failed)
@@ -298,6 +324,9 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(data)
+	case path == "/api/check-update" && r.Method == "POST":
+		a.startUpdateCheck()
+		reply(w, 200, struct{}{})
 	case path == "/api/start" && r.Method == "POST":
 		a.start(w, r)
 	case path == "/api/stop" && r.Method == "POST":

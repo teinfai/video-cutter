@@ -11,6 +11,8 @@ Download the file for your computer from [Releases](https://github.com/teinfai/v
 
 The app opens a local page in your default browser. The first time you open it, it needs an internet connection to download and check the video tools. Start becomes available when they are ready.
 
+The app updates itself: a new version downloads in the background and is used the next time you open the app.
+
 ## How to use
 
 1. Choose **Cut for**. For Flova upload, choose **Best quality** or **Fast**. For a reference, choose the whole video or one clip and its start time. Use **Change** to pick a different save folder.
@@ -39,7 +41,7 @@ If a Fast part runs longer than eight minutes, run it again with Best quality. R
 
 ## Where files go
 
-By default, each video gets a folder named after its title inside **Downloads → Video Cutter**. Cutting the same video again creates a numbered folder. The result shows the full path. The app remembers your target, upload quality, and save folder.
+By default, each video gets a folder named after its title inside **Downloads**. Cutting the same video again creates a numbered folder. The result shows the full path. The app remembers your target, upload quality, and save folder.
 
 ## Troubleshooting
 

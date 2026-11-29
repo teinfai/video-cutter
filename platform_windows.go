@@ -10,6 +10,12 @@ import (
 	"unsafe"
 )
 
+func handoff(path string, env []string) error {
+	cmd := exec.Command(path, os.Args[1:]...)
+	cmd.Env = env
+	return cmd.Start()
+}
+
 func openURL(url string) error { return native("rundll32", "url.dll,FileProtocolHandler", url).Run() }
 func explorer(arg string) error {
 	err := native("explorer", arg).Run()

@@ -3,7 +3,7 @@
 Local web app: paste a YouTube link, get mp4 parts and reference clips sized for Flova. One Go binary serves the
 embedded page `web/index.html` on 127.0.0.1 and opens the browser; yt-dlp, ffmpeg, ffprobe and deno are fetched on
 first run into the cache folder. The approved plans, with every decision and its source, are in `docs/plans/`:
-`261121-plan-flova-cutter-v1.md` (v1) and `261129-plan-video-cutter-rename.md` (rename + quality help). Read them
+`261121-plan-flova-cutter-v1.md` (v1), `261129-plan-video-cutter-rename.md` (rename + quality help), and `261129-plan-design1-update-check.md` (single card, Downloads, and self-update). Read them
 before changing behaviour.
 
 ## House rules
@@ -44,6 +44,7 @@ request checks `Host`, the token (`X-Token` header, or `t` query for `/files/` a
 
 ## Lifecycle and packaging
 
+- The version comes from `Info.plist` via `build.sh` ldflags. Self-update saves `video-cutter-<v>` (Windows: `.exe`) in `cache/bin`. On launch, the app hands over to the newest saved version if it is newer.
 - One instance: a file lock plus `instance.json` (`port`, `token`); a second launch reopens the browser and exits.
 - The app quits 10 min after the last page ping when no job runs. Chrome slows hidden tabs to about one timer per
   minute, so a short limit kills the app while the user is in another tab.
@@ -61,7 +62,7 @@ request checks `Host`, the token (`X-Token` header, or `t` query for `/files/` a
 - Data: `os.UserConfigDir()/VideoCutter` holds `config.json`, `instance.json`, and `log.txt` (every command line and
   stderr of the last run: read it first when debugging).
 - Cache: `os.UserCacheDir()/VideoCutter` holds `bin/`, `work/`, `thumbs/`; `work/` and `thumbs/` are wiped at start.
-- Output: `~/Downloads/Video Cutter/<title>/` by default, changeable in the page.
+- Output: `~/Downloads/<title>/` by default, changeable in the page.
 
 ## Verify a change
 

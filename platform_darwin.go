@@ -8,6 +8,10 @@ import (
 	"syscall"
 )
 
+func handoff(path string, env []string) error {
+	return syscall.Exec(path, os.Args, env)
+}
+
 func openURL(url string) error     { return native("open", url).Run() }
 func openFolder(dir string) error  { return native("open", dir).Run() }
 func revealFile(path string) error { return native("open", "-R", path).Run() }

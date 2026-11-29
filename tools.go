@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -15,6 +16,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -133,6 +136,157 @@ func ytRelease(ctx context.Context, name string) (asset, error) {
 	return asset{}, errors.New("missing yt-dlp checksum")
 }
 
+func versionParts(v string) []uint64 {
+	var parts []uint64
+	for part := range strings.SplitSeq(v, ".") {
+		n, err := strconv.ParseUint(part, 10, 64)
+		if err != nil {
+			return nil
+		}
+		parts = append(parts, n)
+	}
+	for len(parts) > 1 && parts[len(parts)-1] == 0 {
+		parts = parts[:len(parts)-1]
+	}
+	return parts
+}
+
+func newerVersion(v, current string) bool {
+	return slices.Compare(versionParts(v), versionParts(current)) > 0
+}
+
+func (a *app) savedVersions() ([]string, error) {
+	files, err := os.ReadDir(a.binDir)
+	if err != nil {
+		return nil, err
+	}
+	var saved []string
+	for _, f := range files {
+		v := strings.TrimSuffix(strings.TrimPrefix(f.Name(), "video-cutter-"), ".exe")
+		if f.Type().IsRegular() && f.Name() == filepath.Base(a.bin("video-cutter-"+v)) && versionParts(v) != nil {
+			saved = append(saved, v)
+		}
+	}
+	return saved, nil
+}
+
+func (a *app) newestSavedVersion() (string, error) {
+	saved, err := a.savedVersions()
+	if err != nil {
+		return "", err
+	}
+	newest := version
+	for _, v := range saved {
+		if newerVersion(v, newest) {
+			newest = v
+		}
+	}
+	if newest == version {
+		return "", nil
+	}
+	return a.bin("video-cutter-" + newest), nil
+}
+
+func (a *app) setUpdate(state, v string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.update = updateState{state, v}
+}
+
+func (a *app) startUpdateCheck() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.closing || a.update.State == "checking" || a.update.State == "downloading" {
+		return
+	}
+	a.update = updateState{State: "checking"}
+	a.background.Go(func() {
+		if err := a.checkUpdate(); err != nil {
+			log.Printf("update: %v", err)
+			a.setUpdate("failed", "")
+		}
+	})
+}
+
+func (a *app) checkUpdate() error {
+	if version == "dev" {
+		return errors.New("cannot check for updates in a dev build")
+	}
+	resp, err := fetch(a.ctx, "https://api.github.com/repos/teinfai/video-cutter/releases/latest")
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var release struct {
+		Tag    string `json:"tag_name"`
+		Assets []struct {
+			Name   string
+			URL    string `json:"browser_download_url"`
+			Digest string
+		}
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&release); err != nil {
+		return err
+	}
+	v := strings.TrimPrefix(release.Tag, "v")
+	if versionParts(v) == nil {
+		return fmt.Errorf("invalid release version %q", release.Tag)
+	}
+	if !newerVersion(v, version) {
+		a.setUpdate("latest", "")
+		return nil
+	}
+	saved, err := a.savedVersions()
+	if err != nil {
+		return err
+	}
+	if slices.Contains(saved, v) {
+		a.setUpdate("ready", v)
+		return nil
+	}
+	name := "VideoCutter-mac.zip"
+	if runtime.GOOS == "windows" {
+		name = "VideoCutter.exe"
+	}
+	for _, file := range release.Assets {
+		if file.Name != name {
+			continue
+		}
+		digest, ok := strings.CutPrefix(file.Digest, "sha256:")
+		if !ok || len(digest) != sha256.Size*2 {
+			return fmt.Errorf("invalid SHA-256 for %s", name)
+		}
+		a.setUpdate("downloading", v)
+		download, err := fetch(a.ctx, file.URL)
+		if err != nil {
+			return err
+		}
+		defer download.Body.Close()
+		if err := a.install(asset{"video-cutter-" + v, file.URL, strings.ToLower(digest)}, download.Body); err != nil {
+			return err
+		}
+		exe, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		running, err := os.Stat(exe)
+		if err != nil {
+			return err
+		}
+		for _, old := range saved {
+			if newerVersion(v, old) {
+				path := a.bin("video-cutter-" + old)
+				if info, err := os.Stat(path); err == nil && !os.SameFile(running, info) {
+					os.Remove(path)
+				}
+			}
+		}
+		a.setUpdate("ready", v)
+		return nil
+	}
+	return fmt.Errorf("release %s is missing %s", v, name)
+}
+
 func (a *app) installTools() error {
 	d, ok := distributions[runtime.GOOS+"/"+runtime.GOARCH]
 	if !ok {
@@ -214,13 +368,18 @@ func (a *app) install(item asset, src io.Reader) error {
 		return fmt.Errorf("%s checksum mismatch", item.name)
 	}
 	path := f.Name()
-	if item.name != "yt-dlp" {
+	zipped := strings.HasSuffix(item.url, ".zip")
+	if zipped || strings.HasSuffix(item.url, ".gz") {
 		out, err := os.CreateTemp(a.binDir, ".unpack-*")
 		if err != nil {
 			return err
 		}
 		defer os.Remove(out.Name())
-		err = unpackTool(path, filepath.Base(a.bin(item.name)), item.name == "deno", out)
+		entry := filepath.Base(a.bin(item.name))
+		if strings.HasPrefix(item.name, "video-cutter-") {
+			entry = "video-cutter"
+		}
+		err = unpackTool(path, entry, zipped, out)
 		closeErr = out.Close()
 		if err != nil {
 			return err
@@ -249,13 +408,13 @@ func unpackTool(path, name string, zipped bool, out io.Writer) error {
 		for _, f := range z.File {
 			if filepath.Base(f.Name) == name && f.Mode().IsRegular() {
 				if entry != nil {
-					return errors.New("duplicate deno executable")
+					return fmt.Errorf("duplicate executable %s", name)
 				}
 				entry = f
 			}
 		}
 		if entry == nil {
-			return errors.New("missing deno executable")
+			return fmt.Errorf("missing executable %s", name)
 		}
 		r, err := entry.Open()
 		if err != nil {
