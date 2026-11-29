@@ -1,22 +1,24 @@
 # Video Cutter
 
-Local web app: paste a YouTube link, get mp4 parts and reference clips sized for Flova. One Go binary serves the
-embedded page `web/index.html` on 127.0.0.1 and opens the browser; yt-dlp, ffmpeg, ffprobe and deno are fetched on
-first run into the cache folder. The approved plans, with every decision and its source, are in `docs/plans/`:
-`261121-plan-flova-cutter-v1.md` (v1), `261129-plan-video-cutter-rename.md` (rename + quality help), and `261129-plan-design1-update-check.md` (single card, Downloads, and self-update). Read them
-before changing behaviour.
+Video Cutter is a Tauri v2 desktop app for macOS and Windows. Its window loads the bundled `web/index.html`. The page calls Rust commands in `src-tauri/src/main.rs` and `job.rs`. The backend downloads yt-dlp, ffmpeg, ffprobe and deno on first use.
+
+Approved plans live in `docs/plans/`. Read the relevant plans before changing behaviour.
+
+- `261121-plan-flova-cutter-v1.md` covers cutting, limits and output.
+- `261129-plan-video-cutter-rename.md` covers the name and quality help.
+- `261129-plan-design1-update-check.md` covers the single card, Downloads and update messages.
+- `261129-plan-tauri-app.md` covers the desktop app, packaging and updates.
 
 ## House rules
 
-- Go standard library only; `go.mod` has no requires, so `scripts/build.sh` builds offline (`GOPROXY=off`).
-- Source carries zero comments. The single allowed directive is `//go:embed web/index.html`. Reasoning lives in `docs/plans/`.
-- Verification is builds plus real runs (below); the repo has no unit tests by design.
-- New work starts as a plan in `docs/plans/YYMMDD-plan-<name>.md`: one phase, checklist, verified facts with sources, KISS/DRY verdict.
-- Tools run through `exec` argument lists; the YouTube URL always goes after `--`.
+- Keep source free of comments. Verify changes with builds and real runs. The repo has no unit tests.
+- Use only the approved crates. Build locally with the repo's offline Cargo cache. There is no npm or frontend build.
+- New work starts with a one-phase plan in `docs/plans/YYMMDD-plan-<name>.md`. Include a checklist, facts with sources, and a KISS/DRY verdict.
+- Pass tools an argument list. Put the YouTube URL after `--`.
 
 ## Why the numbers are what they are
 
-Limits live in `targets.go`. Their sources are the owner's Flova notes: uploads must stay at 8 min or less (Flova
+Limits live in `src-tauri/src/job.rs`. Their sources are the owner's Flova notes: uploads must stay at 8 min or less (Flova
 rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs at least 3 s.
 
 | Path | Rule | Reason |
@@ -28,48 +30,48 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 | Best download | VP9 up to 2160p, else avc1; scale to at most 1080p | ffmpeg's native VP9 decoder is in every build; the pinned macOS build documents no AV1 decoder |
 | Encoder | `ffmpeg -encoders` at start: `h264_videotoolbox`, else `libx264` | Mac has VideoToolbox; the Windows gyan build ships libx264 |
 
-## Tools and pins (`tools.go`)
+## Tools and pins (`src-tauri/src/tools.rs`)
 
 - ffmpeg/ffprobe come from `eugeneware/ffmpeg-static` `b6.1.1`, deno from `v2.9.8`, each checked against a pinned SHA-256.
   To bump a pin: download the new file, hash it with `shasum -a 256`, update the constant, record it in a plan.
 - yt-dlp is always the latest release, verified against that release's `SHA2-256SUMS`, and self-updated with `yt-dlp -U`
   on every start, because YouTube changes break old yt-dlp.
+- The updater plugin sets up HTTPS before the tool downloader creates its client. Cached tools can still start if updater setup fails.
 - Every yt-dlp call passes `--js-runtimes deno:<path>` and `--ffmpeg-location <bin>`; YouTube needs the JS runtime.
 
-## Security model
+## Lifecycle and file access
 
-Keep all of it when adding routes: listen on `127.0.0.1` only (random port); a 32-byte token in the page URL; every
-request checks `Host`, the token (`X-Token` header, or `t` query for `/files/` and `/api/ping`), and `Origin` on POST;
-`/files/` and `/api/open` accept only names in the current job's file list.
-
-## Lifecycle and packaging
-
-- The version comes from `Info.plist` via `build.sh` ldflags. Self-update saves `video-cutter-<v>` (Windows: `.exe`) in `cache/bin`. On launch, the app hands over to the newest saved version if it is newer.
-- One instance: a file lock plus `instance.json` (`port`, `token`); a second launch reopens the browser and exits.
-- The app quits 10 min after the last page ping when no job runs. Chrome slows hidden tabs to about one timer per
-  minute, so a short limit kills the app while the user is in another tab.
-- macOS: the `.app` is ad-hoc signed (`codesign --force -s -`) in `scripts/build.sh`; an unsealed bundle is refused
-  after download. `LSUIElement` hides the Dock icon. Not notarized, so users click Open Anyway once.
-- Windows: built with `-H=windowsgui`; child tools start hidden (`CREATE_NO_WINDOW`).
+- A second launch focuses the existing window. Closing it during a job asks whether to stop and quit.
+- Media uses Tauri's asset protocol. Rust grants access to the thumbnail cache and each job's output folder. Open and reveal commands accept only the current folder or a listed part.
+- Stop kills the running tool process group on Mac or its process tree on Windows. Finished files stay in the output folder.
+- Version comes from `src-tauri/Cargo.toml`. The updater checks at startup and on request, then downloads and verifies signed updates. Mac installs after download. Windows installs a ready update on quit.
 
 ## YouTube behaviour seen in testing
 
 - "Sign in to confirm you're not a bot" appears when the user is on a VPN; the app shows the VPN hint (`blocked`).
 - A download can fail once with `HTTP Error 403` and succeed right after; the app retries the download up to 3 times.
 
-## Where things are on a user's machine
+## Where files go
 
-- Data: `os.UserConfigDir()/VideoCutter` holds `config.json`, `instance.json`, and `log.txt` (every command line and
-  stderr of the last run: read it first when debugging).
-- Cache: `os.UserCacheDir()/VideoCutter` holds `bin/`, `work/`, `thumbs/`; `work/` and `thumbs/` are wiped at start.
-- Output: `~/Downloads/<title>/` by default, changeable in the page.
+- `dirs::config_dir()/VideoCutter` holds `config.json` and `log.txt`. The log starts fresh on each run and includes tool arguments and stderr.
+- `dirs::cache_dir()/VideoCutter` holds downloaded tools in `bin`. Startup clears `work` and `thumbs`.
+- Output defaults to `~/Downloads/<title>/`. Settings and cached tools carry over from v1.2.0.
 
 ## Verify a change
 
-1. `scripts/build.sh` passes (gofmt, vet, two macOS builds joined with `lipo`, codesign check, Windows build).
-2. Run `dist/Video Cutter.app/Contents/MacOS/video-cutter`, read `port` and `token` from `instance.json`, and drive
-   `POST /api/start` + `GET /api/state` with the `X-Token` header.
-3. Reference results on an M1 Pro Mac:
+From the repo root, run the following commands.
+
+```sh
+export CARGO_HOME="$PWD/.cache/cargo" CARGO_NET_OFFLINE=true
+cd src-tauri
+cargo fmt --check
+cargo clippy --offline -- -D warnings
+cargo tauri build --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
+```
+
+This local build keeps ad-hoc app signing and skips the separate updater archive. CI signs updater archives with the release key. Open the built app under `src-tauri/target/release/bundle/macos/`. Check a Fast cut, a Best cut, live previews, Stop, Change folder, Open folder, Copy path, close confirmation and second launch. Use the Tauri plan for the full manual checks.
+
+Reference results from the Go app on an M1 Pro Mac follow.
 
 | Run | Link | Expected |
 |---|---|---|
@@ -77,10 +79,6 @@ request checks `Host`, the token (`X-Token` header, or `t` query for `/files/` a
 | Seedance 2.5, one clip | same link + `&t=750` | one clip, 29.9 s, starts at 12:30, 1080p |
 | Kling 3.0, whole video | `https://www.youtube.com/watch?v=jNQXAC9IVRw` (19 s) | clips of about 7.95 s plus one of about 3.1 s |
 
-Windows has only been cross-built; a change touching `platform_windows.go` needs a run on a real Windows PC.
-
 ## Release
 
-Bump `CFBundleShortVersionString` in `packaging/Info.plist`, run `scripts/build.sh`, tag `vX.Y.Z` on `main`, and attach
-`dist/VideoCutter-mac.zip` and `dist/VideoCutter.exe` to the GitHub Release. Commits use the repo-local GitHub
-noreply address already set in `.git/config`.
+The release workflow builds a universal ad-hoc-signed Mac app and DMG, a per-user Windows NSIS installer, and signed updater artifacts. A `v*` tag creates a draft GitHub release. Check the assets and updater JSON and run the installer on Windows before publishing. Updating signing secrets, tagging and publishing require separate owner approval.

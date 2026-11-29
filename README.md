@@ -1,17 +1,17 @@
 # Video Cutter
 
-Video Cutter downloads a YouTube video and cuts it into MP4 files for Flova upload or model references. It runs on your computer. You can preview each finished part in your browser while the rest of the video is being cut.
+Video Cutter downloads a YouTube video and cuts it into MP4 files for Flova upload or model references. It runs on your computer. You can preview each finished part in the app while the rest of the video is being cut.
 
 ## Download and first open
 
 Download the file for your computer from [Releases](https://github.com/teinfai/video-cutter/releases).
 
-- **Mac (Apple silicon or Intel)**. Download `VideoCutter-mac.zip`, unzip it, and open **Video Cutter.app**. If macOS blocks the app, open **System Settings → Privacy & Security → Open Anyway**.
-- **Windows x64**. Download and open `VideoCutter.exe`. If SmartScreen appears, choose **More info → Run anyway**.
+- **Mac (Apple silicon or Intel)**. Download the `.dmg`, open it, drag **Video Cutter** to **Applications**, then open it there. If macOS blocks the app, open **System Settings → Privacy & Security → Open Anyway**.
+- **Windows x64**. Download and run the `-setup.exe` installer, then open **Video Cutter**. If SmartScreen appears, choose **More info → Run anyway**.
 
-The app opens a local page in your default browser. The first time you open it, it needs an internet connection to download and check the video tools. Start becomes available when they are ready.
+The first time you open it, it needs an internet connection to download and check the video tools. Start becomes available when they are ready.
 
-The app updates itself: a new version downloads in the background and is used the next time you open the app.
+New versions download automatically and take effect the next time you open the app. You can also select **Check for updates**. If you use version 1.x, install the desktop app once to switch to the new updater.
 
 ## How to use
 
@@ -52,4 +52,4 @@ By default, each video gets a folder named after its title inside **Downloads**.
 
 ## Quit
 
-Close the tab. The app quits by itself about 10 minutes later, once no job is running. To quit during a cut, press **Stop** first. Opening the app again while it is running reopens the local page.
+Close the window to quit. During a cut, choose **Yes** to stop and quit, or **No** to keep cutting. Opening the app again brings the existing window to the front.

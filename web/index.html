@@ -247,7 +247,6 @@ const parts = $("parts");
 const preview = $("preview");
 const player = $("preview-video");
 
-const token = new URLSearchParams(location.search).get("t");
 let state;
 let job;
 let quality = "best";
@@ -264,28 +263,12 @@ let pollVersion = 0;
 let settingsQueue = Promise.resolve();
 let saving = 0;
 let errorMessage = "";
-let connectionError = "";
 let checkedForUpdates = false;
 let fieldJob = "";
 let announced = "";
 
-async function api(path, body) {
-  const options = {headers: {"X-Token": token}, cache: "no-store"};
-  if (body !== undefined) {
-    options.method = "POST";
-    options.headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
-  }
-  const response = await fetch("/api/" + path, options).catch(error => {
-    connectionError = "Video Cutter has closed. Open it again from its app icon.";
-    render();
-    throw error;
-  });
-  connectionError = "";
-  if (response.status === 204) return;
-  const value = await response.json();
-  if (!response.ok) throw value;
-  return value;
+function api(name, body) {
+  return window.__TAURI__.core.invoke(name.replaceAll("-", "_"), body === undefined ? {} : {body});
 }
 
 function working() {
@@ -295,7 +278,11 @@ function size(bytes) {
   return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + " GB" : (bytes / 1e6).toLocaleString(undefined, {maximumFractionDigits: 1}) + " MB";
 }
 function mediaURL(name) {
-  return "/files/" + encodeURIComponent(name) + "?t=" + encodeURIComponent(token);
+  const sep = state.os === "windows" ? String.fromCharCode(92) : "/";
+  const path = name.endsWith(".jpg")
+    ? job.thumbs + sep + name
+    : fullPath() + name;
+  return window.__TAURI__.core.convertFileSrc(path);
 }
 function fileInfo(index) {
   const file = job.files[index];
@@ -494,7 +481,6 @@ function showResult() {
 }
 
 function showError(error) {
-  if (connectionError) return;
   const message = error?.message || "Something went wrong. Try again.";
   if (error?.code === "not_link" || error?.code === "start_past_end") {
     const field = error.code === "not_link" ? link : time;
@@ -511,10 +497,10 @@ function render() {
   $("app-version").textContent = state?.version || "";
   const busy = working();
   const update = state?.update;
-  $("check-update").hidden = !state?.canCheckUpdate || busy || ["checking", "downloading"].includes(update?.state);
-  $("check-update").disabled = !state || starting || Boolean(connectionError);
+  $("check-update").hidden = !state || busy || ["checking", "downloading"].includes(update?.state);
+  $("check-update").disabled = !state || starting;
   const note = $("update-note");
-  note.hidden = Boolean(connectionError) || !update?.state || (!checkedForUpdates && !["downloading", "ready"].includes(update.state));
+  note.hidden = !update?.state || (!checkedForUpdates && !["downloading", "ready"].includes(update.state));
   if (!note.hidden) {
     const ready = update.state === "ready";
     const icon = $("update-icon");
@@ -534,16 +520,16 @@ function render() {
   const stopped = job?.phase === "stopped";
   const toolsError = state?.tools.error;
   const fieldError = ["not_link", "start_past_end"].includes(job?.error?.code);
-  const issue = connectionError || toolsError || errorMessage || (!fieldError && job?.error?.message);
+  const issue = toolsError || errorMessage || (!fieldError && job?.error?.message);
   $("setup").hidden = !state || state.tools.ready || Boolean(toolsError);
   meter($("setup-meter"), state?.tools.percent || 0);
-  $("start").disabled = !state?.tools.ready || busy || starting || Boolean(connectionError);
+  $("start").disabled = !state?.tools.ready || busy || starting;
   $("start-label").hidden = busy;
   $("run-track").hidden = $("run-stop").hidden = !busy;
-  for (const input of document.querySelectorAll("#form input,#form select,#change")) input.disabled = busy || starting || Boolean(connectionError);
+  for (const input of document.querySelectorAll("#form input,#form select,#change")) input.disabled = busy || starting;
   $("status-box").hidden = !(issue || stopped);
   $("status-box").classList.toggle("error", Boolean(issue));
-  $("action").hidden = Boolean(toolsError || connectionError);
+  $("action").hidden = Boolean(toolsError);
   let status = issue || "";
   if (!status && busy) {
     if (job.phase === "probe") status = "Reading video details…";
@@ -671,7 +657,7 @@ async function start() {
 
 async function openFile(file) {
   try { await api("open", file ? {file} : {}); }
-  catch (error) { if (preview.open) toast(connectionError || "Something went wrong. Try again."); else showError(error); }
+  catch (error) { if (preview.open) toast("Something went wrong. Try again."); else showError(error); }
 }
 $("form").onsubmit = event => { event.preventDefault(); start(); };
 link.oninput = () => {
@@ -719,14 +705,6 @@ for (const radio of document.querySelectorAll('input[name="quality"]')) radio.on
   quality = radio.value;
   saveSettings();
 };
-function ping() {
-  api("ping", {}).catch(() => {});
-}
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") ping();
-});
-ping();
-setInterval(ping, 5000);
 refresh();
 </script>
 </body>

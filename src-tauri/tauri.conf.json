@@ -1,0 +1,27 @@
+{
+  "productName": "Video Cutter",
+  "identifier": "app.videocutter",
+  "build": { "frontendDist": "../web" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "title": "Video Cutter", "width": 640, "height": 860, "minWidth": 400, "minHeight": 600, "center": true }
+    ],
+    "security": { "assetProtocol": { "enable": true } }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis"],
+    "createUpdaterArtifacts": true,
+    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": { "signingIdentity": "-" },
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBCODkwQjA1NDQ3RjU1MzIKUldReVZYOUVCUXVKQzFFdjAxc241S21QQnhIb1phajRabnRESm1nc25yYUpMc1dwMTlndTFvY2kK",
+      "endpoints": ["https://github.com/teinfai/video-cutter/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}
