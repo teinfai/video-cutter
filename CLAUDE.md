@@ -8,6 +8,7 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261129-plan-video-cutter-rename.md` covers the name and quality help.
 - `261129-plan-design1-update-check.md` covers the single card, Downloads and update messages.
 - `261129-plan-tauri-app.md` covers the desktop app, packaging and updates.
+- `261130-plan-multi-download.md` covers running many jobs at once.
 
 ## House rules
 
@@ -23,12 +24,12 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 
 | Path | Rule | Reason |
 |---|---|---|
-| Flova upload, Best | re-encode, segment 478 s, GOP 2 s, 4 Mbps video + AAC 192k | parts land at exactly 478 s and about 241 MB, under 300 MB |
+| Flova upload, Best | re-encode, segment 478 s, GOP 2 s, 4 Mbps video + AAC 192k | parts land at exactly 478 s and about 241-254 MB, under 300 MB |
 | Flova upload, Fast | stream copy, segment 470 s, then every part checked `<= 480 s` | copy cuts snap to the next keyframe |
 | Reference clips | always re-encode, length = model seconds - 0.1 | AAC padding made "30 s" clips 30.018 s; copy cuts would overshoot |
 | Kling 3.0 whole video | a last clip under 3 s is dropped | model minimum |
-| Best download | VP9 up to 2160p, else avc1; scale to at most 1080p | ffmpeg's native VP9 decoder is in every build; the pinned macOS build documents no AV1 decoder |
-| Encoder | `ffmpeg -encoders` at start: `h264_videotoolbox`, else `libx264` | Mac has VideoToolbox; the Windows gyan build ships libx264 |
+| Best download (Flova Best and all reference clips) | VP9 up to 1080p, else avc1 up to 1080p; scale to at most 1080p | output is 1080p anyway; 2160p was 8.4x the download (7.08 vs 0.84 GB on `MYPVQccHhAQ`). Every download also passes `-S proto`: without it VP9 "Premium" HLS (616) wins, has no size and downloaded ~10x slower (`F3vSEKruRJc`). ffmpeg's native VP9 decoder is in every build; the pinned macOS build documents no AV1 decoder |
+| Encoder | `ffmpeg -encoders` at start: `libx264` (`-preset veryfast`), else `h264_videotoolbox` | measured 2026-11-30 on M1 Pro, 1080p60 VP9 source: libx264 6.7x real time, SSIM 0.979; VideoToolbox 1.06x (one chip shared by every job), SSIM 0.947; a full 478 s libx264 part is 254 MB |
 
 ## Tools and pins (`src-tauri/src/tools.rs`)
 
@@ -41,9 +42,10 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 
 ## Lifecycle and file access
 
-- A second launch focuses the existing window. Closing it during a job asks whether to stop and quit.
-- Media uses Tauri's asset protocol. Rust grants access to the thumbnail cache and each job's output folder. Open and reveal commands accept only the current folder or a listed part.
-- Stop kills the running tool process group on Mac or its process tree on Windows. Finished files stay in the output folder.
+- Any number of jobs run at once; each has its own id, work folder, thumbs folder and `Control`. `stop` and `open` take the job `id`. Paste or Enter only calls `lookup` (`yt-dlp -J`); only Start starts jobs.
+- A second launch focuses the existing window. Closing it while any job runs asks whether to stop all and quit.
+- Media uses Tauri's asset protocol. Rust grants access to the thumbnail cache and each job's output folder. Open and reveal commands accept only a job's folder or one of its listed parts.
+- Stop kills that job's running tool process group on Mac or its process tree on Windows. Finished files stay in the output folder.
 - Version comes from `src-tauri/Cargo.toml`. The updater checks at startup and on request, then downloads and verifies signed updates. Mac installs after download. Windows installs a ready update on quit.
 
 ## YouTube behaviour seen in testing

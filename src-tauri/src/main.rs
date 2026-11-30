@@ -135,8 +135,8 @@ struct Inner {
     ready_version: String,
     #[cfg(windows)]
     pending: Option<(tauri_plugin_updater::Update, Vec<u8>)>,
-    job: Option<Arc<Task>>,
-    worker: Option<std::thread::JoinHandle<()>>,
+    jobs: Vec<Arc<Task>>,
+    workers: Vec<std::thread::JoinHandle<()>>,
     prepare: Option<async_runtime::JoinHandle<()>>,
     checking: Option<async_runtime::JoinHandle<()>>,
     closing: bool,
@@ -144,7 +144,14 @@ struct Inner {
 }
 impl Inner {
     fn running(&self) -> bool {
-        self.job.as_ref().is_some_and(|j| j.running())
+        self.jobs.iter().any(|j| j.running())
+    }
+    fn find(&self, id: &str) -> Reply<Arc<Task>> {
+        self.jobs
+            .iter()
+            .find(|j| lock(&j.view).id == id)
+            .cloned()
+            .ok_or_else(Failure::failed)
     }
 }
 
@@ -236,8 +243,8 @@ impl App {
                 ready_version: String::new(),
                 #[cfg(windows)]
                 pending: None,
-                job: None,
-                worker: None,
+                jobs: Vec::new(),
+                workers: Vec::new(),
                 prepare: None,
                 checking: None,
                 closing: false,
@@ -269,16 +276,27 @@ fn state(app: AppHandle) -> Value {
     json!({
         "version":app.package_info().version.to_string(), "update":inner.update,
         "tools":inner.tools, "settings":inner.settings, "os":if cfg!(windows) { "windows" } else { "mac" },
-        "job":inner.job.as_ref().map(|j| &j.view), "targets":TARGETS
+        "jobs":inner.jobs.iter().map(|j| &j.view).collect::<Vec<_>>(), "targets":TARGETS
     })
 }
 
+#[derive(Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct JobRequest {
+    id: String,
+    file: String,
+}
+
+fn job_request(body: Value) -> Reply<JobRequest> {
+    serde_json::from_value(body).map_err(|_| Failure::failed())
+}
+
 #[tauri::command]
-fn stop(app: tauri::State<'_, App>) {
-    let inner = lock(&app.inner);
-    if let Some(job) = &inner.job {
-        job.control.stop(&app);
-    }
+fn stop(app: tauri::State<'_, App>, body: Value) -> Reply<()> {
+    let request = job_request(body)?;
+    let job = lock(&app.inner).find(&request.id)?;
+    job.control.stop(&app);
+    Ok(())
 }
 
 #[derive(Deserialize)]
@@ -331,23 +349,13 @@ async fn choose_folder(app: AppHandle) -> Reply<Settings> {
     backend.save(&mut inner, cfg)
 }
 
-#[derive(Default, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-struct OpenRequest {
-    file: String,
-}
-
 #[tauri::command]
-fn open(app: AppHandle, body: Option<Value>) -> Reply<()> {
-    let request: OpenRequest = body
-        .map(serde_json::from_value)
-        .transpose()
-        .map_err(|_| Failure::failed())?
-        .unwrap_or_default();
+fn open(app: AppHandle, body: Value) -> Reply<()> {
+    let request = job_request(body)?;
     let backend = app.state::<App>();
+    let task = lock(&backend.inner).find(&request.id)?;
     let folder = {
-        let inner = lock(&backend.inner);
-        let job = lock(&inner.job.as_ref().ok_or_else(Failure::failed)?.view);
+        let job = lock(&task.view);
         if job.folder.as_os_str().is_empty()
             || (!request.file.is_empty() && !job.files.iter().any(|f| f.name == request.file))
         {
@@ -435,13 +443,13 @@ fn quit(handle: AppHandle) {
         return;
     }
     inner.closing = true;
-    let job = inner.job.clone();
-    let worker = inner.worker.take();
+    let jobs = inner.jobs.clone();
+    let workers = std::mem::take(&mut inner.workers);
     let handles = [inner.prepare.take(), inner.checking.take()];
     drop(inner);
     std::thread::spawn(move || {
         let backend = handle.state::<App>();
-        if let Some(job) = job {
+        for job in &jobs {
             job.control.stop(&backend);
         }
         backend.background.stop(&backend);
@@ -449,7 +457,7 @@ fn quit(handle: AppHandle) {
             task.abort();
             let _ = async_runtime::block_on(task);
         }
-        if let Some(worker) = worker {
+        for worker in workers {
             let _ = worker.join();
         }
         #[cfg(windows)]
@@ -482,7 +490,7 @@ fn request_close(handle: &AppHandle) {
         let app = handle.clone();
         handle
             .dialog()
-            .message("Stop the cut and quit?")
+            .message("Stop all cuts and quit?")
             .buttons(MessageDialogButtons::YesNo)
             .show(move |yes| {
                 if yes {
@@ -516,6 +524,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             state,
             job::start,
+            job::lookup,
             stop,
             settings,
             choose_folder,

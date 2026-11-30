@@ -103,7 +103,7 @@ pub struct Part {
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Job {
-    id: String,
+    pub id: String,
     #[serde(flatten)]
     request: Request,
     phase: &'static str,
@@ -165,16 +165,8 @@ fn parse_start(mut s: &str, query: bool) -> f64 {
     n
 }
 
-#[tauri::command]
-pub fn start(app: AppHandle, body: Value) -> std::result::Result<Job, Failure> {
-    let backend = app.state::<App>();
-    let mut inner = lock(&backend.inner);
-    if inner.closing || inner.confirming || inner.running() || !inner.tools.ready {
-        return Err(Failure::failed());
-    }
-    let mut request: Request = serde_json::from_value(body).map_err(|_| Failure::failed())?;
+fn youtube_link(raw: &str) -> std::result::Result<tauri::Url, Failure> {
     let not_link = || Failure::new("not_link", "This isn't a YouTube video link.");
-    let raw = request.url.trim();
     let url = tauri::Url::parse(raw).map_err(|_| not_link())?;
     let (scheme, rest) = raw.split_once("://").ok_or_else(not_link)?;
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
@@ -189,6 +181,60 @@ pub fn start(app: AppHandle, body: Value) -> std::result::Result<Job, Failure> {
     {
         return Err(not_link());
     }
+    Ok(url)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Lookup {
+    url: String,
+}
+
+#[tauri::command]
+pub async fn lookup(app: AppHandle, body: Value) -> std::result::Result<Value, Failure> {
+    let request: Lookup = serde_json::from_value(body).map_err(|_| Failure::failed())?;
+    let raw = request.url.trim().to_owned();
+    youtube_link(&raw)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = app.state::<App>();
+        if !lock(&backend.inner).tools.ready {
+            return Err(Failure::failed());
+        }
+        let args = backend.yt_args(&["--ignore-config", "--no-playlist", "-J", "--", &raw]);
+        let info = backend
+            .output(&backend.background, "yt-dlp", &args)
+            .and_then(|text| Ok(serde_json::from_str::<Value>(&text)?))
+            .map_err(|e| match e.downcast_ref::<Failure>() {
+                Some(failure) => failure.clone(),
+                None => {
+                    backend.log(&e);
+                    Failure::new("unavailable", "This video isn't available.")
+                }
+            })?;
+        if !info["duration"].as_f64().is_some_and(|n| n > 0.0) {
+            return Err(Failure::new(
+                "unavailable",
+                "This video has no fixed length, so it can't be cut.",
+            ));
+        }
+        Ok(serde_json::json!({
+            "url": raw, "title": info["title"], "duration": info["duration"], "thumbnail": info["thumbnail"]
+        }))
+    })
+    .await
+    .map_err(|_| Failure::failed())?
+}
+
+#[tauri::command]
+pub fn start(app: AppHandle, body: Value) -> std::result::Result<Job, Failure> {
+    let backend = app.state::<App>();
+    let mut inner = lock(&backend.inner);
+    if inner.closing || inner.confirming || !inner.tools.ready {
+        return Err(Failure::failed());
+    }
+    let mut request: Request = serde_json::from_value(body).map_err(|_| Failure::failed())?;
+    let raw = request.url.trim();
+    let url = youtube_link(raw)?;
     request.url = raw.to_owned();
     let target = find_target(&request.target).ok_or_else(Failure::failed)?;
     let mut start = 0.0;
@@ -239,8 +285,11 @@ pub fn start(app: AppHandle, body: Value) -> std::result::Result<Job, Failure> {
     let initial = lock(&task.view).clone();
     let worker = task.clone();
     let handle = app.clone();
-    inner.worker = Some(std::thread::spawn(move || worker.execute(handle)));
-    inner.job = Some(task);
+    inner.workers.retain(|w| !w.is_finished());
+    inner
+        .workers
+        .push(std::thread::spawn(move || worker.execute(handle)));
+    inner.jobs.push(task);
     Ok(initial)
 }
 
@@ -300,7 +349,7 @@ impl Task {
             )
         } else {
             (
-                "bv*[vcodec~='^vp0?9'][height<=2160]+ba/bv*[vcodec^=avc1]+ba/b",
+                "bv*[vcodec~='^vp0?9'][height<=1080]+ba/bv*[vcodec^=avc1][height<=1080]+ba/b",
                 "mkv",
             )
         };
@@ -309,6 +358,8 @@ impl Task {
             "--no-playlist",
             "-f",
             format,
+            "-S",
+            "proto",
             "--merge-output-format",
             container,
         ]);
@@ -454,8 +505,8 @@ impl Task {
                             }
                             previous = n;
                             let total = est
-                                .parse::<u64>()
-                                .map_or(size, |v| size.max(finished.saturating_add(v)));
+                                .parse::<f64>()
+                                .map_or(size, |v| size.max(finished.saturating_add(v as u64)));
                             self.progress(finished.saturating_add(n) as f64, total as f64, since);
                         }
                     }

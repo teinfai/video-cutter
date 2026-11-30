@@ -284,7 +284,7 @@ async fn prepare(handle: AppHandle) {
         &strings(&["-hide_banner", "-encoders"]),
     );
     let encoder = listing.as_ref().ok().and_then(|list| {
-        ["h264_videotoolbox", "libx264"]
+        ["libx264", "h264_videotoolbox"]
             .into_iter()
             .find(|encoder| {
                 list.lines()

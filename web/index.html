@@ -70,42 +70,55 @@ input[type=radio]:checked:after{content:'';width:7px;height:7px;border-radius:50
 .primary,.primary:hover:enabled{background:var(--primary);color:white;border-color:var(--primary)}
 .primary:hover:enabled{filter:brightness(1.17)}
 .button:disabled,.arrow:disabled{opacity:.48}
-#start,.run-row .button{height:48px}
-#start{position:relative;flex:1;min-width:0;overflow:hidden}
-#start-label{display:inline-flex;gap:9px;align-items:center}
-#start:has(.run-track:not([hidden])){background:#3F3F46;border-color:transparent;opacity:1}
+#start{height:48px;width:100%}
 #start svg{width:16px}
-.run-row{display:flex;gap:8px}
-.run-track{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;isolation:isolate;color:white}
-.run-track i,.meter i{position:absolute;inset:0;transform-origin:left;background:var(--primary);transition:transform .35s ease}
-.run-track i{z-index:-1;background:var(--blue)}
-.run-track span{font-weight:600;font-size:13px}.run-track small{font-size:12px}
+.meter i{position:absolute;inset:0;transform-origin:left;background:var(--primary);transition:transform .35s ease}
 .setup{margin-bottom:20px;color:var(--muted);font-size:13px}
 .meter{position:relative;height:5px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:9px}
-.output{min-width:0}
-.output:not(:empty){margin-top:24px}
-.status-box{padding:15px 16px;border:1px solid var(--line);background:white;border-radius:8px}
-.status-line,.folder-actions,.preview-actions,.preview-head,.result-heading,.source{display:flex;gap:8px;align-items:center}
+.status-box{margin-top:16px;padding:15px 16px;border:1px solid var(--line);background:white;border-radius:8px}
+.status-line,.folder-actions,.preview-actions,.preview-head,.job-head,.jobs-head,.job-status{display:flex;gap:8px;align-items:center}
 .status-line{justify-content:space-between}
 .status-line p{font-weight:500}
 .status-box.error{border-color:#ebc9c9;color:var(--error)}
-.result-heading{align-items:flex-start}
-.result-heading svg{color:var(--success);margin-top:5px}
 h2{font-weight:600;font-size:21px;line-height:1.35}
-.facts,.source{font-size:13px;color:var(--muted);margin-top:5px}
-.source{margin:14px 0;align-items:flex-start}
-.source svg{margin-top:2px;width:16px;height:16px}
-.folder{display:grid;gap:8px;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.folder-label{font-weight:600;font-size:13px}
 .path{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
-.folder-actions{margin-top:3px}
 .folder-actions svg,.preview-actions svg{width:15px;height:15px}
-.folder-actions .button{height:36px;font-size:13px}
-.output-content{display:flex;flex-direction:column}
-.parts{list-style:none;display:grid;padding:0;margin-top:12px}
+.button.small{height:32px;font-size:13px;padding:0 11px}
+.found{list-style:none;display:grid;gap:8px;padding:0;margin:10px 0 0}
+.found-row{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 8px;border:1px solid var(--line);border-radius:8px;background:var(--wash)}
+.found-thumb{width:80px;flex:none;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:var(--line)}
+.found-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.found-thumb img:not([src]){display:none}
+.found-body{flex:1;min-width:0;display:grid;line-height:1.4}
+.found-body strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.found-body small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.found-row[data-status=ok] small{color:var(--success)}
+.found-row[data-status=error] small{color:var(--error)}
+.found .arrow{width:30px;height:30px;background:white}
+.jobs-section{margin-top:28px}
+.jobs-head{margin:0 2px 12px}
+.jobs-head h2{font-size:16px}
+#jobs-count{font-size:13px;color:var(--muted)}
+.jobs{list-style:none;display:grid;gap:12px;padding:0;margin:0}
+.job{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:white;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.job[data-phase=error]{border-color:#ebc9c9}
+.job-head{align-items:flex-start;gap:12px}
+.job-text{flex:1;min-width:0}
+.job-title{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-meta{font-size:13px;color:var(--muted)}
+.job-status{gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.job-status svg{width:16px;height:16px;color:var(--success)}
+.job:not([data-phase=done]) .job-status svg{display:none}
+.job[data-phase=error] .job-status{color:var(--error)}
+.job .meter{margin-top:0}
+.job .meter i{background:var(--blue)}
+.job-files{display:grid;gap:6px;margin-top:4px}
+.job summary{font-size:13px;font-weight:500;color:var(--blue);width:max-content;padding:2px 0}
+.part:last-child .part-preview{border-bottom:0}
+.parts{list-style:none;display:grid;padding:0;margin-top:4px}
 .part{min-width:0}
 .part-preview{width:100%;text-align:left;display:flex;align-items:center;gap:16px;padding:12px 2px;background:transparent;border:0;border-bottom:1px solid var(--line)}
-.part-preview:hover{background:#ffffffb0}
+.part-preview:hover{background:var(--wash)}
 .part-thumb{width:112px;flex:none;aspect-ratio:16/9;background:var(--line);border-radius:6px;overflow:hidden;display:block}
 .part-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .part-body{display:grid;gap:1px;line-height:1.45}
@@ -131,7 +144,7 @@ h2{font-weight:600;font-size:21px;line-height:1.35}
 .preview-file code{font-size:14px;font-weight:600}
 .toast:not(:empty){border-radius:7px;background:#20242b;color:white;padding:9px 15px;width:max-content;max-width:90%;position:fixed;bottom:64px;left:50%;transform:translateX(-50%);z-index:5}
 #preview-toast:not(:empty){position:static;transform:none;margin:12px auto 0}
-@media(max-width:540px){main{margin-top:20px}.settings{padding:22px 19px}.fields{gap:18px}.card-head{padding-bottom:19px;margin-bottom:19px}.option{padding:11px;gap:6px}.quality-cards{gap:8px}.hint{font-size:13px}.part-preview{gap:12px}.part-body{gap:2px}.play{margin-right:0}.preview{padding:16px}.preview-actions .button{padding:0 10px}}
+@media(max-width:540px){main{margin-top:20px}.settings{padding:22px 19px}.job{padding:14px}.fields{gap:18px}.card-head{padding-bottom:19px;margin-bottom:19px}.option{padding:11px;gap:6px}.quality-cards{gap:8px}.hint{font-size:13px}.part-preview{gap:12px}.part-body{gap:2px}.play{margin-right:0}.preview{padding:16px}.preview-actions .button{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -155,32 +168,32 @@ h2{font-weight:600;font-size:21px;line-height:1.35}
 
 <main>
 <form class="settings" id="form" novalidate>
-  <header class="card-head"><div class="brand-row"><h1 class="brand"><span class="mark"><svg aria-hidden="true"><use href="#i-cut"/></svg></span>Video Cutter <small id="app-version"></small></h1><button id="check-update" type="button" hidden>Check for updates</button></div><p class="hint">Paste a YouTube link. Get parts ready to upload.</p>
+  <header class="card-head"><div class="brand-row"><h1 class="brand"><span class="mark"><svg aria-hidden="true"><use href="#i-cut"/></svg></span>Video Cutter <small id="app-version"></small></h1><button id="check-update" type="button" hidden>Check for updates</button></div><p class="hint">Paste YouTube links. Check the videos, then press Start. They all run at the same time.</p>
     <p id="update-note" hidden><svg aria-hidden="true"><use id="update-icon"/></svg><span id="update-text" role="status"></span></p>
   </header>
   <div class="setup" id="setup" hidden><p>Getting video tools ready. This happens once.</p><div class="meter" id="setup-meter" role="progressbar" aria-label="Getting video tools ready" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
   <div class="fields">
-    <div><label class="field-label" for="link">YouTube link</label><div class="link-wrap"><svg aria-hidden="true"><use href="#i-link"/></svg><input class="control" id="link" type="text" inputmode="url" placeholder="Paste a YouTube link" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="link-error"></div><p class="error-text" id="link-error" hidden></p></div>
+    <div><label class="field-label" for="link">YouTube links</label><div class="link-wrap"><svg aria-hidden="true"><use href="#i-link"/></svg><input class="control" id="link" type="text" autofocus inputmode="url" placeholder="Paste YouTube links" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="link-error"></div><p class="error-text" id="link-error" hidden></p><ul class="found" id="found" aria-label="Videos to download" hidden></ul></div>
     <div><label class="field-label" for="target">Cut for</label><div class="select-wrap"><select class="control" id="target"></select><svg aria-hidden="true"><use href="#i-down"/></svg></div></div>
     <fieldset id="quality"><legend>Quality</legend><div class="quality-cards"><label class="option"><input type="radio" name="quality" value="best" checked><strong>Best quality</strong><span>Sharpest picture. Makes a new 1080p video, so it takes longer.</span></label><label class="option"><input type="radio" name="quality" value="fast"><strong>Fast</strong><span>Quick. Uses YouTube's own 1080p file, so the picture is softer.</span></label></div></fieldset>
     <fieldset id="modes" hidden><legend>Reference clips</legend><div class="modes"><label class="mode-label"><input type="radio" name="mode" id="whole" checked><span id="whole-label"></span></label><div class="time-row"><label class="mode-label"><input type="radio" name="mode" id="one">One clip from</label><input class="control" type="text" id="time" aria-label="Clip start time" aria-describedby="time-error" value="0:00" placeholder="mm:ss" spellcheck="false" autocomplete="off"></div></div><p class="error-text" id="time-error" hidden></p></fieldset>
   </div>
   <div class="form-footer"><div class="save-line"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>Saves to <b id="destination"></b></span><button type="button" id="change" class="link-button">Change</button></div>
-    <div class="run-row">
-      <button id="start" type="submit" class="button primary" disabled>
-        <span id="start-label">Start <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
-        <span id="run-track" class="run-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i><span id="run-text"></span><small id="run-eta"></small></span>
-      </button>
-      <button type="button" class="button" id="run-stop" hidden>Stop</button>
-    </div>
+    <button id="start" type="button" class="button primary" disabled><span id="start-text">Start</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
   </div>
 </form>
-<section class="output" aria-label="Output files">
-  <div class="status-box" id="status-box" hidden><div class="status-line"><div><p id="status"></p></div><button type="button" class="button" id="action">Try again</button></div></div>
-  <div id="done-head" hidden><div class="result-heading"><svg aria-hidden="true"><use href="#i-check"/></svg><h2 id="result-title"></h2></div><p class="facts" id="facts"></p></div>
-  <p class="source" id="gallery-source" hidden><svg aria-hidden="true"><use href="#i-film"/></svg><span></span></p>
-  <div class="output-content" id="output-content" hidden><div class="folder" id="folder"><span class="folder-label">Output folder</span><p class="path" id="path-text"></p><div class="folder-actions"><button type="button" class="button " id="open"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open folder</button><button type="button" class="button " id="copy"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy path</button></div></div><ul class="parts" id="parts" aria-label="Finished files"></ul></div>
+<div class="status-box" id="status-box" hidden><div class="status-line"><p id="status"></p><button type="button" class="button" id="action">Try again</button></div></div>
+<section class="jobs-section" id="jobs-section" aria-labelledby="jobs-title" hidden>
+  <div class="jobs-head"><h2 id="jobs-title">Downloads</h2><span id="jobs-count"></span><button type="button" class="link-button" id="clear">Clear finished</button></div>
+  <ul class="jobs" id="jobs"></ul>
 </section>
+<template id="found-template"><li class="found-row"><span class="found-thumb"><img alt=""></span><span class="found-body"><strong></strong><small></small></span><button type="button" class="arrow" aria-label="Remove"><svg aria-hidden="true"><use href="#i-close"/></svg></button></li></template>
+<template id="job-template"><li class="job new">
+  <div class="job-head"><div class="job-text"><p class="job-title"></p><p class="job-meta"></p></div><button type="button" class="button small" data-action="stop">Stop</button><button type="button" class="button small" data-action="retry">Try again</button></div>
+  <p class="job-status"><svg aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
+  <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div class="job-files"><div class="folder-actions"><button type="button" class="button small" data-action="open"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open folder</button><button type="button" class="button small" data-action="copy"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy path</button></div><details><summary></summary><ul class="parts"></ul></details></div>
+</li></template>
 </main>
 <dialog class="preview" id="preview" aria-labelledby="preview-title" aria-describedby="preview-meta">
   <div class="preview-head">
@@ -243,54 +256,61 @@ const $ = id => document.getElementById(id);
 const target = $("target");
 const link = $("link");
 const time = $("time");
-const parts = $("parts");
+const list = $("jobs");
 const preview = $("preview");
 const player = $("preview-video");
 
 let state;
-let job;
+let jobs = [];
 let quality = "best";
-let completed = 0;
-
 let explicitMode = false;
 let toastTimer;
 let previewCard;
+let previewId = "";
 let previewIndex = 0;
 let backdropPressed = false;
-let starting = false;
 let pollTimer;
 let pollVersion = 0;
 let settingsQueue = Promise.resolve();
 let saving = 0;
 let errorMessage = "";
 let checkedForUpdates = false;
-let fieldJob = "";
-let announced = "";
+const hidden = new Set();
+const found = [];
+const announced = new Map();
 
 function api(name, body) {
   return window.__TAURI__.core.invoke(name.replaceAll("-", "_"), body === undefined ? {} : {body});
 }
 
-function working() {
+function working(job) {
   return ["probe", "download", "cut"].includes(job?.phase);
 }
 function size(bytes) {
   return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + " GB" : (bytes / 1e6).toLocaleString(undefined, {maximumFractionDigits: 1}) + " MB";
 }
-function mediaURL(name) {
-  const sep = state.os === "windows" ? String.fromCharCode(92) : "/";
-  const path = name.endsWith(".jpg")
-    ? job.thumbs + sep + name
-    : fullPath() + name;
+function separator() {
+  return state.os === "windows" ? String.fromCharCode(92) : "/";
+}
+function fullPath(job) {
+  return job.folder.endsWith(separator()) ? job.folder : job.folder + separator();
+}
+function mediaURL(job, name) {
+  const path = name.endsWith(".jpg") ? job.thumbs + separator() + name : fullPath(job) + name;
   return window.__TAURI__.core.convertFileSrc(path);
 }
-function fileInfo(index) {
+function unit(job) {
+  return job.target === "flova" ? "part" : "clip";
+}
+function fileInfo(job, index) {
   const file = job.files[index];
   return {...file, label: (job.target === "flova" ? "Part " : "Clip ") + (index + 1), size: size(file.bytes)};
 }
-function fullPath() {
-  const sep = state.os === "windows" ? String.fromCharCode(92) : "/";
-  return job.folder.endsWith(sep) ? job.folder : job.folder + sep;
+function targetInfo(job) {
+  return state.targets.find(item => item.id === job.target);
+}
+function modelName(item) {
+  return item.label.split(" · ")[0].replace(/ reference$/, "");
 }
 function clock(seconds) {
   seconds = Math.round(seconds);
@@ -321,14 +341,6 @@ function fillTimestamp() {
   if (seconds == null || target.value === "flova") return;
   time.value = Number.isSafeInteger(seconds) ? clock(seconds) : "";
   if (!explicitMode) $("one").checked = true;
-}
-function updatePath() {
-  if (!job) return;
-  $("path-text").textContent = job.folder;
-  if (preview.open) {
-    const path = fullPath() + $("preview-name").textContent;
-    $("preview-path").textContent = $("preview-path").title = path;
-  }
 }
 function toast(message) {
   clearTimeout(toastTimer);
@@ -362,44 +374,44 @@ function meter(element, value) {
   element.firstElementChild.style.transform = "scaleX(" + value / 100 + ")";
   element.setAttribute("aria-valuenow", String(Math.round(value)));
 }
+
+function previewJob() {
+  return jobs.find(job => job.id === previewId);
+}
 function updatePreviewPaging() {
+  const job = previewJob();
   const previous = $("preview-prev");
   const next = $("preview-next");
   previous.hidden = next.hidden = $("preview-count").hidden = job.mode === "one";
   if (job.mode === "one") return;
+  const count = job.files.length;
   const first = previewIndex === 0;
-  const last = previewIndex === completed - 1;
+  const last = previewIndex === count - 1;
   const focused = document.activeElement;
   previous.disabled = first;
   next.disabled = last;
   if (first && focused === previous && !last) next.focus();
   if (last && focused === next && !first) previous.focus();
-  const count = (previewIndex + 1) + " of " + completed;
-  if ($("preview-count").textContent !== count) $("preview-count").textContent = count;
+  const text = (previewIndex + 1) + " of " + count;
+  if ($("preview-count").textContent !== text) $("preview-count").textContent = text;
 }
 function showPreviewPart(index) {
-  if (index < 0 || index >= completed) return;
+  const job = previewJob();
+  if (!job || index < 0 || index >= job.files.length) return;
   previewIndex = index;
-  const file = fileInfo(index);
+  const file = fileInfo(job, index);
   $("preview-title").textContent = file.label;
   $("preview-meta").textContent = clock(file.start) + " – " + clock(file.end) + " · " + clock(file.seconds) + " · " + file.size + " · " + job.height + "p mp4";
   $("preview-name").textContent = file.name;
+  $("preview-path").textContent = $("preview-path").title = fullPath(job) + file.name;
   if (!preview.open) preview.showModal();
-  updatePath();
   updatePreviewPaging();
   $("preview-error").hidden = $("preview-poster").hidden = true;
   player.hidden = false;
-  player.poster = mediaURL(file.name + ".jpg");
-  player.src = mediaURL(file.name);
+  player.poster = mediaURL(job, file.name + ".jpg");
+  player.src = mediaURL(job, file.name);
   player.play().catch(() => {});
 }
-parts.addEventListener("click", event => {
-  const card = event.target.closest("button.part-preview");
-  if (!card) return;
-  previewCard = card;
-  $("toast").textContent = "";
-  showPreviewPart(Number(card.dataset.index));
-});
 player.addEventListener("error", () => {
   if (!preview.open || !player.error) return;
   player.hidden = true;
@@ -409,10 +421,10 @@ player.addEventListener("error", () => {
 $("preview-close").onclick = () => preview.close();
 $("preview-prev").onclick = () => showPreviewPart(previewIndex - 1);
 $("preview-next").onclick = () => showPreviewPart(previewIndex + 1);
-$("preview-folder").onclick = () => openFile(job.files[previewIndex].name);
+$("preview-folder").onclick = () => openFile(previewJob(), previewJob().files[previewIndex].name);
 $("preview-copy").onclick = () => copyText($("preview-path").title, "Path copied");
 preview.addEventListener("keydown", event => {
-  if (job.mode === "one" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (previewJob()?.mode === "one" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
   showPreviewPart(previewIndex + (event.key === "ArrowLeft" ? -1 : 1));
@@ -433,59 +445,124 @@ preview.addEventListener("close", () => {
   player.removeAttribute("src");
   player.load();
   $("preview-toast").textContent = "";
-  (previewCard?.isConnected ? previewCard : $("link")).focus();
+  (previewCard?.isConnected ? previewCard : link).focus();
   previewCard = null;
 });
 
-function addFiles(count, live) {
-  const files = document.createDocumentFragment();
-  while (completed < count) {
-    const file = fileInfo(completed);
-    const card = document.createElement("li");
-    card.className = live ? "part new" : "part";
-    card.innerHTML = '<button type="button" class="part-preview" aria-haspopup="dialog" aria-controls="preview"><span class="part-thumb"><img alt="" width="320" height="180" loading="lazy"></span><span class="part-body"><strong></strong><span></span><small></small></span><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span></button>';
-    card.firstElementChild.dataset.index = completed;
-    card.firstElementChild.setAttribute("aria-label","Preview " + file.label);
-    card.querySelector("img").src = mediaURL(file.name + ".jpg");
-    const body = card.querySelector(".part-body");
+function statusText(job) {
+  const count = job.files.length;
+  const name = unit(job);
+  const eta = job.etaSeconds > 0 ? " · about " + Math.ceil(job.etaSeconds / 60) + " min left" : "";
+  if (job.phase === "probe") return "Reading video details…";
+  if (job.phase === "download") return "Downloading video · " + job.percent + "%" + eta;
+  if (job.phase === "cut") return "Cutting " + name + " " + Math.min(job.partsDone + 1, job.partsTotal) + " of " + job.partsTotal + eta;
+  if (job.phase === "stopped") return count ? "Stopped · " + count + (count === 1 ? " file saved" : " files saved") : "Stopped before any files were saved.";
+  if (job.phase === "error") return job.error?.message || "Something went wrong. Try again.";
+  const info = targetInfo(job);
+  const single = job.mode === "one";
+  let text = count + " " + name + (count === 1 ? "" : "s") + " ready";
+  if (!count) return text;
+  if (single) text += " · " + info.seconds + " s from " + clock(job.files[0].start);
+  text += " · " + job.height + "p mp4";
+  if (!single) text += " · " + (job.target === "flova" ? "each under 8 min" : "up to " + info.seconds + " s each");
+  return text + " · " + size(job.files.reduce((sum, file) => sum + file.bytes, 0));
+}
+function addParts(card, job) {
+  const parts = card.querySelector(".parts");
+  const rows = document.createDocumentFragment();
+  for (let index = parts.children.length; index < job.files.length; index++) {
+    const file = fileInfo(job, index);
+    const row = document.createElement("li");
+    row.className = working(job) ? "part new" : "part";
+    row.innerHTML = '<button type="button" class="part-preview" aria-haspopup="dialog" aria-controls="preview"><span class="part-thumb"><img alt="" width="320" height="180" loading="lazy"></span><span class="part-body"><strong></strong><span></span><small></small></span><span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg></span></button>';
+    row.firstElementChild.dataset.index = index;
+    row.firstElementChild.setAttribute("aria-label", "Preview " + file.label);
+    row.querySelector("img").src = mediaURL(job, file.name + ".jpg");
+    const body = row.querySelector(".part-body");
     body.children[0].textContent = file.label;
     body.children[1].textContent = clock(file.start) + " – " + clock(file.end);
     body.children[2].textContent = clock(file.seconds) + " · " + file.size;
-    files.append(card);
-    completed++;
+    rows.append(row);
   }
-  parts.append(files);
-  if (preview.open) updatePreviewPaging();
+  parts.append(rows);
+  if (preview.open && previewId === job.id) updatePreviewPaging();
 }
-function clearFiles() {
-  if (preview.open) preview.close();
-  completed = 0;
-  parts.replaceChildren();
+function renderJob(card, job) {
+  const info = targetInfo(job);
+  const busy = working(job);
+  const count = job.files.length;
+  const status = statusText(job);
+  const how = job.target === "flova" ? (job.quality === "fast" ? "Fast" : "Best quality") : job.mode === "one" ? "one clip" : "whole video";
+  card.dataset.phase = job.phase;
+  card.querySelector(".job-title").textContent = job.title || job.url;
+  card.querySelector(".job-title").title = job.title || job.url;
+  card.querySelector(".job-meta").textContent = modelName(info) + " · " + how;
+  card.querySelector(".job-status span").textContent = status;
+  const bar = card.querySelector(".meter");
+  bar.hidden = !busy;
+  bar.setAttribute("aria-label", status);
+  meter(bar, job.percent);
+  card.querySelector('[data-action="stop"]').hidden = !busy;
+  card.querySelector('[data-action="retry"]').hidden = !["error", "stopped"].includes(job.phase);
+  card.querySelector(".job-files").hidden = !count;
+  card.querySelector("summary").textContent = "Show " + count + " " + unit(job) + (count === 1 ? "" : "s") + (busy ? " so far" : "");
+  addParts(card, job);
+  if (!busy && announced.get(job.id) !== job.phase) $("announcement").textContent = (job.title || job.url) + ": " + status;
+  announced.set(job.id, job.phase);
 }
-
-function showResult() {
-  const ref = job.target !== "flova";
-  const unit = ref ? "clip" : "part";
-  const targetInfo = state.targets.find(item => item.id === job.target);
-  const model = targetInfo.label.split(" · ")[0].replace(/ reference$/, "");
-  let heading = completed + " " + unit + (completed === 1 ? "" : "s") + " ready for " + model;
-  const single = job.mode === "one";
-  if (single) {
-    const file = fileInfo(0);
-    heading += " · " + targetInfo.seconds + " s from " + clock(file.start) + " · " + file.size;
+function renderJobs() {
+  const visible = jobs.filter(job => !hidden.has(job.id)).reverse();
+  const running = visible.filter(working).length;
+  $("jobs-section").hidden = !visible.length;
+  $("jobs-count").textContent = running ? running + " running" : "";
+  $("clear").hidden = running === visible.length;
+  const cards = new Map([...list.children].map(card => [card.dataset.id, card]));
+  let previous = null;
+  for (const job of visible) {
+    let card = cards.get(job.id);
+    cards.delete(job.id);
+    if (!card) {
+      card = $("job-template").content.firstElementChild.cloneNode(true);
+      card.dataset.id = job.id;
+    }
+    const expected = previous ? previous.nextElementSibling : list.firstElementChild;
+    if (card !== expected) list.insertBefore(card, expected);
+    previous = card;
+    renderJob(card, job);
   }
-  $("result-title").textContent = heading;
-  const limit = ref ? "up to " + targetInfo.seconds + " s each" : "each under 8 min";
-  const total = job.files.reduce((sum, part) => sum + part.bytes, 0);
-  $("facts").textContent = !completed ? "" : job.height + "p · mp4" + (single ? "" : " · " + limit + " · " + size(total) + " total");
+  for (const card of cards.values()) card.remove();
+  if (preview.open && hidden.has(previewId)) preview.close();
 }
+list.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  const job = jobs.find(item => item.id === button?.closest(".job")?.dataset.id);
+  if (!job) return;
+  if (button.classList.contains("part-preview")) {
+    previewCard = button;
+    previewId = job.id;
+    $("toast").textContent = "";
+    showPreviewPart(Number(button.dataset.index));
+  }
+  const action = button.dataset.action;
+  if (action === "stop") api("stop", {id: job.id}).then(refresh, showError);
+  if (action === "open") openFile(job);
+  if (action === "copy") copyText(job.folder, "Path copied");
+  if (action === "retry") {
+    hidden.add(job.id);
+    launch([{url: job.url, target: job.target, mode: job.mode, start: job.start, quality: job.quality}]);
+  }
+});
+$("clear").onclick = () => {
+  for (const job of jobs) if (!working(job)) hidden.add(job.id);
+  render();
+  link.focus();
+};
 
 function showError(error) {
   const message = error?.message || "Something went wrong. Try again.";
-  if (error?.code === "not_link" || error?.code === "start_past_end") {
-    const field = error.code === "not_link" ? link : time;
-    invalid(field, message);
-    field.focus();
+  if (error?.code === "not_link") {
+    invalid(link, message);
+    link.focus();
     $("announcement").textContent = message;
   } else {
     errorMessage = error?.code ? message : "Something went wrong. Try again.";
@@ -495,10 +572,9 @@ function showError(error) {
 
 function render() {
   $("app-version").textContent = state?.version || "";
-  const busy = working();
+  const busy = jobs.some(working);
   const update = state?.update;
   $("check-update").hidden = !state || busy || ["checking", "downloading"].includes(update?.state);
-  $("check-update").disabled = !state || starting;
   const note = $("update-note");
   note.hidden = !update?.state || (!checkedForUpdates && !["downloading", "ready"].includes(update.state));
   if (!note.hidden) {
@@ -516,46 +592,16 @@ function render() {
     };
     $("update-text").textContent = messages[update.state];
   }
-  const done = job?.phase === "done";
-  const stopped = job?.phase === "stopped";
   const toolsError = state?.tools.error;
-  const fieldError = ["not_link", "start_past_end"].includes(job?.error?.code);
-  const issue = toolsError || errorMessage || (!fieldError && job?.error?.message);
+  const issue = toolsError || errorMessage;
   $("setup").hidden = !state || state.tools.ready || Boolean(toolsError);
   meter($("setup-meter"), state?.tools.percent || 0);
-  $("start").disabled = !state?.tools.ready || busy || starting;
-  $("start-label").hidden = busy;
-  $("run-track").hidden = $("run-stop").hidden = !busy;
-  for (const input of document.querySelectorAll("#form input,#form select,#change")) input.disabled = busy || starting;
-  $("status-box").hidden = !(issue || stopped);
+  renderFound();
+  $("status-box").hidden = !issue;
   $("status-box").classList.toggle("error", Boolean(issue));
   $("action").hidden = Boolean(toolsError);
-  let status = issue || "";
-  if (!status && busy) {
-    if (job.phase === "probe") status = "Reading video details…";
-    if (job.phase === "download") status = "Downloading video · " + job.percent + "%";
-    if (job.phase === "cut") {
-      const unit = job.target === "flova" ? "part" : "clip";
-      status = "Cutting " + unit + " " + Math.min(job.partsDone + 1, job.partsTotal) + " of " + job.partsTotal;
-    }
-  }
-  if (!status && stopped) status = completed ? "Stopped · " + completed + (completed === 1 ? " file saved" : " files saved") : "Stopped before any files were saved.";
-  const eta = busy && job.etaSeconds > 0 ? "about " + Math.ceil(job.etaSeconds / 60) + " min left" : "";
-  $("run-text").textContent = $("status").textContent = status;
-  $("run-eta").textContent = eta;
-  $("run-track").setAttribute("aria-label", status);
-  meter($("run-track"), job?.percent || 0);
-  $("done-head").hidden = !done;
-  $("output-content").hidden = !completed;
-  $("gallery-source").hidden = !job?.title || !completed;
-  $("gallery-source").querySelector("span").textContent = job?.title || "";
-  if (done) showResult();
-  updatePath();
-  const phase = [job?.id, job?.phase, issue].join(" ");
-  if (announced !== phase) {
-    announced = phase;
-    $("announcement").textContent = done ? $("result-title").textContent : status || job?.error?.message || "";
-  }
+  $("status").textContent = issue || "";
+  if (state) renderJobs();
 }
 async function refresh() {
   clearTimeout(pollTimer);
@@ -563,12 +609,9 @@ async function refresh() {
   try {
     const latest = await api("state");
     if (version !== pollVersion) return;
-    const firstLoad = !state;
-    if (firstLoad) {
+    if (!state) {
       for (const item of latest.targets) {
-        const name = item.label.split(" · ")[0].replace(/ reference$/, "");
-        const duration = item.id === "flova" ? "8 min" : item.seconds + " s";
-        const option = new Option(name + " · " + duration, item.id);
+        const option = new Option(modelName(item) + " · " + (item.id === "flova" ? "8 min" : item.seconds + " s"), item.id);
         option.dataset.seconds = item.seconds;
         target.add(option);
       }
@@ -578,37 +621,16 @@ async function refresh() {
       quality = state.settings.quality;
       target.value = state.settings.target;
     }
-    if (firstLoad && latest.job) {
-      link.value = latest.job.url;
-      $("one").checked = latest.job.mode === "one";
-      $("whole").checked = !$("one").checked;
-      explicitMode = Boolean(latest.job.mode);
-      time.value = latest.job.start || "0:00";
-      fillTimestamp();
-    }
     updateTarget();
     const dir = state.settings.outputDir;
-    const sep = state.os === "windows" ? String.fromCharCode(92) : "/";
-    $("destination").textContent = dir.split(sep).filter(Boolean).pop() || dir;
+    $("destination").textContent = dir.split(separator()).filter(Boolean).pop() || dir;
     $("destination").title = dir;
-    if (state.job?.id !== job?.id) {
-      clearFiles();
-      invalid(link, "");
-      invalid(time, "");
-    }
-    job = state.job;
-    if (job && completed < job.files.length) {
-      addFiles(job.files.length, working());
-    }
+    jobs = state.jobs;
     render();
-    if (job?.error?.code === "start_past_end" && fieldJob !== job.id) {
-      fieldJob = job.id;
-      showError(job.error);
-    }
   } catch (error) {
     if (version === pollVersion) showError(error);
   } finally {
-    if (version === pollVersion) pollTimer = setTimeout(refresh, ["checking", "downloading"].includes(state?.update?.state) ? 1000 : working() ? 500 : 5000);
+    if (version === pollVersion) pollTimer = setTimeout(refresh, ["checking", "downloading"].includes(state?.update?.state) ? 1000 : jobs.some(working) ? 500 : 5000);
   }
 }
 
@@ -619,47 +641,89 @@ function saveSettings() {
   updateTarget();
 }
 
-async function start() {
-  if (starting || working()) return;
-  errorMessage = "";
-  const url = videoURL(link.value);
-  if (!url) {
-    showError({code: "not_link", message: "This isn't a YouTube video link."});
-    return;
-  }
-  if (!state?.tools.ready) return;
-  invalid(link, "");
+function request(url) {
   const body = {url: url.href, target: target.value};
   if (target.value === "flova") body.quality = quality;
   else {
     body.mode = $("one").checked ? "one" : "whole";
-    if (body.mode === "one") {
-      if (!Number.isFinite(parsedTime())) {
-        invalid(time, "Enter a start time like 12:30.");
-        time.focus();
-        return;
-      }
-      body.start = time.value.trim();
-    }
+    if (body.mode === "one") body.start = time.value.trim();
   }
-  starting = true;
-  render();
-  try {
-    await settingsQueue;
-    await api("start", body);
-  } catch (error) {
-    showError(error);
-  } finally {
-    starting = false;
-    await refresh();
-  }
+  return body;
 }
+async function launch(bodies) {
+  errorMessage = "";
+  await settingsQueue;
+  const failed = [];
+  let problem;
+  for (const body of bodies) {
+    try { await api("start", body); }
+    catch (error) { failed.push(body.url); problem = error; }
+  }
+  if (failed.length) {
+    link.value = [link.value, ...failed].filter(Boolean).join(" ");
+    showError(problem);
+  }
+  await refresh();
+}
+function find() {
+  errorMessage = "";
+  const words = link.value.split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+  const urls = words.map(videoURL);
+  const bad = words.filter((word, index) => !urls[index]);
+  link.value = bad.join(" ");
+  invalid(link, bad.length ? (bad.length === 1 ? "This isn't a YouTube video link." : "These aren't YouTube video links.") : "");
+  for (const url of urls.filter(Boolean)) {
+    if (found.some(item => item.url === url.href)) continue;
+    const item = {url: url.href, status: "waiting", row: $("found-template").content.firstElementChild.cloneNode(true)};
+    item.row.querySelector("button").onclick = () => { found.splice(found.indexOf(item), 1); item.row.remove(); render(); link.focus(); };
+    found.push(item);
+    $("found").append(item.row);
+  }
+  render();
+}
+function lookUp(item) {
+  item.status = "looking";
+  api("lookup", {url: item.url})
+    .then(info => Object.assign(item, info, {status: "ok"}), error => Object.assign(item, {status: "error", message: error?.message || "This video isn't available."}))
+    .finally(render);
+}
+function renderFound() {
+  if (state?.tools.ready) for (const item of found) if (item.status === "waiting") lookUp(item);
+  for (const item of found) {
+    const row = item.row;
+    row.dataset.status = item.status;
+    row.querySelector("strong").textContent = row.querySelector("strong").title = item.title || item.url;
+    row.querySelector("small").textContent = {waiting: "Waiting for video tools…", looking: "Looking up…", ok: clock(item.duration || 0) + " · Ready", error: item.message}[item.status];
+    const img = row.querySelector("img");
+    if (item.thumbnail && img.getAttribute("src") !== item.thumbnail) img.src = item.thumbnail;
+  }
+  const ready = found.filter(item => item.status === "ok").length;
+  $("found").hidden = !found.length;
+  $("start").disabled = !ready;
+  $("start-text").textContent = ready > 1 ? "Start " + ready + " downloads" : "Start";
+}
+$("start").onclick = () => {
+  if (target.value !== "flova" && $("one").checked && !Number.isFinite(parsedTime())) {
+    invalid(time, "Enter a start time like 12:30.");
+    time.focus();
+    return;
+  }
+  const ready = found.filter(item => item.status === "ok");
+  for (const item of ready) {
+    found.splice(found.indexOf(item), 1);
+    item.row.remove();
+  }
+  launch(ready.map(item => request(new URL(item.url))));
+  link.focus();
+};
 
-async function openFile(file) {
-  try { await api("open", file ? {file} : {}); }
+async function openFile(job, file) {
+  try { await api("open", file ? {id: job.id, file} : {id: job.id}); }
   catch (error) { if (preview.open) toast("Something went wrong. Try again."); else showError(error); }
 }
-$("form").onsubmit = event => { event.preventDefault(); start(); };
+$("form").onsubmit = event => event.preventDefault();
+link.onkeydown = event => { if (event.key === "Enter") { event.preventDefault(); find(); } };
 link.oninput = () => {
   errorMessage = "";
   invalid(link, "");
@@ -671,9 +735,9 @@ link.onpaste = event => {
   const text = event.clipboardData?.getData("text/plain");
   if (!text) return;
   event.preventDefault();
-  link.value = text.trim();
+  link.value = text.trim().split(/\s+/).join(" ");
   fillTimestamp();
-  start();
+  find();
 };
 target.onchange = () => { saveSettings(); fillTimestamp(); invalid(time, ""); };
 for (const id of ["whole","one"]) $(id).onclick = () => { explicitMode = true; invalid(time, ""); };
@@ -689,9 +753,9 @@ $("check-update").onclick = async () => {
   try { await api("check-update", {}); await refresh(); }
   catch (error) { showError(error); }
 };
-$("action").onclick = start;
-$("run-stop").onclick = async () => {
-  try { await api("stop", {}); await refresh(); } catch (error) { showError(error); }
+$("action").onclick = () => {
+  errorMessage = "";
+  if (link.value.trim()) find(); else render();
 };
 $("change").onclick = async () => {
   $("change").disabled = true;
@@ -699,8 +763,6 @@ $("change").onclick = async () => {
   catch (error) { showError(error); }
   finally { $("change").disabled = false; }
 };
-$("open").onclick = () => openFile();
-$("copy").onclick = () => copyText(job.folder, "Path copied");
 for (const radio of document.querySelectorAll('input[name="quality"]')) radio.onchange = () => {
   quality = radio.value;
   saveSettings();
