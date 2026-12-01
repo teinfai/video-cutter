@@ -34,5 +34,5 @@ jobs:
           args: ${{ matrix.args }}
           tagName: ${{ github.ref_name }}
           releaseName: ${{ github.ref_name }}
-          releaseDraft: true
+          releaseDraft: false
           includeUpdaterJson: true

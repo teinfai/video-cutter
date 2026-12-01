@@ -43,6 +43,13 @@ fn remove_dir(path: &Path) -> io::Result<()> {
     }
 }
 
+fn remove_file(path: &Path) -> io::Result<()> {
+    match fs::remove_file(path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        result => result,
+    }
+}
+
 fn private_dir(path: &Path) -> io::Result<()> {
     let mut dir = fs::DirBuilder::new();
     #[cfg(unix)]
@@ -125,6 +132,17 @@ struct Tools {
 struct UpdateState {
     state: &'static str,
     version: String,
+    percent: u32,
+}
+
+impl UpdateState {
+    fn new(state: &'static str, version: impl Into<String>) -> Self {
+        Self {
+            state,
+            version: version.into(),
+            percent: 0,
+        }
+    }
 }
 
 struct Inner {
@@ -132,7 +150,7 @@ struct Inner {
     tools: Tools,
     encoder: &'static str,
     update: UpdateState,
-    ready_version: String,
+    available: Option<tauri_plugin_updater::Update>,
     #[cfg(windows)]
     pending: Option<(tauri_plugin_updater::Update, Vec<u8>)>,
     jobs: Vec<Arc<Task>>,
@@ -230,6 +248,10 @@ impl App {
             Err(e) if e.kind() == io::ErrorKind::NotFound => {}
             Err(e) => return Err(e.into()),
         }
+        let version = handle.package_info().version.to_string();
+        let marker = data.join("updated");
+        let updated = fs::read_to_string(&marker).is_ok_and(|v| v.trim() == version);
+        remove_file(&marker)?;
         Ok(Self {
             data,
             cache,
@@ -239,8 +261,12 @@ impl App {
                 settings,
                 tools: Tools::default(),
                 encoder: "",
-                update: UpdateState::default(),
-                ready_version: String::new(),
+                update: if updated {
+                    UpdateState::new("updated", version)
+                } else {
+                    UpdateState::default()
+                },
+                available: None,
                 #[cfg(windows)]
                 pending: None,
                 jobs: Vec::new(),
@@ -374,69 +400,110 @@ fn open(app: AppHandle, body: Value) -> Reply<()> {
 
 async fn fetch_update(handle: &AppHandle) -> Result<()> {
     let backend = handle.state::<App>();
-    let Some(update) = handle.updater()?.check().await? else {
-        lock(&backend.inner).update = UpdateState {
-            state: "latest",
-            version: String::new(),
-        };
-        return Ok(());
-    };
-    let version = update.version.clone();
-    {
-        let mut inner = lock(&backend.inner);
-        if version == inner.ready_version {
-            inner.update = UpdateState {
-                state: "ready",
-                version,
-            };
-            return Ok(());
-        }
-        inner.update = UpdateState {
-            state: "downloading",
-            version: version.clone(),
-        };
-    }
-    let bytes = update.download(|_, _| {}, || {}).await?;
-    #[cfg(not(windows))]
-    update.install(bytes)?;
+    let update = handle.updater()?.check().await?;
     let mut inner = lock(&backend.inner);
-    #[cfg(windows)]
-    {
-        inner.pending = Some((update, bytes));
-    }
-    inner.ready_version.clone_from(&version);
-    inner.update = UpdateState {
-        state: "ready",
-        version,
+    inner.update = match &update {
+        Some(found) => UpdateState::new("available", found.version.clone()),
+        None => UpdateState::new("latest", ""),
     };
+    inner.available = update;
     Ok(())
+}
+
+fn updating(inner: &Inner) -> bool {
+    matches!(
+        inner.update.state,
+        "checking" | "downloading" | "installing"
+    )
 }
 
 #[tauri::command]
 fn check_update(app: AppHandle) -> Value {
     let backend = app.state::<App>();
     let mut inner = lock(&backend.inner);
-    if !inner.closing && !matches!(inner.update.state, "checking" | "downloading") {
-        inner.update = UpdateState {
-            state: "checking",
-            version: String::new(),
-        };
+    if !inner.closing && !updating(&inner) {
+        inner.update = UpdateState::new("checking", "");
         let handle = app.clone();
         inner.checking = Some(async_runtime::spawn(async move {
             if let Err(e) = fetch_update(&handle).await {
                 let backend = handle.state::<App>();
                 backend.log(format!("update: {e}"));
-                lock(&backend.inner).update = UpdateState {
-                    state: "failed",
-                    version: String::new(),
-                };
+                lock(&backend.inner).update = UpdateState::new("failed", "");
             }
         }));
     }
     json!({})
 }
 
-fn quit(handle: AppHandle) {
+async fn download_update(handle: &AppHandle, update: tauri_plugin_updater::Update) -> Result<()> {
+    let backend = handle.state::<App>();
+    let mut received = 0u64;
+    let bytes = update
+        .download(
+            |chunk, total| {
+                received = received.saturating_add(chunk as u64);
+                if let Some(total) = total.filter(|n| *n > 0) {
+                    lock(&backend.inner).update.percent =
+                        (received.saturating_mul(100) / total).min(100) as u32;
+                }
+            },
+            || {},
+        )
+        .await?;
+    lock(&backend.inner).update.state = "installing";
+    fs::write(backend.data.join("updated"), &update.version)?;
+    #[cfg(not(windows))]
+    update.install(bytes)?;
+    #[cfg(windows)]
+    {
+        lock(&backend.inner).pending = Some((update, bytes));
+    }
+    quit(handle.clone(), true);
+    Ok(())
+}
+
+fn start_update(app: AppHandle) {
+    let backend = app.state::<App>();
+    let mut inner = lock(&backend.inner);
+    if inner.closing || !matches!(inner.update.state, "available" | "retry") {
+        return;
+    }
+    let Some(update) = inner.available.clone() else {
+        return;
+    };
+    inner.update = UpdateState::new("downloading", update.version.clone());
+    let handle = app.clone();
+    inner.checking = Some(async_runtime::spawn(async move {
+        let version = update.version.clone();
+        if let Err(e) = download_update(&handle, update).await {
+            let backend = handle.state::<App>();
+            backend.log(format!("update: {e}"));
+            let _ = remove_file(&backend.data.join("updated"));
+            lock(&backend.inner).update = UpdateState::new("retry", version);
+        }
+    }));
+}
+
+#[tauri::command]
+fn install_update(app: AppHandle) {
+    if !lock(&app.state::<App>().inner).running() {
+        return start_update(app);
+    }
+    let handle = app.clone();
+    app.dialog()
+        .message("Updating stops your downloads. Update now?")
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            "Update now".into(),
+            "Later".into(),
+        ))
+        .show(move |yes| {
+            if yes {
+                start_update(handle);
+            }
+        });
+}
+
+fn quit(handle: AppHandle, restart: bool) {
     let backend = handle.state::<App>();
     let mut inner = lock(&backend.inner);
     if inner.closing {
@@ -466,14 +533,14 @@ fn quit(handle: AppHandle) {
             if let Some((update, bytes)) = pending {
                 if let Err(e) = update.install(bytes) {
                     backend.log(format!("update: {e}"));
-                    lock(&backend.inner).update = UpdateState {
-                        state: "failed",
-                        version: String::new(),
-                    };
                 }
             }
         }
-        handle.exit(0);
+        if restart {
+            handle.request_restart();
+        } else {
+            handle.exit(0);
+        }
     });
 }
 
@@ -494,13 +561,13 @@ fn request_close(handle: &AppHandle) {
             .buttons(MessageDialogButtons::YesNo)
             .show(move |yes| {
                 if yes {
-                    quit(app);
+                    quit(app, false);
                 } else {
                     lock(&app.state::<App>().inner).confirming = false;
                 }
             });
     } else {
-        quit(handle.clone());
+        quit(handle.clone(), false);
     }
 }
 
@@ -529,12 +596,17 @@ fn main() {
             settings,
             choose_folder,
             open,
-            check_update
+            check_update,
+            install_update
         ])
         .setup(|app| {
             app.manage(App::load(app.handle()).map_err(|e| -> Box<dyn std::error::Error> { e })?);
             tools::start_prepare(app.handle());
-            check_update(app.handle().clone());
+            if lock(&app.state::<App>().inner).update.state == "updated" {
+                focus_window(app.handle());
+            } else {
+                check_update(app.handle().clone());
+            }
             Ok(())
         })
         .build(tauri::generate_context!());

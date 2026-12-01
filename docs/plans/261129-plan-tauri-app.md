@@ -26,7 +26,7 @@ Repo: `/Users/chengteinfai/Documents/GitHub/video-cutter` (today: Go v1.2.0 at c
 | T5 | Update signing key pair already created: private `~/.tauri/video-cutter.key` (no password), public key below. Private key goes into GitHub secret only at release time, with owner OK. | Claude; owner keeps a backup |
 | T6 | Mac: ad-hoc signed (`signingIdentity` `-`), universal (Apple silicon + Intel), bundles `app` + `dmg`. | Claude |
 | T7 | Windows: NSIS installer, per-user install (no admin). | Claude |
-| T8 | Releases are built by GitHub Actions (`tauri-apps/tauri-action`) on a `v*` tag, as a draft. | Claude |
+| T8 | Releases are built by GitHub Actions (`tauri-apps/tauri-action`) on a `v*` tag, published right away (no draft; changed by owner 2026-12-01). | Claude; owner |
 | T9 | Version `2.0.0`, single source = `src-tauri/Cargo.toml` `version` (no `version` key in `tauri.conf.json`). | Claude (DRY) |
 
 Updater public key (T5):
@@ -114,7 +114,7 @@ Updater public key (T5):
 ### C5 Release workflow `.github/workflows/release.yml`
 
 - [ ] On push of tags `v*`: matrix `macos-latest` (`--target universal-apple-darwin`, rustup targets
-      `aarch64-apple-darwin,x86_64-apple-darwin`) and `windows-latest`; `tauri-apps/tauri-action` creates a DRAFT
+      `aarch64-apple-darwin,x86_64-apple-darwin`) and `windows-latest`; `tauri-apps/tauri-action` creates a published
       release named after the tag with updater JSON; env `TAURI_SIGNING_PRIVATE_KEY` and
       `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` from secrets; `GITHUB_TOKEN` with `contents: write`. Pin action versions to
       a released tag.
@@ -152,8 +152,8 @@ Updater public key (T5):
    `.app.tar.gz` + `.sig` with `python3 -m http.server 8765`; 2.0.0 in `/Applications` → "Version 2.0.1 is ready" →
    reopen → 2.0.1, no "damaged" message, Dock name and icon correct. Delete the test builds after.
 5. Tell the owner it is ready, with the results. Commit/push, GitHub secret, tag and release wait for their OK.
-6. After the first CI draft release: check the assets and `latest.json`; owner or a teammate tests the Windows
-   installer on a real Windows PC before publishing.
+6. After the first CI release: check the assets and `latest.json`; owner or a teammate tests the Windows
+   installer on a real Windows PC.
 
 ## KISS / DRY verdict
 

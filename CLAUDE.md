@@ -9,6 +9,7 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261129-plan-design1-update-check.md` covers the single card, Downloads and update messages.
 - `261129-plan-tauri-app.md` covers the desktop app, packaging and updates.
 - `261130-plan-multi-download.md` covers running many jobs at once.
+- `261201-plan-update-button.md` covers the Update button, progress and reopen.
 
 ## House rules
 
@@ -46,7 +47,7 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 - A second launch focuses the existing window. Closing it while any job runs asks whether to stop all and quit.
 - Media uses Tauri's asset protocol. Rust grants access to the thumbnail cache and each job's output folder. Open and reveal commands accept only a job's folder or one of its listed parts.
 - Stop kills that job's running tool process group on Mac or its process tree on Windows. Finished files stay in the output folder.
-- Version comes from `src-tauri/Cargo.toml`. The updater checks at startup and on request, then downloads and verifies signed updates. Mac installs after download. Windows installs a ready update on quit.
+- Version comes from `src-tauri/Cargo.toml`. The updater checks at startup and on request and only offers an **Update** button. Update downloads with progress, verifies the signature, writes `<config>/VideoCutter/updated`, stops every job and reopens the app (`request_restart` on Mac; on Windows the passive installer reopens it with `/R`). The reopened app shows "Updated to version X."
 
 ## YouTube behaviour seen in testing
 
@@ -83,4 +84,4 @@ Reference results from the Go app on an M1 Pro Mac follow.
 
 ## Release
 
-The release workflow builds a universal ad-hoc-signed Mac app and DMG, a per-user Windows NSIS installer, and signed updater artifacts. A `v*` tag creates a draft GitHub release. Check the assets and updater JSON and run the installer on Windows before publishing. Updating signing secrets, tagging and publishing require separate owner approval.
+The release workflow builds a universal ad-hoc-signed Mac app and DMG, a per-user Windows NSIS installer, and signed updater artifacts. A `v*` tag publishes the GitHub release right away; there are no drafts. The updater sees it as soon as `latest.json` is uploaded. Updating signing secrets and tagging require separate owner approval.

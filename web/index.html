@@ -30,8 +30,11 @@ main{width:min(560px,calc(100% - 32px));margin:clamp(32px,8vh,82px) auto 98px}
 .mark{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:white}
 .mark svg{width:19px;height:19px}
 .hint{color:var(--muted);margin-top:12px}
-#app-version,#update-note{font-size:12px;font-weight:400;color:var(--muted)}
-#update-note{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:6px;margin-top:6px}
+#app-version{font-size:12px;font-weight:400;color:var(--muted)}
+#update-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--muted)}
+#update-now{height:28px;margin-left:4px}
+#update-meter{max-width:300px}
+#update-meter i{background:var(--blue)}
 #update-note svg{width:14px;height:14px}
 #update-icon[href="#i-check"]{color:var(--success)}
 .fields{display:grid;grid-template-columns:minmax(0,1fr);gap:21px}
@@ -169,7 +172,8 @@ h2{font-weight:600;font-size:21px;line-height:1.35}
 <main>
 <form class="settings" id="form" novalidate>
   <header class="card-head"><div class="brand-row"><h1 class="brand"><span class="mark"><svg aria-hidden="true"><use href="#i-cut"/></svg></span>Video Cutter <small id="app-version"></small></h1><button id="check-update" type="button" hidden>Check for updates</button></div><p class="hint">Paste YouTube links. Check the videos, then press Start. They all run at the same time.</p>
-    <p id="update-note" hidden><svg aria-hidden="true"><use id="update-icon"/></svg><span id="update-text" role="status"></span></p>
+    <div id="update-note" hidden><svg aria-hidden="true"><use id="update-icon"/></svg><span id="update-text" role="status"></span><button type="button" class="button small primary" id="update-now" hidden>Update</button></div>
+    <div class="meter" id="update-meter" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
   </header>
   <div class="setup" id="setup" hidden><p>Getting video tools ready. This happens once.</p><div class="meter" id="setup-meter" role="progressbar" aria-label="Getting video tools ready" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
   <div class="fields">
@@ -574,24 +578,30 @@ function render() {
   $("app-version").textContent = state?.version || "";
   const busy = jobs.some(working);
   const update = state?.update;
-  $("check-update").hidden = !state || busy || ["checking", "downloading"].includes(update?.state);
+  const phase = update?.state || "";
+  const offered = ["available", "retry", "downloading", "installing"].includes(phase);
+  $("check-update").hidden = !state || busy || phase === "checking" || offered;
   const note = $("update-note");
-  note.hidden = !update?.state || (!checkedForUpdates && !["downloading", "ready"].includes(update.state));
+  note.hidden = !phase || (!checkedForUpdates && ["checking", "latest", "failed"].includes(phase));
   if (!note.hidden) {
-    const ready = update.state === "ready";
     const icon = $("update-icon");
-    const download = update.state === "downloading";
-    icon.setAttribute("href", download ? "#i-download" : "#i-check");
-    icon.parentNode.style.display = download || ready || update.state === "latest" ? "" : "none";
+    icon.setAttribute("href", offered ? "#i-download" : "#i-check");
+    icon.parentNode.style.display = offered || ["latest", "updated"].includes(phase) ? "" : "none";
     const messages = {
       checking: "Checking…",
       latest: "You have the latest version.",
       failed: "Could not check. Check your internet and try again.",
-      downloading: `Getting version ${update.version}…`,
-      ready: `Version ${update.version} is ready. It starts the next time you open Video Cutter.`
+      available: `Version ${update.version} is available.`,
+      retry: `Could not download version ${update.version}. Check your internet and try again.`,
+      downloading: `Downloading version ${update.version}… ${update.percent}%`,
+      installing: `Installing version ${update.version}…`,
+      updated: `Updated to version ${update.version}.`
     };
-    $("update-text").textContent = messages[update.state];
+    $("update-text").textContent = messages[phase];
   }
+  $("update-now").hidden = note.hidden || !["available", "retry"].includes(phase);
+  $("update-meter").hidden = note.hidden || !["downloading", "installing"].includes(phase);
+  meter($("update-meter"), phase === "installing" ? 100 : update?.percent || 0);
   const toolsError = state?.tools.error;
   const issue = toolsError || errorMessage;
   $("setup").hidden = !state || state.tools.ready || Boolean(toolsError);
@@ -630,7 +640,7 @@ async function refresh() {
   } catch (error) {
     if (version === pollVersion) showError(error);
   } finally {
-    if (version === pollVersion) pollTimer = setTimeout(refresh, ["checking", "downloading"].includes(state?.update?.state) ? 1000 : jobs.some(working) ? 500 : 5000);
+    if (version === pollVersion) pollTimer = setTimeout(refresh, ["checking", "downloading", "installing"].includes(state?.update?.state) ? 500 : jobs.some(working) ? 500 : 5000);
   }
 }
 
@@ -700,7 +710,7 @@ function renderFound() {
   }
   const ready = found.filter(item => item.status === "ok").length;
   $("found").hidden = !found.length;
-  $("start").disabled = !ready;
+  $("start").disabled = !ready || ["downloading", "installing"].includes(state?.update?.state);
   $("start-text").textContent = ready > 1 ? "Start " + ready + " downloads" : "Start";
 }
 $("start").onclick = () => {
@@ -747,6 +757,10 @@ time.oninput = () => {
   invalid(time, "");
   const url = videoURL(link.value);
   if (url?.searchParams.has("t")) { url.searchParams.delete("t"); link.value = url.href; }
+};
+$("update-now").onclick = async () => {
+  try { await api("install-update"); await refresh(); }
+  catch (error) { showError(error); }
 };
 $("check-update").onclick = async () => {
   checkedForUpdates = true;

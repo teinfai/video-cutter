@@ -229,7 +229,7 @@ pub async fn lookup(app: AppHandle, body: Value) -> std::result::Result<Value, F
 pub fn start(app: AppHandle, body: Value) -> std::result::Result<Job, Failure> {
     let backend = app.state::<App>();
     let mut inner = lock(&backend.inner);
-    if inner.closing || inner.confirming || !inner.tools.ready {
+    if inner.closing || inner.confirming || !inner.tools.ready || crate::updating(&inner) {
         return Err(Failure::failed());
     }
     let mut request: Request = serde_json::from_value(body).map_err(|_| Failure::failed())?;

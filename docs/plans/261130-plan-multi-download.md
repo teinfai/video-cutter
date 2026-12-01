@@ -15,6 +15,7 @@ Repo: `video-cutter`
 | M5 | Speed changes to yt-dlp arguments are suggestions only (see "Speed"), except M6. | Claude |
 | M6 | Best downloads at most 1080p: `bv*[vcodec~='^vp0?9'][height<=1080]+ba/bv*[vcodec^=avc1][height<=1080]+ba/b`. Reference clips share this format, so they get the cap too. | Owner ("maximum only 1080p") |
 | M8 | Best encodes with the processor: `tools.rs` prefers `libx264` over `h264_videotoolbox`. 30 fps, one-lookup reuse and `-N` pieces are not in this change. | Owner ("Use the processor for Best, this fix only") |
+| M9 | Releases publish right away: `release.yml` `releaseDraft: false`; CLAUDE.md and the Tauri plan no longer mention drafts. | Owner ("no need draft for this project") |
 | M7 | Every download passes `-S proto` so normal https formats beat HLS ones. Download progress reads yt-dlp's size estimate as a decimal number. | Claude, after the owner saw a card stuck at "Downloading video · 100%" |
 
 ## Verified facts (sources)
