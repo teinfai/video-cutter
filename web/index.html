@@ -149,6 +149,205 @@ h2{font-weight:600;font-size:21px;line-height:1.35}
 #preview-toast:not(:empty){position:static;transform:none;margin:12px auto 0}
 @media(max-width:540px){main{margin-top:20px}.settings{padding:22px 19px}.job{padding:14px}.fields{gap:18px}.card-head{padding-bottom:19px;margin-bottom:19px}.option{padding:11px;gap:6px}.quality-cards{gap:8px}.hint{font-size:13px}.part-preview{gap:12px}.part-body{gap:2px}.play{margin-right:0}.preview{padding:16px}.preview-actions .button{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.app-top{width:min(1080px,calc(100% - 32px));margin:0 auto;padding-top:20px}
+.app-top .card-head{padding-bottom:14px;margin-bottom:0;border-bottom:0}
+.tab-row{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line)}
+.tab-btn{border:0;border-bottom:2px solid transparent;background:transparent;height:42px;padding:0 14px;margin-bottom:-1px;font-weight:500;color:var(--muted)}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab-row .button{margin-left:auto}
+.tab-row .button svg{width:15px;height:15px}
+#tab-cut{margin-top:28px}
+.settings>.hint:first-child{margin:0 0 24px;padding-bottom:23px;border-bottom:1px solid var(--line)}
+.mp-tab{width:min(1080px,calc(100% - 32px));margin:24px auto 40px}
+.mp-split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.mp-col{display:grid;gap:20px;min-width:0}
+.mp-still{display:grid;gap:20px;max-width:660px;margin:0 auto}
+.mp-card{display:grid;gap:26px;min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:24px}
+.mp-sec{display:grid;gap:10px;min-width:0}
+.mp-sec-head{display:flex;align-items:center;gap:10px;min-height:28px}
+.mp-sec-head h2{display:flex;align-items:center;gap:8px;font-size:15px}
+.mp-num,.guide-num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:white;font-size:11px;font-weight:600;flex:none}
+.mp-num.off{background:#a1a1aa}
+.mp-note{font-size:13px;color:var(--muted)}
+.mp-drop{display:grid;justify-items:center;gap:6px;padding:30px 24px 24px;border:1.5px dashed #cdcdcf;border-radius:12px;background:var(--wash);text-align:center;transition:border-color .15s,background-color .15s}
+.mp-drop strong{font-size:16px;font-weight:600}
+.mp-drop .button{margin-top:10px}
+.mp-drop-icon{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;background:var(--line);margin-bottom:6px;color:var(--muted)}
+.mp-drop-icon svg{width:22px;height:22px}
+body.dragging .mp-drop{border-color:var(--blue);background:rgb(37 99 235/.06)}
+.mp-stage{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.mp-stage.pointing{cursor:crosshair;box-shadow:0 0 0 3px #ff9f0a}
+.mp-stage>img,.mp-stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mp-over{position:absolute;inset:0;pointer-events:none}
+.mp-over svg.mp-dim{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.mp-mk{position:absolute;border:2px solid #4da3ff;box-shadow:0 0 0 1px rgb(0 0 0/.35)}
+.mp-mk.round{border-radius:50%}
+.mp-mk.off{border-style:dashed;border-color:rgb(255 255 255/.55)}
+.mp-mk b{position:absolute;left:-2px;bottom:calc(100% + 4px);white-space:nowrap;font-size:10px;font-weight:600;padding:1px 7px;border-radius:99px;background:#1d4ed8;color:white}
+.mp-mk.below b{bottom:auto;top:calc(100% + 4px)}
+.mp-mk.off b{background:rgb(0 0 0/.6)}
+.mp-pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#ff9f0a;color:#111;font:700 11px/22px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px white,0 2px 6px rgb(0 0 0/.45)}
+.mp-tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:5px 12px;border-radius:99px;background:rgb(0 0 0/.72);color:white;font-size:12px;white-space:nowrap}
+.mp-looking{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.45);color:white;font-weight:500}
+.mp-looking div{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:9px;background:rgb(0 0 0/.55)}
+.mp-scan{position:absolute;left:0;right:0;height:30%;background:linear-gradient(180deg,transparent,rgb(77 163 255/.25),transparent);animation:mp-scan 1.6s ease-in-out infinite alternate}
+@keyframes mp-scan{from{top:-10%}to{top:80%}}
+.mp-badge{position:absolute;right:8px;top:8px;padding:3px 10px;border-radius:99px;background:rgb(0 0 0/.65);color:white;font-size:12px}
+.mp-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgb(0 0 0/.12);border-top-color:var(--blue);animation:mp-spin .8s linear infinite;flex:none}
+.mp-looking .mp-spin{border-color:rgb(255 255 255/.3);border-top-color:white}
+@keyframes mp-spin{to{transform:rotate(360deg)}}
+.mp-bar{display:flex;align-items:center;gap:10px;font-size:13px}
+.mp-bar strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:260px}
+.mp-bar>span,.mp-bar label{white-space:nowrap}
+.mp-grow{flex:1}
+.mp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.mp-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.mp-fx{list-style:none;display:grid;border:1px solid var(--line);border-radius:9px;overflow:hidden;padding:0;margin:0}
+.mp-fx li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.mp-fx li:first-child{border-top:0}
+.mp-fx li>span{flex:1;min-width:0;display:grid;line-height:1.4}
+.mp-fx b{font-weight:500}
+.mp-fx small{font-size:13px;color:var(--muted)}
+.mp-fx li.mp-sub{padding:6px 14px;background:var(--wash);font-size:12px;font-weight:600;color:var(--muted)}
+.mp-fx li.mp-none{color:var(--muted)}
+.mp-skel{height:46px;background:linear-gradient(90deg,var(--line) 20%,var(--wash) 50%,var(--line) 80%);background-size:250% 100%;animation:mp-sk 1.3s linear infinite}
+@keyframes mp-sk{from{background-position:120% 0}to{background-position:-120% 0}}
+.mp-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:rgb(37 99 235/.12);color:#1d4ed8;margin-left:6px}
+.mp-switch{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.mp-switch input{appearance:none;width:32px;height:19px;border-radius:10px;background:#c4c4c8;position:relative;margin:0;transition:background-color .15s;flex:none;cursor:pointer}
+.mp-switch input:before{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:white;box-shadow:0 1px 2px rgb(0 0 0/.3);transition:transform .15s}
+.mp-switch input:checked{background:var(--success)}
+.mp-switch input:checked:before{transform:translateX(13px)}
+.mp-help{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.mp-help svg{width:15px;height:15px}
+.mp-songs{list-style:none;display:grid;border:1px solid var(--line);border-radius:9px;overflow:hidden;overflow-y:auto;max-height:232px;padding:0;margin:0}
+.mp-songs li{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;border-top:1px solid var(--line)}
+.mp-songs li:first-child{border-top:0}
+.mp-songs li>span:not(.mp-tc){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-songs svg{color:var(--muted);width:16px;height:16px}
+.mp-tc{flex:none;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.mp-x{width:28px;height:28px}
+.mp-x svg{width:13px;height:13px}
+.mp-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mp-foot{position:sticky;bottom:12px;z-index:3;display:flex;align-items:center;gap:14px;margin-top:20px;padding:12px 16px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgb(0 0 0/.08)}
+.mp-foot-still{max-width:660px;margin-left:auto;margin-right:auto}
+.mp-save{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:13px}
+.mp-save b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.mp-save svg{width:17px}
+.mp-save .link-button{margin-left:4px}
+.mp-hint{margin-left:auto;font-size:13px;color:var(--muted)}
+.pj-section{min-width:0}
+.pj-head{display:flex;align-items:center;gap:8px;margin:0 2px 12px}
+.pj-head h2{font-size:16px}
+.pj-count{font-size:13px;color:var(--muted)}
+.pj-list{list-style:none;display:grid;gap:12px;padding:0;margin:0}
+.pj-job{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:14px;align-items:center;min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pj-job[data-phase=error]{border-color:#ebc9c9}
+.pj-thumb{aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--line);display:block}
+.pj-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pj-body{display:grid;gap:2px;min-width:0}
+.pj-name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-meta{font-size:13px;color:var(--muted)}
+.pj-status{display:flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.pj-status svg{width:16px;height:16px;color:var(--success);display:none}
+.pj-job[data-phase=done] .pj-status svg{display:block}
+.pj-job[data-phase=error] .pj-status{color:var(--error)}
+.pj-body .meter{margin-top:4px}
+.pj-body .meter i{background:var(--blue)}
+.pj-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pj-actions svg{width:15px;height:15px}
+.pj-files{grid-column:1/-1;list-style:none;display:grid;padding:0;margin:0}
+.pj-files li{display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+.pj-files li>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-chat{position:sticky;top:16px;display:flex;flex-direction:column;height:min(720px,calc(100vh - 110px));min-height:420px;background:var(--wash);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mp-chat-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:white}
+.mp-chat-head strong{font-weight:600;margin-right:auto}
+.mp-select{height:32px;max-width:190px;border:1px solid #cdcdcf;border-radius:7px;padding:0 6px;background:white;font-size:13px}
+.mp-thread{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.mp-empty{margin:auto;display:grid;justify-items:center;gap:8px;text-align:center;color:var(--muted);max-width:250px}
+.mp-empty svg{width:28px;height:28px}
+.mp-empty strong{color:var(--ink);font-size:14px}
+.mp-msg{max-width:92%;display:grid;gap:6px;justify-items:start}
+.mp-msg.me{align-self:flex-end;justify-items:end}
+.mp-bub{padding:8px 11px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.mp-msg.me .mp-bub{background:var(--blue);color:white;border-radius:14px 14px 4px 14px}
+.mp-msg.ai .mp-bub{background:white;border:1px solid var(--line);border-radius:14px 14px 14px 4px}
+.mp-msg.err .mp-bub{color:var(--error);border-color:#ebc9c9}
+.mp-bub.think{display:flex;align-items:center;gap:8px}
+.mp-bub.think small{color:var(--muted);font-size:12px}
+.mp-who{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.mp-who svg{width:13px;height:13px}
+.mp-changes{display:flex;flex-wrap:wrap;gap:4px}
+.mp-chg{font-size:12px;padding:2px 8px;border-radius:99px;background:rgb(5 150 105/.13);color:#047857}
+.mp-chg.minus{background:rgb(0 0 0/.06);color:var(--muted)}
+.mp-sugg{display:grid;justify-items:start;gap:5px}
+.mp-sugg button{border:0;border-radius:99px;padding:4px 11px;background:rgb(37 99 235/.1);color:#1d4ed8;font-size:13px;text-align:left}
+.mp-att-row{display:flex;gap:6px;flex-wrap:wrap}
+.mp-att{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 3px;border-radius:7px;background:white;border:1px solid var(--line);font-size:12px;max-width:190px}
+.mp-att img{width:30px;height:20px;object-fit:cover;border-radius:4px;flex:none}
+.mp-att>span:not(.mp-pin-n){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-att button{width:18px;height:18px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--muted);flex:none;padding:0}
+.mp-att button svg{width:11px;height:11px}
+.mp-pin-n{width:18px;height:18px;border-radius:50%;background:#ff9f0a;color:#111;font:700 10px/18px Inter,system-ui,sans-serif;text-align:center;flex:none}
+.mp-composer{flex:none;border-top:1px solid var(--line);padding:10px 12px 12px;display:grid;gap:8px;background:white}
+.mp-composer textarea{font:inherit;width:100%;height:60px;resize:none;border:1px solid #cdcdcf;border-radius:8px;background:white;padding:8px 10px;font-size:14px}
+.mp-composer textarea:disabled{background:var(--wash)}
+.mp-composer .button.on{border-color:#ff9f0a;box-shadow:0 0 0 2px #ff9f0a}
+.mp-composer .button svg,.mp-composer .arrow svg{width:15px;height:15px}
+.mp-sheet{width:min(480px,calc(100% - 28px));padding:20px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:white}
+.mp-sheet::backdrop{background:rgb(15 23 42/.54)}
+.mp-sheet h2{font-size:16px;margin-bottom:12px}
+.mp-steps{list-style:none;display:grid;gap:14px;counter-reset:s;padding:0;margin:0}
+.mp-steps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;align-items:start}
+.mp-steps li:before{counter-increment:s;content:counter(s);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:white;font-size:11px;font-weight:600}
+.mp-steps li>div{display:grid;gap:8px;justify-items:start}
+.mp-steps svg{width:15px;height:15px}
+.mp-code{width:100%;height:110px;resize:none;border:1px solid #cdcdcf;border-radius:7px;padding:8px 9px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.mp-sheet-msg{min-height:20px;margin-top:8px;font-size:13px;color:var(--muted)}
+.mp-sheet-msg.bad{color:var(--error)}
+.mp-sheet-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.guide-panel{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(390px,100%);display:flex;flex-direction:column;background:var(--page);border-left:1px solid var(--line);box-shadow:-14px 0 36px rgb(0 0 0/.14)}
+.guide-head{flex:none;display:flex;align-items:center;gap:8px;height:52px;padding:0 12px 0 16px;border-bottom:1px solid var(--line);background:white}
+.guide-head strong{flex:1;font-size:15px;font-weight:600}
+.guide-body{flex:1;min-height:0;overflow:auto;padding:16px 16px 28px;display:grid;align-content:start;gap:20px}
+.guide-sec{display:grid;gap:8px}
+.guide-sec h3{font-size:13px;font-weight:600;color:var(--muted)}
+.guide-which{display:grid;gap:6px}
+.guide-which button{display:grid;gap:1px;text-align:left;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:white}
+.guide-which button.on{border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink)}
+.guide-which span{font-size:13px;color:var(--muted)}
+.guide-card{display:grid;gap:6px;padding:10px;border-radius:10px;background:white;border:1px solid var(--line)}
+.guide-eq{display:flex;align-items:flex-start;justify-content:center;gap:4px}
+.guide-op{width:16px;padding-top:12px;text-align:center;font-size:18px;font-weight:600;color:var(--muted)}
+.guide-tile{display:grid;justify-items:center;gap:4px;width:84px;margin:0}
+.guide-tile figcaption{font-size:12px;line-height:1.25;text-align:center}
+.guide-tile>span{position:relative}
+.guide-face{position:relative;display:grid;place-items:center;width:84px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--line);color:var(--muted);box-shadow:0 0 0 .5px rgb(0 0 0/.2)}
+.guide-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guide-face svg{width:20px;height:20px}
+.guide-face.out{box-shadow:0 0 0 2px var(--success)}
+.guide-face.moving img{animation:guide-kb 3s ease-in-out infinite alternate}
+@keyframes guide-kb{to{transform:scale(1.12) translate(-2%,1%)}}
+.guide-face.dashed{background:var(--wash);box-shadow:none;border:1.5px dashed #cdcdcf}
+.guide-chip{position:absolute;right:3px;bottom:3px;font:700 9px/1 Inter,system-ui,sans-serif;font-style:normal;padding:2px 4px;border-radius:4px;background:rgb(0 0 0/.65);color:white}
+.guide-count{position:absolute;left:3px;top:3px;z-index:1;font:700 10px/1 Inter,system-ui,sans-serif;font-style:normal;padding:2px 5px;border-radius:4px;background:var(--blue);color:white}
+.guide-play{position:absolute;width:0;height:0;border-left:13px solid white;border-top:8px solid transparent;border-bottom:8px solid transparent;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
+.guide-hole{position:absolute;left:33.96%;top:38.5%;width:15.2%;height:13.3%;border-radius:50%;border:1.5px solid #4da3ff;box-shadow:0 0 0 99px rgb(0 0 0/.55)}
+.guide-note{font-size:13px;color:var(--muted);text-align:center}
+.guide-steps{list-style:none;display:grid;gap:10px;padding:0;margin:0}
+.guide-step{display:grid;grid-template-columns:22px 84px minmax(0,1fr);gap:10px;align-items:center;font-size:13.5px}
+.guide-mini-chat{display:grid;gap:3px;width:84px}
+.guide-mini-chat i{justify-self:end;font-style:normal;font-size:9px;line-height:1.3;padding:2px 6px;border-radius:8px;background:var(--blue);color:white}
+.guide-mini-chat i.ai{justify-self:start;background:white;border:1px solid var(--line);color:var(--ink)}
+.guide-mini-make{display:grid;place-items:center;width:84px}
+.guide-mini-make i{font-style:normal;font-size:10px;padding:4px 9px;border-radius:5px;background:var(--blue);color:white}
+.guide-mini-make i.soft{background:var(--line);color:var(--ink)}
+.guide-tips{list-style:none;display:grid;gap:4px;font-size:13.5px;padding:0;margin:0}
+.guide-tips li:before{content:"\2022";color:var(--muted);margin-right:7px}
+@media(max-width:980px){.mp-split{grid-template-columns:minmax(0,1fr)}.mp-chat{position:static;height:520px}}
+@media(max-width:820px){.pj-job{grid-template-columns:112px minmax(0,1fr)}.pj-actions{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:540px){.mp-card{padding:16px}.pj-job{grid-template-columns:minmax(0,1fr);}.pj-actions{justify-content:flex-start}.mp-foot{flex-wrap:wrap}.mp-hint{margin-left:0}.tab-btn{padding:0 9px}}
 </style>
 </head>
 <body>
@@ -166,15 +365,30 @@ h2{font-weight:600;font-size:21px;line-height:1.35}
     <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.3"/></symbol>
     <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4M17 9h4m-4 6h4"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 2 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(1 0)"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-6 4Z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-8.3 8.3a5 5 0 0 1-7.1-7.1L13 4.3a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></symbol>
+    <symbol id="i-point" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 17h.01"/></symbol>
   </defs>
 </svg>
 
-<main>
-<form class="settings" id="form" novalidate>
-  <header class="card-head"><div class="brand-row"><h1 class="brand"><span class="mark"><svg aria-hidden="true"><use href="#i-cut"/></svg></span>Video Cutter <small id="app-version"></small></h1><button id="check-update" type="button" hidden>Check for updates</button></div><p class="hint">Paste YouTube links. Check the videos, then press Start. They all run at the same time.</p>
+<div class="app-top">
+<header class="card-head"><div class="brand-row"><h1 class="brand"><span class="mark"><svg aria-hidden="true"><use href="#i-cut"/></svg></span>Video Cutter <small id="app-version"></small></h1><button id="check-update" type="button" hidden>Check for updates</button></div>
     <div id="update-note" hidden><svg aria-hidden="true"><use id="update-icon"/></svg><span id="update-text" role="status"></span><button type="button" class="button small primary" id="update-now" hidden>Update</button></div>
     <div class="meter" id="update-meter" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
   </header>
+<div class="tab-row" role="tablist" aria-label="Tools"><button type="button" class="tab-btn" role="tab" data-act="tab" data-v="moving" aria-selected="true">Moving Picture</button><button type="button" class="tab-btn" role="tab" data-act="tab" data-v="still" aria-selected="false">Still Picture</button><button type="button" class="tab-btn" role="tab" data-act="tab" data-v="cut" aria-selected="false">Cut YouTube</button><button type="button" class="button small" id="guide-open" data-act="guide" aria-expanded="false" aria-controls="guide"><svg aria-hidden="true"><use href="#i-help"/></svg>Guide</button></div>
+</div>
+<main id="tab-cut">
+<form class="settings" id="form" novalidate>
+  <p class="hint">Paste YouTube links. Check the videos, then press Start. They all run at the same time.</p>
   <div class="setup" id="setup" hidden><p>Getting video tools ready. This happens once.</p><div class="meter" id="setup-meter" role="progressbar" aria-label="Getting video tools ready" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
   <div class="fields">
     <div><label class="field-label" for="link">YouTube links</label><div class="link-wrap"><svg aria-hidden="true"><use href="#i-link"/></svg><input class="control" id="link" type="text" autofocus inputmode="url" placeholder="Paste YouTube links" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="link-error"></div><p class="error-text" id="link-error" hidden></p><ul class="found" id="found" aria-label="Videos to download" hidden></ul></div>
@@ -199,6 +413,28 @@ h2{font-weight:600;font-size:21px;line-height:1.35}
   <div class="job-files"><div class="folder-actions"><button type="button" class="button small" data-action="open"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open folder</button><button type="button" class="button small" data-action="copy"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy path</button></div><details><summary></summary><ul class="parts"></ul></details></div>
 </li></template>
 </main>
+<section class="mp-tab" id="tab-moving" data-who="moving" hidden>
+  <div class="mp-split">
+    <div class="mp-col"><div class="mp-card" id="mp-left"></div><section class="pj-section" hidden><div class="pj-head"><h2>Videos</h2><span class="pj-count"></span></div><ul class="pj-list"></ul></section></div>
+    <aside class="mp-chat" id="mp-chat" aria-label="Chat with the AI"></aside>
+  </div>
+  <footer class="mp-foot" id="mp-foot"></footer>
+</section>
+<section class="mp-tab" id="tab-still" data-who="still" hidden>
+  <div class="mp-still"><div class="mp-card" id="sp-left"></div><section class="pj-section" hidden><div class="pj-head"><h2>Videos</h2><span class="pj-count"></span></div><ul class="pj-list"></ul></section></div>
+  <footer class="mp-foot mp-foot-still" id="sp-foot"></footer>
+</section>
+<aside class="guide-panel" id="guide" role="dialog" aria-label="Guide" hidden><header class="guide-head"><svg aria-hidden="true"><use href="#i-help"/></svg><strong>Guide</strong><button type="button" class="arrow" data-act="guide" aria-label="Close the guide"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="guide-body" id="guide-body"></div></aside>
+<dialog class="mp-sheet" id="mp-sheet" aria-labelledby="mp-sheet-title">
+  <h2 id="mp-sheet-title"></h2>
+  <ol class="mp-steps">
+    <li><div><span id="mp-sheet-step1"></span><span><button type="button" class="button small" data-act="copy-q"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy Question</button></span></div></li>
+    <li><div><span id="mp-sheet-step2"></span><span><button type="button" class="button small" data-act="show-pic"><svg aria-hidden="true"><use href="#i-folder"/></svg>Show the Picture</button></span></div></li>
+    <li><div><span>Paste the AI's whole answer here.</span><textarea id="mp-answer" class="mp-code" placeholder='{"reply": "...", "spots": [...]}' spellcheck="false" aria-label="The AI's answer"></textarea></div></li>
+  </ol>
+  <p class="mp-sheet-msg" id="mp-sheet-msg" role="status"></p>
+  <div class="mp-sheet-foot"><button type="button" class="button" data-act="paste-cancel">Cancel</button><button type="button" class="button primary" data-act="paste-use">Use Answer</button></div>
+</dialog>
 <dialog class="preview" id="preview" aria-labelledby="preview-title" aria-describedby="preview-meta">
   <div class="preview-head">
     <div><h2 id="preview-title"></h2><p class="preview-meta" id="preview-meta"></p></div>
@@ -637,10 +873,11 @@ async function refresh() {
     $("destination").title = dir;
     jobs = state.jobs;
     render();
+    window.renderPictures?.();
   } catch (error) {
     if (version === pollVersion) showError(error);
   } finally {
-    if (version === pollVersion) pollTimer = setTimeout(refresh, ["checking", "downloading", "installing"].includes(state?.update?.state) ? 500 : jobs.some(working) ? 500 : 5000);
+    if (version === pollVersion) pollTimer = setTimeout(refresh, ["checking", "downloading", "installing"].includes(state?.update?.state) ? 500 : jobs.some(working) || state?.pictures?.some(item => ["loop", "join"].includes(item.phase)) ? 500 : 5000);
   }
 }
 
@@ -782,6 +1019,706 @@ for (const radio of document.querySelectorAll('input[name="quality"]')) radio.on
   saveSettings();
 };
 refresh();
+</script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const W = 1920, H = 1080;
+const IMG = ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"];
+const VID = ["mp4", "mov", "m4v", "mkv", "webm", "avi"];
+const SONG = ["mp3", "m4a", "m4b", "aac", "wav", "aif", "aiff", "flac", "opus", "ogg", "oga", "wma", "caf"];
+const WORD = {spin: "spins", glow: "glows", flicker: "blinks", steam: "steam", breathe: "breathes", sway: "sways", ripple: "ripples"};
+const DESC = {spin: "Turns slowly. Only this part turns.", glow: "Gets a little brighter, then dimmer.", flicker: "Blinks softly, like a candle.", steam: "Soft steam rises and loops.", breathe: "Rises and falls every 4 s.", sway: "Moves gently, like in a breeze.", ripple: "Small rings on the water."};
+const WHOLE = {dust: ["Floating dust", "Small dots drift, like dust or snow."], zoom: ["Very slow zoom", "3 % in and back over 60 s."], rain: ["Rain", "Two layers of falling rain."]};
+const ROUND = new Set(["spin", "glow", "flicker"]);
+const AI_NAMES = {codex: "Codex", claude: "Claude Code", other: "Your AI"};
+const SUGGESTIONS = ["Make the light flicker like a candle", "Make the plants sway", "No dust, please"];
+const esc = text => String(text).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const ext = path => path.split(".").pop().toLowerCase();
+const fileSrc = path => window.__TAURI__.core.convertFileSrc(path);
+const fail = error => toast(error?.message || "Something went wrong. Try again.");
+const emptyWhole = () => ({dust: false, zoom: false, rain: false});
+
+const mp = {session: "", name: "", picture: "", fromVideo: false, phase: "none", spots: [], whole: emptyWhole(), show: true, music: [], chat: [], draft: "", att: [], pins: [], pointing: false, clip: "", updating: false, pending: null, ai: localStorage.getItem("mp-ai") || "other"};
+const sp = {session: "", name: "", picture: "", fromVideo: false, music: []};
+const tools = {codex: false, claude: false};
+const counts = {};
+const openJobs = new Set();
+let tab = "moving";
+let guideOpen = false;
+let spotSeq = 0;
+let previewSeq = 0;
+let previewTimer;
+let previewBusy = false;
+let previewDirty = false;
+
+function put(box, html) {
+  if (!box || box._html === html) return false;
+  box._html = html;
+  const active = document.activeElement;
+  const id = box.contains(active) ? active.id : "";
+  const range = id && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
+  box.innerHTML = html;
+  if (id) {
+    const element = $(id);
+    if (element && !element.disabled) {
+      element.focus({preventScroll: true});
+      if (range) try { element.setSelectionRange(...range); } catch {}
+    }
+  }
+  return true;
+}
+
+const thinking = () => mp.chat.some(item => item.think);
+const canChat = () => Boolean(mp.session) && mp.phase === "ready" && !thinking();
+const aiLabel = () => AI_NAMES[mp.ai] || "Your AI";
+const snap = () => ({spots: mp.spots.map(spot => ({...spot, box: [...spot.box]})), whole: {...mp.whole}});
+const spotsOn = () => mp.spots.filter(spot => spot.on);
+const anyOn = () => spotsOn().length > 0 || Object.values(mp.whole).some(Boolean);
+const sceneBody = () => ({spots: spotsOn().map(({name, move, box}) => ({name, move, box})), ...mp.whole});
+const currentScene = () => ({spots: mp.spots.map(({name, move, box, on}) => on ? {name, move, box} : {name, move, box, off: true}), ...mp.whole});
+const boxOf = who => who === "still" ? sp : mp;
+
+function dropZone() {
+  return `<div class="mp-drop"><span class="mp-drop-icon">${icon("drop")}</span><strong>Drop your files here</strong><span class="mp-note">A picture and a song. Or a video (MP4) that already has the picture.</span><button type="button" class="button primary" data-act="choose">Choose Files…</button></div>`;
+}
+function sectionHead(number, title, note, off) {
+  return `<div class="mp-sec-head"><h2><span class="mp-num${off ? " off" : ""}">${number}</span>${title}</h2>${note ? `<span class="mp-note">${note}</span>` : ""}</div>`;
+}
+function picSection() {
+  const head = sectionHead(1, "Picture or video");
+  if (!mp.session) return `<section class="mp-sec">${head}${dropZone()}</section>`;
+  const live = mp.phase === "ready";
+  const whole = Object.keys(WHOLE).filter(key => mp.whole[key]);
+  const words = whole.join(" and ");
+  const legend = live && mp.show ? `<p class="mp-legend"><span><i style="background:#d8c3a0"></i>Bright: moves</span><span><i style="background:#2b2622"></i>Dark: stays still</span>${whole.length ? `<span>${words[0].toUpperCase() + words.slice(1)} ${whole.length > 1 ? "move" : "moves"} the whole picture.</span>` : ""}</p>` : "";
+  return `<section class="mp-sec">${head}<div class="mp-stage${mp.pointing ? " pointing" : ""}" id="mp-stage"><img src="${esc(fileSrc(mp.picture))}" alt=""><video id="mp-clip" autoplay loop muted playsinline hidden></video><div class="mp-over" id="mp-over"></div><span class="mp-badge" id="mp-badge" hidden>Updating preview…</span></div>
+    <div class="mp-bar">${icon(mp.fromVideo ? "video" : "image")}<strong title="${esc(mp.name)}">${esc(mp.name)}</strong><span class="mp-note">${mp.fromVideo ? "Picture from the video" : ""}</span><span class="mp-grow"></span>${live ? `<label class="mp-switch"><input type="checkbox" id="mp-show" data-show ${mp.show ? "checked" : ""}>Show what moves</label>` : ""}<button type="button" class="button small" data-act="change-pic">Change</button></div>${legend}</section>`;
+}
+function overHTML() {
+  const live = mp.phase === "ready";
+  let html = "";
+  if (live && mp.show) {
+    const holes = spotsOn().map(spot => {
+      const [w, h, x, y] = spot.box;
+      return ROUND.has(spot.move) ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="#000"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000"/>`;
+    }).join("");
+    html += `<svg class="mp-dim" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="mp-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${holes}</mask></defs><rect width="${W}" height="${H}" fill="#000" fill-opacity=".55" mask="url(#mp-mask)"/></svg>`;
+    html += mp.spots.map(spot => {
+      let [w, h, x, y] = spot.box;
+      if (y < 0) { h += y; y = 0; }
+      return `<span class="mp-mk${ROUND.has(spot.move) ? " round" : ""}${spot.on ? "" : " off"}${y < 60 ? " below" : ""}" style="left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%"><b>${esc(spot.name)} · ${spot.on ? WORD[spot.move] : "off"}</b></span>`;
+    }).join("");
+  }
+  html += mp.pins.map((pin, index) => `<span class="mp-pin" style="left:${pin.x / W * 100}%;top:${pin.y / H * 100}%">${index + 1}</span>`).join("");
+  if (mp.phase === "looking") html += `<div class="mp-looking"><span class="mp-scan"></span><div><span class="mp-spin"></span>${esc(aiLabel())} is finding what can move…</div></div>`;
+  if (mp.phase === "waiting") html += `<div class="mp-looking"><div>Waiting for your AI's answer…</div></div>`;
+  if (mp.pointing) html += `<span class="mp-tip">Click the part you mean</span>`;
+  return html;
+}
+function drawStage() {
+  const stage = $("mp-stage");
+  if (!stage) return;
+  put($("mp-over"), overHTML());
+  const video = $("mp-clip");
+  const src = mp.clip ? fileSrc(mp.clip) : "";
+  if (video.dataset.src !== src) {
+    video.dataset.src = src;
+    if (src) { video.src = src; video.play().catch(() => {}); }
+    else { video.removeAttribute("src"); video.load(); }
+  }
+  video.hidden = !src;
+  $("mp-badge").hidden = !mp.updating;
+}
+function fxRow(attr, id, title, description, on, tag) {
+  return `<li><span><b>${esc(title)}${tag ? `<span class="mp-tag">${esc(tag)}</span>` : ""}</b><small>${esc(description)}</small></span><label class="mp-switch"><input type="checkbox" id="${id}" ${attr} ${on ? "checked" : ""} aria-label="${esc(title)}"></label></li>`;
+}
+function fxSection() {
+  const off = !mp.session;
+  const head = sectionHead(2, "What moves", "", off);
+  if (off) return `<section class="mp-sec">${head}<p class="mp-note">Add a picture first. The AI marks what can move. You switch each part on or off.</p></section>`;
+  if (mp.phase !== "ready") return `<section class="mp-sec">${head}<ul class="mp-fx">${'<li class="mp-skel"></li>'.repeat(4)}</ul></section>`;
+  const rows = mp.spots.length ? mp.spots.map(spot => fxRow(`data-spot="${spot.id}"`, "mp-s-" + spot.id, spot.name, DESC[spot.move], spot.on, WORD[spot.move])).join("") : `<li class="mp-none"><span>Nothing marked yet. Tell the AI in the chat.</span></li>`;
+  const whole = Object.entries(WHOLE).map(([key, [title, description]]) => fxRow(`data-whole="${key}"`, "mp-w-" + key, title, description, mp.whole[key])).join("");
+  return `<section class="mp-sec">${head}<ul class="mp-fx">${rows}<li class="mp-sub">Whole picture</li>${whole}</ul><p class="mp-help">${icon("chat")}<span>Not right? Tell the AI in the chat, or press Ask Again there.</span></p></section>`;
+}
+function musicSection(box, number) {
+  const n = box.music.length;
+  const note = n ? `${n} song${n > 1 ? "s" : ""} · ${n > 1 ? "one video each" : "one video"}` : "One video per song";
+  const rows = n ? `<ul class="mp-songs">${box.music.map((song, index) => `<li>${icon(VID.includes(ext(song.path)) ? "video" : "music")}<span title="${esc(song.name)}">${esc(song.name)}</span><span class="mp-tc">${clock(song.seconds)}</span><button type="button" class="arrow mp-x" data-act="song-x" data-v="${index}" aria-label="Remove ${esc(song.name)}">${icon("close")}</button></li>`).join("")}</ul>` : "";
+  return `<section class="mp-sec">${sectionHead(number, "Music", note)}${rows}<div class="mp-row"><button type="button" class="button" data-act="add-music">Add Music…</button><span class="mp-note">A video works too; only its sound is used.</span></div></section>`;
+}
+function drawLeft() {
+  put($("mp-left"), picSection() + fxSection() + musicSection(mp, 3));
+  drawStage();
+}
+function drawStill() {
+  const head = sectionHead(1, "Picture or video");
+  const pic = sp.session ? `<div class="mp-stage"><img src="${esc(fileSrc(sp.picture))}" alt=""></div><div class="mp-bar">${icon(sp.fromVideo ? "video" : "image")}<strong title="${esc(sp.name)}">${esc(sp.name)}</strong><span class="mp-note">Stays still for the whole song</span><span class="mp-grow"></span><button type="button" class="button small" data-act="change-pic">Change</button></div>` : dropZone();
+  put($("sp-left"), `<section class="mp-sec">${head}${pic}</section>${musicSection(sp, 2)}`);
+}
+
+function attChips(att, pins, removable) {
+  if (!att.length && !pins.length) return "";
+  const x = (act, index, label) => removable ? `<button type="button" data-act="${act}" data-v="${index}" aria-label="Remove ${esc(label)}">${icon("close")}</button>` : "";
+  return `<div class="mp-att-row">${att.map((item, index) => `<span class="mp-att"><img src="${esc(fileSrc(item.path))}" alt=""><span>${esc(item.name)}</span>${x("att-x", index, item.name)}</span>`).join("")}${pins.map((pin, index) => `<span class="mp-att"><span class="mp-pin-n">${index + 1}</span><span>Spot ${index + 1}</span>${x("pin-x", index, "spot " + (index + 1))}</span>`).join("")}</div>`;
+}
+function msgHTML(item, index) {
+  if (item.think) return `<div class="mp-msg ai"><span class="mp-who">${icon("spark")}${esc(aiLabel())}</span><div class="mp-bub think"><span class="mp-spin"></span><span>Working on it…<br><small>Usually 15–90 s</small></span></div></div>`;
+  if (item.me) return `<div class="mp-msg me">${attChips(item.att, item.pins, false)}${item.text ? `<div class="mp-bub">${esc(item.text)}</div>` : ""}</div>`;
+  const last = index === mp.chat.length - 1 && !thinking();
+  const changes = item.changes.length ? `<div class="mp-changes">${item.changes.map(([sign, label]) => `<span class="mp-chg${sign === "-" ? " minus" : ""}">${sign === "-" ? "−" : "+"} ${esc(label)}</span>`).join("")}</div>` : "";
+  const again = last ? `<div class="mp-row"><button type="button" class="button small" data-act="again" data-v="${index}">${icon("refresh")}Ask Again</button><span class="mp-note">Not right? Redo it.</span></div>` : "";
+  const suggestions = last && index === 0 && !item.error ? `<div class="mp-sugg"><span class="mp-note">Try saying:</span>${SUGGESTIONS.map(text => `<button type="button" data-act="suggest" data-v="${esc(text)}">${esc(text)}</button>`).join("")}</div>` : "";
+  return `<div class="mp-msg ai${item.error ? " err" : ""}"><span class="mp-who">${icon("spark")}${esc(item.by)}</span><div class="mp-bub">${esc(item.text)}</div>${changes}${again}${suggestions}</div>`;
+}
+function drawChat() {
+  const can = canChat();
+  const options = [["codex", "Codex", tools.codex], ["claude", "Claude Code", tools.claude], ["other", "Other AI (copy and paste)", true]].map(([value, label, ok]) => `<option value="${value}"${ok ? "" : " disabled"}${mp.ai === value ? " selected" : ""}>${label}${ok ? "" : " (not installed)"}</option>`).join("");
+  const thread = mp.session ? mp.chat.map(msgHTML).join("") : `<div class="mp-empty">${icon("chat")}<strong>Chat with the AI</strong><span>Add a picture first. The AI marks what can move. Then tell it what to change.</span></div>`;
+  const placeholder = !mp.session ? "Add a picture first" : can ? "Tell the AI what to move…" : "Wait for the AI…";
+  const dis = can ? "" : " disabled";
+  const box = $("mp-chat");
+  const stick = box.querySelector(".mp-thread");
+  const atEnd = !stick || stick.scrollHeight - stick.scrollTop - stick.clientHeight < 40;
+  const changed = put(box, `<header class="mp-chat-head">${icon("chat")}<strong>Chat</strong><select class="mp-select" id="mp-ai" aria-label="Which AI helps">${options}</select></header>
+    <div class="mp-thread" role="log" aria-live="polite">${thread}</div>
+    <div class="mp-composer">${attChips(mp.att, mp.pins, true)}<textarea id="mp-in" placeholder="${placeholder}" aria-label="Message to the AI"${dis}>${esc(mp.draft)}</textarea>
+    <div class="mp-row"><button type="button" class="arrow" data-act="attach" title="Add a screenshot" aria-label="Add a screenshot"${dis}>${icon("clip")}</button><button type="button" class="button small${mp.pointing ? " on" : ""}" data-act="point" title="Click a part of the picture"${dis}>${icon("point")}Point</button><span class="mp-grow mp-note">Enter sends</span><button type="button" class="button small primary" data-act="send"${dis}>${icon("send")}Send</button></div></div>`);
+  const thread2 = box.querySelector(".mp-thread");
+  if (changed && thread2 && atEnd) thread2.scrollTop = thread2.scrollHeight;
+}
+function footHTML(who) {
+  const b = boxOf(who);
+  const n = b.music.length;
+  const updating = ["downloading", "installing"].includes(state?.update?.state);
+  const why = updating ? "Updating…" : !b.session ? "Add a picture or a video" : who === "moving" && mp.phase !== "ready" ? "Waiting for the AI" : !n ? "Add a song" : state && !state.tools.ready ? "Getting video tools ready…" : "";
+  const dir = state?.settings.outputDir || "";
+  const last = dir.split(state ? separator() : "/").filter(Boolean).pop() || dir;
+  return `<span class="mp-save">${icon("folder")}<span>Saves to <b>${esc(last)}/${esc(b.name || "<picture name>")}</b></span><button type="button" class="link-button" data-act="folder">Change</button></span><span class="mp-hint">${why}</span><button type="button" class="button primary" data-act="start"${why ? " disabled" : ""}>${n > 1 ? `Make ${n} Videos` : "Make 1 Video"}</button>`;
+}
+function drawFoot() {
+  put($("mp-foot"), footHTML("moving"));
+  put($("sp-foot"), footHTML("still"));
+}
+function drawAll() {
+  drawLeft();
+  drawChat();
+  drawStill();
+  drawFoot();
+}
+
+function jobStatus(job) {
+  const n = job.songsTotal;
+  if (job.phase === "loop") return `Making the 60 s loop · ${Math.round(job.percent)}%`;
+  if (job.phase === "join") return job.kind === "still" ? `Making video ${Math.min(job.songsDone + 1, n)} of ${n}` : `Adding music · video ${Math.min(job.songsDone + 1, n)} of ${n}`;
+  if (job.phase === "stopped") return job.files.length ? `Stopped · ${job.files.length} of ${n} videos saved` : "Stopped before any videos were saved.";
+  if (job.phase === "error") return job.error?.message || "Something went wrong. Try again.";
+  const count = job.files.length;
+  if (!count) return "No videos were made.";
+  return `${count} video${count > 1 ? "s" : ""} ready · ${clock(job.files[0].seconds)}${count > 1 ? " each" : ""} · ${size(job.files.reduce((sum, file) => sum + file.bytes, 0))}`;
+}
+function makeJob(job) {
+  const li = document.createElement("li");
+  li.className = "pj-job";
+  li.dataset.id = job.id;
+  li.innerHTML = `<span class="pj-thumb"><img alt=""></span><div class="pj-body"><strong class="pj-name"></strong><span class="pj-meta"></span><span class="pj-status">${icon("check")}<span></span></span><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div><div class="pj-actions"><button type="button" class="button small" data-act="job-stop">Stop</button><button type="button" class="button small" data-act="job-open">${icon("folder")}Open folder</button><button type="button" class="button small" data-act="job-copy">${icon("copy")}Copy path</button><button type="button" class="button small" data-act="job-files"></button></div><ul class="pj-files"></ul>`;
+  li.querySelector("img").src = fileSrc(job.picture);
+  return li;
+}
+function paintJob(li, job) {
+  const busy = job.phase === "loop" || job.phase === "join";
+  const q = selector => li.querySelector(selector);
+  const n = job.songsTotal;
+  const fx = counts[job.id];
+  li.dataset.phase = job.phase;
+  q(".pj-name").textContent = q(".pj-name").title = job.name;
+  q(".pj-meta").textContent = `${n} song${n === 1 ? "" : "s"} · ` + (job.kind === "still" ? "still picture" : fx == null ? "moving picture" : `${fx} moving part${fx === 1 ? "" : "s"}`);
+  const status = jobStatus(job);
+  q(".pj-status span").textContent = status;
+  const bar = q(".meter");
+  bar.hidden = !busy;
+  bar.setAttribute("aria-label", status);
+  meter(bar, job.percent);
+  q('[data-act="job-stop"]').hidden = !busy;
+  q('[data-act="job-open"]').hidden = q('[data-act="job-copy"]').hidden = !job.folder;
+  const files = job.files.length;
+  const open = openJobs.has(job.id) && files > 0;
+  const toggle = q('[data-act="job-files"]');
+  toggle.hidden = !files;
+  toggle.textContent = (open ? "Hide" : "Show") + " Videos";
+  const list = q(".pj-files");
+  const key = files + ":" + open;
+  if (list.dataset.key !== key) {
+    list.dataset.key = key;
+    list.hidden = !open;
+    list.innerHTML = open ? job.files.map((file, index) => `<li><span>${esc(file.name)}</span><span class="mp-tc">${clock(file.seconds)} · ${size(file.bytes)}</span><button type="button" class="button small" data-act="job-reveal" data-v="${index}">${icon("folder")}Show in folder</button></li>`).join("") : "";
+  }
+}
+function syncJobs() {
+  const items = (state?.pictures || []).slice().reverse();
+  const running = items.filter(job => job.phase === "loop" || job.phase === "join").length;
+  for (const section of document.querySelectorAll(".pj-section")) {
+    const ul = section.querySelector(".pj-list");
+    section.hidden = !items.length;
+    section.querySelector(".pj-count").textContent = running ? running + " running" : "";
+    const cards = new Map([...ul.children].map(card => [card.dataset.id, card]));
+    let previous = null;
+    for (const job of items) {
+      let card = cards.get(job.id);
+      cards.delete(job.id);
+      if (!card) card = makeJob(job);
+      const expected = previous ? previous.nextElementSibling : ul.firstElementChild;
+      if (card !== expected) ul.insertBefore(card, expected);
+      previous = card;
+      paintJob(card, job);
+    }
+    for (const card of cards.values()) card.remove();
+  }
+}
+window.renderPictures = () => {
+  drawFoot();
+  syncJobs();
+};
+
+function resetPicture() {
+  Object.assign(mp, {session: "", name: "", picture: "", fromVideo: false, phase: "none", spots: [], whole: emptyWhole(), chat: [], draft: "", att: [], pins: [], pointing: false, clip: "", updating: false, pending: null});
+  previewSeq++;
+  clearTimeout(previewTimer);
+}
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewSeq++;
+  if (!mp.session) return;
+  if (!anyOn()) {
+    mp.clip = "";
+    mp.updating = false;
+    drawStage();
+    return;
+  }
+  mp.updating = true;
+  drawStage();
+  previewTimer = setTimeout(runPreview, 300);
+}
+async function runPreview() {
+  if (previewBusy) { previewDirty = true; return; }
+  previewBusy = true;
+  const seq = previewSeq;
+  const session = mp.session;
+  let clip = "";
+  try { clip = await api("preview", {session, scene: sceneBody()}); }
+  catch (error) { if (seq === previewSeq) fail(error); }
+  previewBusy = false;
+  if (previewDirty) { previewDirty = false; runPreview(); return; }
+  if (session !== mp.session || seq !== previewSeq) return;
+  if (clip) mp.clip = clip;
+  mp.updating = false;
+  drawStage();
+}
+
+function history(req) {
+  let items = mp.chat.filter(item => !item.think);
+  if (req.chat) items = items.slice(0, -1);
+  return items.filter(item => item.text && !item.error).slice(-10).map(item => ({role: item.me ? "user" : "ai", text: item.text}));
+}
+function askBody(req) {
+  return {session: mp.session, message: req.text || "", history: history(req), current: req.chat ? currentScene() : null, pins: req.pins.map(pin => [pin.x, pin.y]), shots: req.att.map(item => item.name)};
+}
+async function ask(req) {
+  const session = mp.session;
+  if (!req.chat) mp.phase = "looking";
+  if (mp.ai === "other") {
+    mp.pending = req;
+    if (!req.chat) mp.phase = "waiting";
+    drawAll();
+    openSheet();
+    return;
+  }
+  mp.chat.push({think: true});
+  drawAll();
+  try {
+    const answer = await api("ask", {...askBody(req), ai: mp.ai});
+    if (session === mp.session) applyAnswer(answer, req);
+  } catch (error) {
+    if (session !== mp.session) return;
+    mp.chat = mp.chat.filter(item => !item.think);
+    mp.phase = "ready";
+    mp.chat.push({ai: true, by: aiLabel(), text: error?.message || "Something went wrong. Try again.", changes: [], before: snap(), req, error: true});
+    drawAll();
+  }
+}
+function applyAnswer(answer, req) {
+  mp.chat = mp.chat.filter(item => !item.think);
+  const before = snap();
+  const key = spot => spot.name + "|" + spot.move;
+  const old = new Map(mp.spots.map(spot => [key(spot), spot]));
+  const now = new Set(answer.spots.map(key));
+  const changes = [];
+  const spots = answer.spots.map(spot => {
+    const previous = old.get(key(spot));
+    if (!previous) changes.push(["+", `${spot.name} · ${WORD[spot.move]}`]);
+    return {name: spot.name, move: spot.move, box: spot.box, id: "s" + (++spotSeq), on: previous ? previous.on : !spot.off};
+  });
+  for (const spot of mp.spots) if (!now.has(key(spot))) changes.push(["-", `${spot.name} · ${WORD[spot.move]}`]);
+  for (const name of Object.keys(WHOLE)) if (Boolean(answer[name]) !== mp.whole[name]) changes.push([answer[name] ? "+" : "-", WHOLE[name][0]]);
+  mp.spots = spots;
+  mp.whole = {dust: Boolean(answer.dust), zoom: Boolean(answer.zoom), rain: Boolean(answer.rain)};
+  mp.phase = "ready";
+  mp.chat.push({ai: true, by: aiLabel(), text: answer.reply || "Done.", changes, before, req});
+  drawAll();
+  schedulePreview();
+  if (req.chat) $("mp-in")?.focus({preventScroll: true});
+}
+function send(text) {
+  text = (text ?? mp.draft).trim();
+  if ((!text && !mp.att.length && !mp.pins.length) || !canChat()) return;
+  const req = {chat: true, text, att: mp.att, pins: mp.pins};
+  mp.chat.push({me: true, text, att: mp.att, pins: mp.pins});
+  Object.assign(mp, {draft: "", att: [], pins: [], pointing: false});
+  ask(req);
+}
+
+const sheet = $("mp-sheet");
+function openSheet() {
+  const chat = mp.pending.chat;
+  const shots = chat && mp.pending.att.length;
+  $("mp-sheet-title").textContent = chat ? "Ask your AI" : "Ask any AI what can move";
+  $("mp-sheet-step1").textContent = "Copy the question." + (chat ? " It has your message and the current marks." : "");
+  $("mp-sheet-step2").textContent = "Open ChatGPT, Gemini or any AI chat. Add the picture" + (shots ? " and your screenshots" : "") + ", then paste the question.";
+  $("mp-answer").value = "";
+  sheetMessage("");
+  if (!sheet.open) sheet.showModal();
+}
+function sheetMessage(text, bad) {
+  const line = $("mp-sheet-msg");
+  line.textContent = text;
+  line.classList.toggle("bad", Boolean(bad));
+}
+function cancelSheet() {
+  const req = mp.pending;
+  mp.pending = null;
+  if (sheet.open) sheet.close();
+  if (req) {
+    if (!req.chat) {
+      if (req.first) resetPicture();
+      else mp.phase = "ready";
+    } else {
+      const last = mp.chat.pop();
+      if (last?.me) Object.assign(mp, {draft: last.text, att: last.att, pins: last.pins});
+    }
+  }
+  drawAll();
+  schedulePreview();
+}
+sheet.addEventListener("cancel", event => { event.preventDefault(); cancelSheet(); });
+
+async function setPicture(who, path) {
+  try {
+    const result = await api("load_picture", {path});
+    if (who === "still") {
+      Object.assign(sp, {session: result.session, name: result.name, picture: result.picture, fromVideo: result.fromVideo});
+      drawStill();
+      drawFoot();
+      return;
+    }
+    resetPicture();
+    Object.assign(mp, {session: result.session, name: result.name, picture: result.picture, fromVideo: result.fromVideo});
+    drawAll();
+    ask({chat: false, first: true, text: "", att: [], pins: []});
+  } catch (error) { fail(error); }
+}
+async function addSongs(who, paths) {
+  const box = boxOf(who);
+  const fresh = paths.filter(path => !box.music.some(song => song.path === path)).slice(0, 200);
+  if (!fresh.length) return;
+  try {
+    for (const info of await api("media_info", {paths: fresh})) {
+      if (!info.sound) toast(`${info.name} has no sound.`);
+      else if (box.music.length < 200 && !box.music.some(song => song.path === info.path)) box.music.push({path: info.path, name: info.name, seconds: info.seconds});
+    }
+  } catch (error) { fail(error); }
+  if (who === "still") drawStill(); else drawLeft();
+  drawFoot();
+}
+async function takeFiles(paths, who) {
+  const image = paths.find(path => IMG.includes(ext(path)));
+  const videos = paths.filter(path => VID.includes(ext(path)));
+  const songs = paths.filter(path => SONG.includes(ext(path)) || VID.includes(ext(path)));
+  if (!image && !songs.length) { toast("Drop a picture, a song or a video."); return; }
+  if (image) await setPicture(who, image);
+  else if (!boxOf(who).session && videos.length) await setPicture(who, videos[0]);
+  if (songs.length) await addSongs(who, songs);
+}
+async function pick(kind) {
+  try { return await api("pick_files", {kind}); }
+  catch (error) { fail(error); return []; }
+}
+async function addShot(path) {
+  if (mp.att.length >= 4) { toast("Up to 4 screenshots at a time."); return; }
+  try { mp.att.push(await api("add_shot", {session: mp.session, path})); }
+  catch (error) { fail(error); }
+}
+async function pasteShots(files) {
+  for (const file of files) {
+    if (mp.att.length >= 4) { toast("Up to 4 screenshots at a time."); break; }
+    try { mp.att.push(await window.__TAURI__.core.invoke("paste_shot", new Uint8Array(await file.arrayBuffer()), {headers: {session: mp.session}})); }
+    catch (error) { fail(error); }
+  }
+  drawChat();
+  $("mp-in")?.focus();
+}
+async function start(who) {
+  const box = boxOf(who);
+  const scene = who === "still" ? {spots: [], ...emptyWhole()} : sceneBody();
+  const parts = who === "still" ? 0 : scene.spots.length + Object.keys(WHOLE).filter(key => scene[key]).length;
+  try {
+    const job = await api("start_picture", {session: box.session, kind: who, scene, songs: box.music.map(song => song.path)});
+    counts[job.id] = parts;
+    box.music = [];
+    toast(job.songsTotal > 1 ? "Started. You can set up the next picture now." : "Started.");
+    if (who === "still") drawStill(); else drawLeft();
+    drawFoot();
+    await refresh();
+  } catch (error) { fail(error); }
+}
+
+function face(kind) {
+  const pic = `<img src="guide.jpg" alt="">`;
+  return {
+    pic: `<span class="guide-face">${pic}<i class="guide-chip">JPG</i></span>`,
+    song: `<span class="guide-face">${icon("music")}<i class="guide-chip">MP3</i></span>`,
+    mp4: `<span class="guide-face">${pic}<span class="guide-play"></span><i class="guide-chip">MP4</i></span>`,
+    moving: `<span class="guide-face out moving">${pic}<i class="guide-chip">MP4</i></span>`,
+    still: `<span class="guide-face out">${pic}<i class="guide-chip">MP4</i></span>`,
+    link: `<span class="guide-face">${icon("link")}<i class="guide-chip">YouTube</i></span>`,
+    parts: `<span class="guide-face out">${icon("cut")}<i class="guide-chip">MP4</i></span>`,
+    drop: `<span class="guide-face dashed">${icon("drop")}</span>`,
+    marks: `<span class="guide-face">${pic}<span class="guide-hole"></span></span>`,
+    chat: `<span class="guide-mini-chat"><i>Make the cup steam</i><i class="ai">Done</i></span>`,
+    make: `<span class="guide-mini-make"><i>Make 1 Video</i></span>`,
+    paste: `<span class="guide-face dashed">${icon("link")}</span>`,
+    pick: `<span class="guide-mini-make"><i class="soft">Flova · 8 min</i></span>`
+  }[kind];
+}
+const tile = (kind, caption, count) => `<figure class="guide-tile"><span>${face(kind)}${count ? `<i class="guide-count">×${count}</i>` : ""}</span><figcaption>${caption}</figcaption></figure>`;
+const op = text => `<span class="guide-op">${text}</span>`;
+const eq = (parts, note) => `<div class="guide-card"><div class="guide-eq">${parts.join("")}</div>${note ? `<p class="guide-note">${note}</p>` : ""}</div>`;
+const step = (number, kind, text) => `<li class="guide-step"><span class="guide-num">${number}</span>${face(kind)}<span>${text}</span></li>`;
+function guideHTML() {
+  const which = `<div class="guide-sec"><h3>Which tab?</h3><div class="guide-which">${[["moving", "Moving Picture", "The picture moves a little."], ["still", "Still Picture", "The picture stays still."], ["cut", "Cut YouTube", "Cut a YouTube video into parts."]].map(([id, label, text]) => `<button type="button" class="${tab === id ? "on" : ""}" data-act="tab" data-v="${id}"><b>${label}</b><span>${text}</span></button>`).join("")}</div></div>`;
+  let body;
+  if (tab === "moving") body = `<div class="guide-sec"><h3>What you get</h3>
+      ${eq([tile("pic", "Picture"), op("+"), tile("song", "Song"), op("="), tile("moving", "Moving video")])}
+      ${eq([tile("mp4", "Video"), op("="), tile("moving", "Moving video")], "Your MP4 already has the picture? Just drop it.")}
+      ${eq([tile("pic", "Picture"), op("+"), tile("song", "Songs", 3), op("="), tile("moving", "Videos", 3)], "One video for each song.")}</div>
+    <div class="guide-sec"><h3>4 steps</h3><ol class="guide-steps">${step(1, "drop", "<b>Drop</b> your files.")}${step(2, "marks", "<b>Look.</b> Bright parts move. Dark parts stay still.")}${step(3, "chat", "<b>Not right?</b> Tell the AI. Or press Ask Again.")}${step(4, "make", "<b>Make.</b> Your videos go to Downloads.")}</ol></div>
+    <div class="guide-sec"><h3>Good to know</h3><ul class="guide-tips"><li>One picture for all the songs.</li><li>Switch off anything you don't like.</li></ul></div>`;
+  else if (tab === "still") body = `<div class="guide-sec"><h3>What you get</h3>
+      ${eq([tile("pic", "Picture"), op("+"), tile("song", "Song"), op("="), tile("still", "Video")])}
+      ${eq([tile("pic", "Picture"), op("+"), tile("song", "Songs", 3), op("="), tile("still", "Videos", 3)], "One video for each song.")}</div>
+    <div class="guide-sec"><h3>2 steps</h3><ol class="guide-steps">${step(1, "drop", "<b>Drop</b> your files.")}${step(2, "make", "<b>Make.</b> Your videos go to Downloads.")}</ol></div>
+    <div class="guide-sec"><h3>Good to know</h3><ul class="guide-tips"><li>Nothing moves. No AI needed.</li><li>Small files: about 0.6 GB for 3 hours.</li></ul></div>`;
+  else body = `<div class="guide-sec"><h3>What you get</h3>${eq([tile("link", "Link"), op("="), tile("parts", "Parts", "28")], "Long videos become short parts.")}</div>
+    <div class="guide-sec"><h3>3 steps</h3><ol class="guide-steps">${step(1, "paste", "<b>Paste</b> the YouTube link.")}${step(2, "pick", "<b>Choose</b> where the parts go.")}${step(3, "make", "<b>Start.</b> Parts go to Downloads.")}</ol></div>`;
+  return which + body;
+}
+function drawGuide() {
+  $("guide").hidden = !guideOpen;
+  $("guide-open").setAttribute("aria-expanded", String(guideOpen));
+  if (guideOpen) $("guide-body").innerHTML = guideHTML();
+}
+function setTab(id) {
+  tab = id;
+  localStorage.setItem("tab", id);
+  $("tab-moving").hidden = id !== "moving";
+  $("tab-still").hidden = id !== "still";
+  $("tab-cut").hidden = id !== "cut";
+  for (const button of document.querySelectorAll(".tab-btn")) button.setAttribute("aria-selected", String(button.dataset.v === id));
+  drawGuide();
+}
+
+const jobOf = element => state?.pictures?.find(job => job.id === element.closest(".pj-job")?.dataset.id);
+const ACT = {
+  tab: element => setTab(element.dataset.v),
+  guide: () => { guideOpen = !guideOpen; drawGuide(); },
+  choose: async element => {
+    const who = element.closest("[data-who]").dataset.who;
+    const paths = await pick("media");
+    if (paths.length) takeFiles(paths, who);
+  },
+  "change-pic": element => {
+    if (element.closest("[data-who]").dataset.who === "still") {
+      Object.assign(sp, {session: "", name: "", picture: "", fromVideo: false});
+      drawStill();
+    } else {
+      resetPicture();
+      drawAll();
+    }
+    drawFoot();
+  },
+  "add-music": async element => {
+    const who = element.closest("[data-who]").dataset.who;
+    const paths = await pick("music");
+    if (paths.length) addSongs(who, paths);
+  },
+  "song-x": element => {
+    const who = element.closest("[data-who]").dataset.who;
+    boxOf(who).music.splice(Number(element.dataset.v), 1);
+    if (who === "still") drawStill(); else drawLeft();
+    drawFoot();
+  },
+  start: element => start(element.closest("[data-who]").dataset.who),
+  folder: async () => {
+    try { await api("choose-folder", {}); await refresh(); }
+    catch (error) { fail(error); }
+  },
+  send: () => send(),
+  suggest: element => send(element.dataset.v),
+  again: element => {
+    const index = Number(element.dataset.v);
+    const item = mp.chat[index];
+    if (!item || thinking()) return;
+    mp.spots = item.before.spots;
+    mp.whole = item.before.whole;
+    mp.chat.splice(index, 1);
+    schedulePreview();
+    ask({...item.req, first: false});
+  },
+  attach: async () => {
+    const paths = await pick("shots");
+    for (const path of paths) await addShot(path);
+    drawChat();
+    $("mp-in")?.focus();
+  },
+  point: () => {
+    if (mp.pins.length >= 3 && !mp.pointing) { toast("Up to 3 spots at a time."); return; }
+    mp.pointing = !mp.pointing;
+    drawLeft();
+    drawStage();
+    drawChat();
+  },
+  "att-x": element => { mp.att.splice(Number(element.dataset.v), 1); drawChat(); },
+  "pin-x": element => { mp.pins.splice(Number(element.dataset.v), 1); drawChat(); drawStage(); },
+  "job-stop": element => { const job = jobOf(element); if (job) api("stop_picture", {id: job.id}).then(() => refresh(), fail); },
+  "job-open": element => { const job = jobOf(element); if (job) api("open_picture", {id: job.id}).catch(fail); },
+  "job-copy": element => { const job = jobOf(element); if (job) copyText(job.folder, "Path copied"); },
+  "job-files": element => {
+    const job = jobOf(element);
+    if (!job) return;
+    if (!openJobs.delete(job.id)) openJobs.add(job.id);
+    syncJobs();
+  },
+  "job-reveal": element => { const job = jobOf(element); if (job) api("open_picture", {id: job.id, file: job.files[Number(element.dataset.v)].name}).catch(fail); },
+  "copy-q": async () => {
+    const req = mp.pending;
+    if (!req) return;
+    try {
+      const text = await api("question", askBody(req));
+      await copyText(text, "Question copied");
+      sheetMessage("Question copied.");
+    } catch (error) { sheetMessage(error?.message || "Something went wrong. Try again.", true); }
+  },
+  "show-pic": () => api("reveal_picture", {session: mp.session}).catch(error => sheetMessage(error?.message || "Something went wrong. Try again.", true)),
+  "paste-cancel": cancelSheet,
+  "paste-use": async () => {
+    const req = mp.pending;
+    if (!req) return;
+    try {
+      const answer = await api("check_answer", {text: $("mp-answer").value});
+      mp.pending = null;
+      sheet.close();
+      applyAnswer(answer, req);
+    } catch (error) { sheetMessage(error?.message || "Something went wrong. Try again.", true); }
+  }
+};
+document.addEventListener("click", event => {
+  const stage = event.target.closest(".mp-stage.pointing");
+  if (stage) {
+    const rect = stage.getBoundingClientRect();
+    mp.pins.push({x: Math.round((event.clientX - rect.left) / rect.width * W), y: Math.round((event.clientY - rect.top) / rect.height * H)});
+    mp.pointing = false;
+    drawLeft();
+    drawStage();
+    drawChat();
+    $("mp-in")?.focus();
+    return;
+  }
+  const element = event.target.closest("[data-act]");
+  if (element && !element.disabled) ACT[element.dataset.act]?.(element);
+});
+document.addEventListener("change", event => {
+  const element = event.target;
+  if (element.dataset.spot) {
+    const spot = mp.spots.find(item => item.id === element.dataset.spot);
+    if (spot) spot.on = element.checked;
+    drawLeft();
+    schedulePreview();
+  } else if (element.dataset.whole) {
+    mp.whole[element.dataset.whole] = element.checked;
+    drawLeft();
+    schedulePreview();
+  } else if ("show" in element.dataset) {
+    mp.show = element.checked;
+    drawLeft();
+  } else if (element.id === "mp-ai") {
+    mp.ai = element.value;
+    localStorage.setItem("mp-ai", mp.ai);
+    drawChat();
+  }
+});
+document.addEventListener("input", event => { if (event.target.id === "mp-in") mp.draft = event.target.value; });
+document.addEventListener("paste", event => {
+  if (event.target.id !== "mp-in") return;
+  const files = [...(event.clipboardData?.files || [])].filter(file => file.type.startsWith("image/"));
+  if (!files.length) return;
+  event.preventDefault();
+  pasteShots(files);
+});
+document.addEventListener("keydown", event => {
+  if (event.target.id === "mp-in" && event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+    event.preventDefault();
+    send();
+    return;
+  }
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (mp.pointing) { mp.pointing = false; drawLeft(); drawStage(); drawChat(); }
+  else if (guideOpen) ACT.guide();
+});
+
+try {
+  window.__TAURI__?.webview?.getCurrentWebview().onDragDropEvent(event => {
+    const payload = event.payload;
+    if (payload.type === "enter" || payload.type === "over") document.body.classList.add("dragging");
+    else document.body.classList.remove("dragging");
+    if (payload.type !== "drop" || !payload.paths?.length) return;
+    const ratio = window.devicePixelRatio || 1;
+    const at = document.elementFromPoint(payload.position.x / ratio, payload.position.y / ratio);
+    if (at?.closest(".mp-chat") && canChat()) {
+      const images = payload.paths.filter(path => IMG.includes(ext(path)));
+      (async () => {
+        for (const path of images) await addShot(path);
+        drawChat();
+      })();
+      return;
+    }
+    if (tab === "cut") setTab("moving");
+    takeFiles(payload.paths, tab === "still" ? "still" : "moving");
+  })?.catch?.(() => {});
+} catch {}
+
+const saved = localStorage.getItem("tab");
+setTab(["moving", "still", "cut"].includes(saved) ? saved : "moving");
+drawAll();
+Promise.resolve().then(() => api("ai_tools")).then(found => {
+  tools.codex = Boolean(found.codex);
+  tools.claude = Boolean(found.claude);
+  if (!tools[mp.ai] && mp.ai !== "other") mp.ai = "other";
+  if (!localStorage.getItem("mp-ai")) mp.ai = tools.codex ? "codex" : tools.claude ? "claude" : "other";
+  drawChat();
+}).catch(() => {});
+})();
 </script>
 </body>
 </html>

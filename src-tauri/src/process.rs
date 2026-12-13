@@ -97,14 +97,29 @@ impl App {
         dir: Option<&Path>,
         name: &str,
         args: &[String],
+        event: impl FnMut(Event) -> Result<()>,
+    ) -> Result<()> {
+        let mut cmd = Command::new(self.bin(name));
+        cmd.args(args);
+        self.run_with(control, dir, cmd, name, None, event)
+    }
+
+    pub fn run_with(
+        &self,
+        control: &Control,
+        dir: Option<&Path>,
+        mut cmd: Command,
+        name: &str,
+        input: Option<&[u8]>,
         mut event: impl FnMut(Event) -> Result<()>,
     ) -> Result<()> {
-        let path = self.bin(name);
-        let mut cmd = Command::new(path);
-        cmd.args(args)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+        cmd.stdin(if input.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
         log_command(self, &cmd);
         if let Some(dir) = dir {
             cmd.current_dir(dir);
@@ -131,8 +146,14 @@ impl App {
         let pid = child.id();
         let stdout = child.stdout.take().expect("piped stdout");
         let stderr = child.stderr.take().expect("piped stderr");
+        let stdin = child.stdin.take();
         let mut denied = false;
         let result = thread::scope(|scope| -> Result<()> {
+            if let (Some(mut pipe), Some(data)) = (stdin, input) {
+                scope.spawn(move || {
+                    let _ = pipe.write_all(data);
+                });
+            }
             let (tx, rx) = mpsc::channel();
             let stdout_tx = tx.clone();
             let stdout = scope.spawn(move || read_lines(stdout, false, stdout_tx));

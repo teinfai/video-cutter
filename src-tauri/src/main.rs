@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod job;
+mod picture;
 mod process;
 mod tools;
 
@@ -154,6 +155,7 @@ struct Inner {
     #[cfg(windows)]
     pending: Option<(tauri_plugin_updater::Update, Vec<u8>)>,
     jobs: Vec<Arc<Task>>,
+    pictures: Vec<Arc<picture::PictureTask>>,
     workers: Vec<std::thread::JoinHandle<()>>,
     prepare: Option<async_runtime::JoinHandle<()>>,
     checking: Option<async_runtime::JoinHandle<()>>,
@@ -162,7 +164,7 @@ struct Inner {
 }
 impl Inner {
     fn running(&self) -> bool {
-        self.jobs.iter().any(|j| j.running())
+        self.jobs.iter().any(|j| j.running()) || self.pictures.iter().any(|p| p.running())
     }
     fn find(&self, id: &str) -> Reply<Arc<Task>> {
         self.jobs
@@ -270,6 +272,7 @@ impl App {
                 #[cfg(windows)]
                 pending: None,
                 jobs: Vec::new(),
+                pictures: Vec::new(),
                 workers: Vec::new(),
                 prepare: None,
                 checking: None,
@@ -302,7 +305,8 @@ fn state(app: AppHandle) -> Value {
     json!({
         "version":app.package_info().version.to_string(), "update":inner.update,
         "tools":inner.tools, "settings":inner.settings, "os":if cfg!(windows) { "windows" } else { "mac" },
-        "jobs":inner.jobs.iter().map(|j| &j.view).collect::<Vec<_>>(), "targets":TARGETS
+        "jobs":inner.jobs.iter().map(|j| &j.view).collect::<Vec<_>>(), "targets":TARGETS,
+        "pictures":inner.pictures.iter().map(|p| lock(&p.view).clone()).collect::<Vec<_>>()
     })
 }
 
@@ -511,6 +515,7 @@ fn quit(handle: AppHandle, restart: bool) {
     }
     inner.closing = true;
     let jobs = inner.jobs.clone();
+    let pictures = inner.pictures.clone();
     let workers = std::mem::take(&mut inner.workers);
     let handles = [inner.prepare.take(), inner.checking.take()];
     drop(inner);
@@ -518,6 +523,9 @@ fn quit(handle: AppHandle, restart: bool) {
         let backend = handle.state::<App>();
         for job in &jobs {
             job.control.stop(&backend);
+        }
+        for picture in &pictures {
+            picture.control.stop(&backend);
         }
         backend.background.stop(&backend);
         for task in handles.into_iter().flatten() {
@@ -597,7 +605,21 @@ fn main() {
             choose_folder,
             open,
             check_update,
-            install_update
+            install_update,
+            picture::pick_files,
+            picture::load_picture,
+            picture::media_info,
+            picture::add_shot,
+            picture::paste_shot,
+            picture::ai_tools,
+            picture::ask,
+            picture::question,
+            picture::check_answer,
+            picture::reveal_picture,
+            picture::preview,
+            picture::start_picture,
+            picture::stop_picture,
+            picture::open_picture
         ])
         .setup(|app| {
             app.manage(App::load(app.handle()).map_err(|e| -> Box<dyn std::error::Error> { e })?);

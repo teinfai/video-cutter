@@ -1,6 +1,6 @@
 # Video Cutter
 
-Video Cutter is a Tauri v2 desktop app for macOS and Windows. Its window loads the bundled `web/index.html`. The page calls Rust commands in `src-tauri/src/main.rs` and `job.rs`. The backend downloads yt-dlp, ffmpeg, ffprobe and deno on first use.
+Video Cutter is a Tauri v2 desktop app for macOS and Windows. Its window loads the bundled `web/index.html`. The page calls Rust commands in `src-tauri/src/main.rs`, `job.rs` and `picture.rs`. The backend downloads yt-dlp, ffmpeg, ffprobe and deno on first use.
 
 Approved plans live in `docs/plans/`. Read the relevant plans before changing behaviour.
 
@@ -10,6 +10,8 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261129-plan-tauri-app.md` covers the desktop app, packaging and updates.
 - `261130-plan-multi-download.md` covers running many jobs at once.
 - `261201-plan-update-button.md` covers the Update button, progress and reopen.
+- `261212-plan-moving-picture.md` covers the Moving Picture and Still Picture design.
+- `261213-plan-moving-picture-build.md` covers how they are built: commands, AI calls and the ffmpeg graph.
 
 ## House rules
 
@@ -54,10 +56,18 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 - "Sign in to confirm you're not a bot" appears when the user is on a VPN; the app shows the VPN hint (`blocked`).
 - A download can fail once with `HTTP Error 403` and succeed right after; the app retries the download up to 3 times.
 
+## Moving Picture and Still Picture (`src-tauri/src/picture.rs`)
+
+- A picture plus songs (or videos, sound only) becomes one MP4 per song. A video's middle frame can be the picture.
+- The app renders one 60 s, 24 fps loop at 1920x1080, then joins it with each song (`-stream_loop -1`, video copied, AAC copied or encoded at 192k). Every move's period divides 60 s, so the loop has no jump.
+- The moves are spin, glow, flicker, steam, breathe, sway and ripple, plus dust, zoom and rain on the whole picture. The textures in `src-tauri/textures/` come from the owner's `make_loop.py`.
+- Codex or Claude Code (found on `PATH` and the usual install folders) marks the moving parts with a JSON answer. "Other AI" copies the question and accepts a pasted answer. Each AI call times out after 180 s.
+- The turntable loop takes about 127 s to render and is 7.4 MB at 991 kbps (M1 Pro, 2026-12-13).
+
 ## Where files go
 
 - `dirs::config_dir()/VideoCutter` holds `config.json` and `log.txt`. The log starts fresh on each run and includes tool arguments and stderr.
-- `dirs::cache_dir()/VideoCutter` holds downloaded tools in `bin`. Startup clears `work` and `thumbs`.
+- `dirs::cache_dir()/VideoCutter` holds downloaded tools in `bin` and the picture textures in `textures`. Startup clears `work` and `thumbs`; picture sessions live in `thumbs/pic-<id>`.
 - Output defaults to `~/Downloads/<title>/`. Settings and cached tools carry over from v1.2.0.
 
 ## Verify a change

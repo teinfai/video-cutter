@@ -5,7 +5,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "title": "Video Cutter", "width": 640, "height": 860, "minWidth": 400, "minHeight": 600, "center": true }
+      { "title": "Video Cutter", "width": 1120, "height": 860, "minWidth": 400, "minHeight": 600, "center": true }
     ],
     "security": { "assetProtocol": { "enable": true } }
   },

@@ -549,7 +549,7 @@ fn download_bytes(info: &Value) -> u64 {
         .unwrap_or(0)
 }
 
-fn create_output(parent: &Path, title: &str) -> io::Result<PathBuf> {
+pub(crate) fn create_output(parent: &Path, title: &str) -> io::Result<PathBuf> {
     let cleaned: String = title
         .chars()
         .filter(|c| !c.is_control() && !r#"\/:*?"<>|"#.contains(*c))
