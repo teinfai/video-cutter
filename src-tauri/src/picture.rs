@@ -25,6 +25,7 @@ const SONGS: [&str; 13] = [
 const MOVES: [&str; 7] = [
     "spin", "glow", "flicker", "steam", "breathe", "sway", "ripple",
 ];
+const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 const TEXTURES: [(&str, &[u8]); 7] = [
     ("motes_far", include_bytes!("../textures/motes_far.png")),
@@ -527,9 +528,73 @@ fn find_ai(name: &str) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
+fn codex_models() -> Value {
+    let home = std::env::var_os("CODEX_HOME")
+        .map(PathBuf::from)
+        .or_else(|| dirs::home_dir().map(|h| h.join(".codex")))
+        .unwrap_or_default();
+    let config = fs::read_to_string(home.join("config.toml")).unwrap_or_default();
+    let setting = |key: &str| {
+        config
+            .lines()
+            .take_while(|l| !l.trim_start().starts_with('['))
+            .find_map(|l| {
+                let (k, v) = l.split_once('=')?;
+                let v = v.trim().strip_prefix('"')?;
+                (k.trim() == key).then(|| v.split('"').next().unwrap_or("").to_owned())
+            })
+            .unwrap_or_default()
+    };
+    let cache: Value = fs::read(home.join("models_cache.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    let list: Vec<Value> = cache["models"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|m| {
+            m["visibility"] == "list"
+                && m["input_modalities"]
+                    .as_array()
+                    .is_some_and(|a| a.iter().any(|x| x == "image"))
+        })
+        .filter_map(|m| {
+            let efforts: Vec<&str> = m["supported_reasoning_levels"]
+                .as_array()?
+                .iter()
+                .filter_map(|l| l["effort"].as_str())
+                .filter(|e| EFFORTS.contains(e))
+                .collect();
+            let id = m["slug"].as_str()?;
+            Some(json!({
+                "id": id, "name": m["display_name"].as_str().unwrap_or(id),
+                "efforts": efforts, "effort": m["default_reasoning_level"]
+            }))
+        })
+        .collect();
+    json!({"model": setting("model"), "effort": setting("model_reasoning_effort"), "list": list})
+}
+
+fn claude_models() -> Value {
+    let list: Vec<Value> = [
+        ("fable", "Fable"),
+        ("opus", "Opus"),
+        ("sonnet", "Sonnet"),
+        ("haiku", "Haiku"),
+    ]
+    .iter()
+    .map(|(id, name)| json!({"id": id, "name": name, "efforts": EFFORTS, "effort": ""}))
+    .collect();
+    json!({"model": "", "effort": "", "list": list})
+}
+
 #[tauri::command]
-pub fn ai_tools() -> Value {
-    json!({"codex": find_ai("codex").is_some(), "claude": find_ai("claude").is_some()})
+pub async fn ai_tools() -> Value {
+    json!({
+        "codex": find_ai("codex").is_some(), "claude": find_ai("claude").is_some(),
+        "models": {"codex": codex_models(), "claude": claude_models()}
+    })
 }
 
 #[derive(Deserialize)]
@@ -555,6 +620,10 @@ struct AskBody {
     pins: Vec<[f64; 2]>,
     #[serde(default)]
     shots: Vec<String>,
+    #[serde(default)]
+    model: String,
+    #[serde(default)]
+    effort: String,
 }
 
 fn prompt(request: &AskBody, attached: bool) -> String {
@@ -622,6 +691,14 @@ fn checked_request(backend: &App, body: Value) -> Reply<(AskBody, PathBuf)> {
                 && Path::new(s).file_name().is_some_and(|n| n == s.as_str())
                 && dir.join(s).is_file()
         })
+        || !(request.model.is_empty()
+            || (request.model.len() <= 64
+                && !request.model.starts_with('-')
+                && request
+                    .model
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || ".-_".contains(c))))
+        || !(request.effort.is_empty() || EFFORTS.contains(&request.effort.as_str()))
     {
         return Err(Failure::failed());
     }
@@ -637,6 +714,27 @@ fn ai_path(tool: &Path) -> OsString {
         dirs.extend(std::env::split_paths(&path));
     }
     std::env::join_paths(dirs).unwrap_or_default()
+}
+
+fn tool_error(errors: &[String], out: &str) -> Option<String> {
+    let text = match errors.first() {
+        Some(first) => match serde_json::from_str::<Value>(first) {
+            Ok(v) => v["error"]["message"]
+                .as_str()
+                .or(v["message"].as_str())?
+                .to_owned(),
+            Err(_) => first.clone(),
+        },
+        None => {
+            let v: Value = serde_json::from_str(out.trim()).ok()?;
+            if v["is_error"] != true {
+                return None;
+            }
+            v["result"].as_str()?.to_owned()
+        }
+    };
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.chars().take(300).collect())
 }
 
 fn run_ai(backend: &App, dir: &Path, request: &AskBody) -> Reply<Value> {
@@ -681,6 +779,13 @@ fn run_ai(backend: &App, dir: &Path, request: &AskBody) -> Reply<Value> {
         for shot in &request.shots {
             cmd.args(["-i", shot]);
         }
+        if !request.model.is_empty() {
+            cmd.args(["-m", &request.model]);
+        }
+        if !request.effort.is_empty() {
+            cmd.arg("-c")
+                .arg(format!("model_reasoning_effort=\"{}\"", request.effort));
+        }
     } else {
         cmd.args([
             "-p",
@@ -692,8 +797,17 @@ fn run_ai(backend: &App, dir: &Path, request: &AskBody) -> Reply<Value> {
             "--json-schema",
             SCHEMA,
         ]);
+        if !request.model.is_empty() {
+            cmd.args(["--model", &request.model]);
+        }
+        if !request.effort.is_empty() {
+            cmd.args(["--effort", &request.effort]);
+        }
     }
     let mut out = String::new();
+    let mut errors: Vec<String> = Vec::new();
+    let mut open = false;
+    let mut timed_out = false;
     let started = Instant::now();
     let result = backend.run_with(
         &backend.background,
@@ -702,23 +816,47 @@ fn run_ai(backend: &App, dir: &Path, request: &AskBody) -> Reply<Value> {
         name,
         Some(text.as_bytes()),
         |event| match event {
-            Event::Line {
-                text,
-                stderr: false,
-                ..
-            } => {
-                out.push_str(text);
+            Event::Line { text, stderr, .. } => {
+                if !stderr {
+                    out.push_str(text);
+                }
+                if let Some(rest) = text
+                    .strip_prefix("ERROR:")
+                    .or_else(|| text.strip_prefix("error:"))
+                {
+                    let rest = rest.trim();
+                    open = rest.starts_with('{') && serde_json::from_str::<Value>(rest).is_err();
+                    errors.push(rest.to_owned());
+                } else if open {
+                    if let Some(last) = errors.last_mut() {
+                        last.push('\n');
+                        last.push_str(text);
+                        open = serde_json::from_str::<Value>(last).is_err();
+                    }
+                }
                 Ok(())
             }
             Event::Tick if started.elapsed() > Duration::from_secs(180) => {
+                timed_out = true;
                 Err("the AI took too long".into())
             }
             _ => Ok(()),
         },
     );
+    let said = || match tool_error(&errors, &out) {
+        Some(text) => Failure::new("ai_failed", format!("{label}: {text}")),
+        None => ai_failed(),
+    };
     if let Err(e) = result {
         backend.log(&e);
-        return Err(ai_failed());
+        return Err(if timed_out {
+            Failure::new(
+                "ai_failed",
+                format!("{label} took more than 3 minutes, so it was stopped. Press Ask Again."),
+            )
+        } else {
+            said()
+        });
     }
     let raw: Value = if name == "codex" {
         fs::read(dir.join("answer.json"))
@@ -736,7 +874,7 @@ fn run_ai(backend: &App, dir: &Path, request: &AskBody) -> Reply<Value> {
                 }
             })
     }
-    .ok_or_else(ai_failed)?;
+    .ok_or_else(said)?;
     Ok(raw)
 }
 

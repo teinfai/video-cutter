@@ -264,6 +264,9 @@ body.dragging .mp-drop{border-color:var(--blue);background:rgb(37 99 235/.06)}
 .mp-chat-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:white}
 .mp-chat-head strong{font-weight:600;margin-right:auto}
 .mp-select{height:32px;max-width:190px;border:1px solid #cdcdcf;border-radius:7px;padding:0 6px;background:white;font-size:13px}
+.mp-pick{flex:none;display:flex;gap:8px;padding:8px 12px 10px;border-bottom:1px solid var(--line);background:white}
+.mp-pick label{flex:1;min-width:0;display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.mp-pick .mp-select{width:100%;max-width:none;color:var(--ink)}
 .mp-thread{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
 .mp-empty{margin:auto;display:grid;justify-items:center;gap:8px;text-align:center;color:var(--muted);max-width:250px}
 .mp-empty svg{width:28px;height:28px}
@@ -1044,6 +1047,11 @@ const emptyWhole = () => ({dust: false, zoom: false, rain: false});
 const mp = {session: "", name: "", picture: "", fromVideo: false, phase: "none", spots: [], whole: emptyWhole(), show: true, music: [], chat: [], draft: "", att: [], pins: [], pointing: false, clip: "", updating: false, pending: null, ai: localStorage.getItem("mp-ai") || "other"};
 const sp = {session: "", name: "", picture: "", fromVideo: false, music: []};
 const tools = {codex: false, claude: false};
+const models = {};
+const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
+const EFFORT_NAMES = {low: "Low", medium: "Medium", high: "High", xhigh: "Extra high", max: "Max"};
+let picks = {};
+try { picks = JSON.parse(localStorage.getItem("mp-pick") || "{}") || {}; } catch {}
 const counts = {};
 const openJobs = new Set();
 let tab = "moving";
@@ -1174,6 +1182,29 @@ function msgHTML(item, index) {
   const suggestions = last && index === 0 && !item.error ? `<div class="mp-sugg"><span class="mp-note">Try saying:</span>${SUGGESTIONS.map(text => `<button type="button" data-act="suggest" data-v="${esc(text)}">${esc(text)}</button>`).join("")}</div>` : "";
   return `<div class="mp-msg ai${item.error ? " err" : ""}"><span class="mp-who">${icon("spark")}${esc(item.by)}</span><div class="mp-bub">${esc(item.text)}</div>${changes}${again}${suggestions}</div>`;
 }
+function effortsFor(ai, model) {
+  const info = models[ai];
+  const found = info?.list.find(item => item.id === (model || info.model));
+  return found ? found.efforts : EFFORTS;
+}
+function pickOf(ai) {
+  const info = models[ai];
+  if (!info) return {model: "", effort: ""};
+  let model = picks[ai]?.model || "";
+  if (!info.list.some(item => item.id === model)) model = "";
+  let effort = picks[ai]?.effort || "";
+  if (!effortsFor(ai, model).includes(effort)) effort = "";
+  return {model, effort};
+}
+function pickHTML() {
+  const info = models[mp.ai];
+  if (!info) return "";
+  const pick = pickOf(mp.ai);
+  const fallback = (value, name) => `<option value="">Default${value ? ` (${esc(name || value)})` : ""}</option>`;
+  const modelOptions = fallback(info.model, info.list.find(item => item.id === info.model)?.name) + info.list.map(item => `<option value="${esc(item.id)}"${pick.model === item.id ? " selected" : ""}>${esc(item.name)}</option>`).join("");
+  const effortOptions = fallback(info.effort, EFFORT_NAMES[info.effort]) + effortsFor(mp.ai, pick.model).map(effort => `<option value="${effort}"${pick.effort === effort ? " selected" : ""}>${EFFORT_NAMES[effort] || effort}</option>`).join("");
+  return `<div class="mp-pick"><label>Model<select class="mp-select" id="mp-model">${modelOptions}</select></label><label>Effort<select class="mp-select" id="mp-effort">${effortOptions}</select></label></div>`;
+}
 function drawChat() {
   const can = canChat();
   const options = [["codex", "Codex", tools.codex], ["claude", "Claude Code", tools.claude], ["other", "Other AI (copy and paste)", true]].map(([value, label, ok]) => `<option value="${value}"${ok ? "" : " disabled"}${mp.ai === value ? " selected" : ""}>${label}${ok ? "" : " (not installed)"}</option>`).join("");
@@ -1183,7 +1214,7 @@ function drawChat() {
   const box = $("mp-chat");
   const stick = box.querySelector(".mp-thread");
   const atEnd = !stick || stick.scrollHeight - stick.scrollTop - stick.clientHeight < 40;
-  const changed = put(box, `<header class="mp-chat-head">${icon("chat")}<strong>Chat</strong><select class="mp-select" id="mp-ai" aria-label="Which AI helps">${options}</select></header>
+  const changed = put(box, `<header class="mp-chat-head">${icon("chat")}<strong>Chat</strong><select class="mp-select" id="mp-ai" aria-label="Which AI helps">${options}</select></header>${pickHTML()}
     <div class="mp-thread" role="log" aria-live="polite">${thread}</div>
     <div class="mp-composer">${attChips(mp.att, mp.pins, true)}<textarea id="mp-in" placeholder="${placeholder}" aria-label="Message to the AI"${dis}>${esc(mp.draft)}</textarea>
     <div class="mp-row"><button type="button" class="arrow" data-act="attach" title="Add a screenshot" aria-label="Add a screenshot"${dis}>${icon("clip")}</button><button type="button" class="button small${mp.pointing ? " on" : ""}" data-act="point" title="Click a part of the picture"${dis}>${icon("point")}Point</button><span class="mp-grow mp-note">Enter sends</span><button type="button" class="button small primary" data-act="send"${dis}>${icon("send")}Send</button></div></div>`);
@@ -1339,7 +1370,7 @@ async function ask(req) {
   mp.chat.push({think: true});
   drawAll();
   try {
-    const answer = await api("ask", {...askBody(req), ai: mp.ai});
+    const answer = await api("ask", {...askBody(req), ai: mp.ai, ...pickOf(mp.ai)});
     if (session === mp.session) applyAnswer(answer, req);
   } catch (error) {
     if (session !== mp.session) return;
@@ -1662,6 +1693,11 @@ document.addEventListener("change", event => {
   } else if ("show" in element.dataset) {
     mp.show = element.checked;
     drawLeft();
+  } else if (element.id === "mp-model" || element.id === "mp-effort") {
+    picks[mp.ai] = {...pickOf(mp.ai), [element.id === "mp-model" ? "model" : "effort"]: element.value};
+    picks[mp.ai] = pickOf(mp.ai);
+    localStorage.setItem("mp-pick", JSON.stringify(picks));
+    drawChat();
   } else if (element.id === "mp-ai") {
     mp.ai = element.value;
     localStorage.setItem("mp-ai", mp.ai);
@@ -1713,6 +1749,7 @@ setTab(["moving", "still", "cut"].includes(saved) ? saved : "moving");
 drawAll();
 Promise.resolve().then(() => api("ai_tools")).then(found => {
   tools.codex = Boolean(found.codex);
+  for (const ai of ["codex", "claude"]) if (found.models?.[ai]) models[ai] = found.models[ai];
   tools.claude = Boolean(found.claude);
   if (!tools[mp.ai] && mp.ai !== "other") mp.ai = "other";
   if (!localStorage.getItem("mp-ai")) mp.ai = tools.codex ? "codex" : tools.claude ? "claude" : "other";

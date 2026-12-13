@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Video Cutter (local)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/src-tauri",
+      "command": "cargo tauri dev",
+      "env": {
+        "CARGO_HOME": "${workspaceFolder}/.cache/cargo",
+        "CARGO_NET_OFFLINE": "true"
+      }
+    }
+  ]
+}
