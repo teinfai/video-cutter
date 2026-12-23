@@ -1,8 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod ai;
 mod job;
 mod picture;
 mod process;
 mod tools;
+mod youtube;
 
 use job::{find_target, Task, TARGETS};
 use process::Control;
@@ -181,9 +183,16 @@ struct App {
     log_file: Mutex<File>,
     inner: Mutex<Inner>,
     background: Control,
+    signing: Mutex<Arc<Control>>,
+    youtube: Mutex<youtube::Store>,
 }
 
 impl App {
+    fn new_sign_in(&self) -> Arc<Control> {
+        let control = Arc::new(Control::default());
+        std::mem::replace(&mut *lock(&self.signing), control.clone()).stop(self);
+        control
+    }
     fn log(&self, message: impl fmt::Display) {
         let _ = writeln!(lock(&self.log_file), "{message}");
     }
@@ -255,6 +264,8 @@ impl App {
         let updated = fs::read_to_string(&marker).is_ok_and(|v| v.trim() == version);
         remove_file(&marker)?;
         Ok(Self {
+            youtube: Mutex::new(youtube::Store::load(&data)),
+            signing: Mutex::default(),
             data,
             cache,
             log_file: Mutex::new(log_file),
@@ -490,21 +501,7 @@ fn start_update(app: AppHandle) {
 
 #[tauri::command]
 fn install_update(app: AppHandle) {
-    if !lock(&app.state::<App>().inner).running() {
-        return start_update(app);
-    }
-    let handle = app.clone();
-    app.dialog()
-        .message("Updating stops your downloads. Update now?")
-        .buttons(MessageDialogButtons::OkCancelCustom(
-            "Update now".into(),
-            "Later".into(),
-        ))
-        .show(move |yes| {
-            if yes {
-                start_update(handle);
-            }
-        });
+    start_update(app);
 }
 
 fn quit(handle: AppHandle, restart: bool) {
@@ -528,6 +525,8 @@ fn quit(handle: AppHandle, restart: bool) {
             picture.control.stop(&backend);
         }
         backend.background.stop(&backend);
+        let signing = lock(&backend.signing).clone();
+        signing.stop(&backend);
         for task in handles.into_iter().flatten() {
             task.abort();
             let _ = async_runtime::block_on(task);
@@ -565,7 +564,7 @@ fn request_close(handle: &AppHandle) {
         let app = handle.clone();
         handle
             .dialog()
-            .message("Stop all cuts and quit?")
+            .message("Stop everything and quit?")
             .buttons(MessageDialogButtons::YesNo)
             .show(move |yes| {
                 if yes {
@@ -608,18 +607,27 @@ fn main() {
             install_update,
             picture::pick_files,
             picture::load_picture,
+            picture::load_example,
             picture::media_info,
             picture::add_shot,
             picture::paste_shot,
-            picture::ai_tools,
-            picture::ask,
-            picture::question,
-            picture::check_answer,
-            picture::reveal_picture,
             picture::preview,
-            picture::start_picture,
-            picture::stop_picture,
-            picture::open_picture
+            picture::save_thumbnail,
+            picture::start_video,
+            picture::upload_again,
+            picture::stop_video,
+            picture::open_video,
+            ai::ai_state,
+            ai::ai_sign_in,
+            ai::cancel_sign_in,
+            ai::get_ai,
+            ai::ask,
+            ai::draw,
+            ai::save_drawing,
+            youtube::youtube_state,
+            youtube::youtube_connect,
+            youtube::youtube_sync,
+            youtube::youtube_disconnect
         ])
         .setup(|app| {
             app.manage(App::load(app.handle()).map_err(|e| -> Box<dyn std::error::Error> { e })?);

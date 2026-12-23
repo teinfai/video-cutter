@@ -13,6 +13,7 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261212-plan-moving-picture.md` covers the Moving Picture and Still Picture design.
 - `261213-plan-moving-picture-build.md` covers how they are built: commands, AI calls and the ffmpeg graph.
 - `261213-plan-ai-model-pick.md` covers the AI error text and the model and effort picker.
+- `261223-plan-music-videos-app.md` covers Make Music Videos; it replaces the Moving Picture plans where they differ.
 
 ## House rules
 
@@ -57,13 +58,14 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 - "Sign in to confirm you're not a bot" appears when the user is on a VPN; the app shows the VPN hint (`blocked`).
 - A download can fail once with `HTTP Error 403` and succeed right after; the app retries the download up to 3 times.
 
-## Moving Picture and Still Picture (`src-tauri/src/picture.rs`)
+## Make Music Videos (`picture.rs`, `ai.rs`, `youtube.rs`)
 
-- A picture plus songs (or videos, sound only) becomes one MP4 per song. A video's middle frame can be the picture.
-- The app renders one 60 s, 24 fps loop at 1920x1080, then joins it with each song (`-stream_loop -1`, video copied, AAC copied or encoded at 192k). Every move's period divides 60 s, so the loop has no jump.
-- The moves are spin, glow, flicker, steam, breathe, sway and ripple, plus dust, zoom and rain on the whole picture. The textures in `src-tauri/textures/` come from the owner's `make_loop.py`.
-- Codex or Claude Code (found on `PATH` and the usual install folders) marks the moving parts with a JSON answer. "Other AI" copies the question and accepts a pasted answer. Each AI call times out after 180 s. The chat shows the tool's own error. Model and effort can be picked per AI: Codex models come from `~/.codex/models_cache.json`; Claude Code offers fable, opus, sonnet and haiku.
-- The turntable loop takes about 127 s to render and is 7.4 MB at 991 kbps (M1 Pro, 2026-12-13).
+- One picture plus one song (or a video, sound only) makes one MP4. The page has Add, Check and Publish.
+- One 60 s, 24 fps loop is rendered at 1920x1080 and joined with the song. The preview is 12 s at half size. Part moves are spin, glow, flicker, steam, breathe, sway, ripple, snow, rain and dust; camera moves are in, out, left, right, up, down and sway.
+- ffmpeg 6.0 `displace` reads wrong values for G and B on `gbrp`, so ripple displaces each plane on its own.
+- AI is Codex or Claude Code, signed in by their own commands. Codex runs with `--json` so the prompt is not echoed into `log.txt`. A reached limit returns `ai_limit` and the page switches AI.
+- YouTube needs `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` at build time. Without them the page hides YouTube. Channels are kept in `<config>/VideoCutter/youtube.json`.
+- AI SVG is shown only through `<img>` and saved as PNG by the page.
 
 ## Where files go
 

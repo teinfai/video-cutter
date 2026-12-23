@@ -5,7 +5,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "title": "Video Cutter", "width": 1120, "height": 860, "minWidth": 400, "minHeight": 600, "center": true }
+      { "title": "Video Cutter", "width": 1240, "height": 820, "minWidth": 960, "minHeight": 640, "center": true, "backgroundThrottling": "disabled" }
     ],
     "security": { "assetProtocol": { "enable": true } }
   },
@@ -14,7 +14,7 @@
     "targets": ["app", "dmg", "nsis"],
     "createUpdaterArtifacts": true,
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
-    "macOS": { "signingIdentity": "-" },
+    "macOS": { "signingIdentity": "-", "entitlements": "Entitlements.plist" },
     "windows": { "nsis": { "installMode": "currentUser" } }
   },
   "plugins": {
