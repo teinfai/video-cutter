@@ -1,9 +1,9 @@
 use crate::ai::{self, check_song, fill, Song};
-use crate::codex::{self, gone, stopped, Thread};
-use crate::draw::{self, Part};
+use crate::codex::{self, gone, stopped, Said, Thread};
+use crate::draw::{self, Painted, Part};
 use crate::picture::{self, parse, ready, session_dir, Faults};
 use crate::process::Control;
-use crate::{lock, new_id, remove_file, strings, App, Failure, Reply};
+use crate::{lock, new_id, private_dir, remove_file, strings, App, Failure, Reply};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
@@ -295,6 +295,7 @@ struct State {
     seen: Seen,
     heard: bool,
     job: Option<Job>,
+    painting: HashSet<String>,
 }
 
 impl State {
@@ -491,7 +492,30 @@ fn numbers<const N: usize>(value: &Value) -> Result<[f32; N], String> {
         .ok_or_else(|| format!("needs {N} numbers"))
 }
 
-fn tidy(part: &Value) -> Result<Part, String> {
+fn painted(part: &Value, art: &Path) -> Result<Option<Painted>, String> {
+    let given = part["picture"].as_str().unwrap_or("").trim();
+    if given.is_empty() {
+        return Ok(None);
+    }
+    let picture = Path::new(given)
+        .file_name()
+        .filter(|n| art.join(n).is_file())
+        .ok_or_else(|| format!("there is no painted picture \"{given}\""))?
+        .to_string_lossy()
+        .into_owned();
+    let at: [f32; 4] = numbers(&part["at"]).map_err(|e| format!("at {e}"))?;
+    let [left, top, w, h] = at;
+    if w.min(h) < 1.0 || w.max(h) > 4000.0 || left.abs().max(top.abs()) > 4000.0 {
+        return Err(format!(
+            "at {left},{top},{w},{h} is out of range (at is left, top, width, height; width and height 1 to 4000, left and top -4000 to 4000)"
+        ));
+    }
+    let show = one_line(&part["show"]);
+    let show = if show.is_empty() { "1".into() } else { show };
+    Ok(Some(Painted { picture, at, show }))
+}
+
+fn tidy(part: &Value, art: &Path) -> Result<Part, String> {
     let name = one_line(&part["name"]);
     if name.is_empty() {
         return Err("a part has no name".into());
@@ -538,6 +562,7 @@ fn tidy(part: &Value) -> Result<Part, String> {
             dy: formula("dy"),
             light: formula("light"),
             color,
+            painted: painted(part, art)?,
         })
     };
     read().map_err(|e| format!("part \"{name}\": {e}"))
@@ -583,6 +608,7 @@ fn merge(
     found: &Value,
     takes: &[Take],
     wrong: &mut Wrong,
+    art: &Path,
 ) -> Result<(), String> {
     let list = |key: &str| match &found[key] {
         Value::Null => Ok(Vec::new()),
@@ -598,9 +624,9 @@ fn merge(
     for value in new {
         let name = one_line(&value["name"]);
         let read = if value.get("from").is_some() {
-            borrowed(&value, takes).and_then(|v| tidy(&v))
+            borrowed(&value, takes).and_then(|v| tidy(&v, art))
         } else {
-            tidy(&value)
+            tidy(&value, art)
         };
         wrong.retain(|w| name.is_empty() || w.0 != name);
         let at = slots.iter().position(|s| s.0 == name);
@@ -633,9 +659,15 @@ fn sheet(app: &App, control: &Control, clip: &Path, parts: &[Part]) -> Reply<Pat
             .map(|i| format!("[{letter}{i}]"))
             .collect::<String>()
     };
+    let select = |frames: [usize; 6]| {
+        let wanted = frames.map(|n| format!("eq(n,{n})")).join("+");
+        format!("select='{wanted}'")
+    };
+    let normal = select(draw::MOMENTS);
     let mut graph = vec![
-        format!("[0:v]select='not(mod(n,47))',split={rows}{}", names("s")),
-        "[s0]scale=312:176,tile=6x1[r0]".into(),
+        format!("[0:v]split={}{}[b]", rows + 1, names("s")),
+        format!("[b]{normal},tile=2x3[big]"),
+        format!("[s0]{normal},scale=312:176,tile=6x1[r0]"),
     ];
     for (i, part) in shown.iter().enumerate() {
         let i = i + 1;
@@ -644,8 +676,8 @@ fn sheet(app: &App, control: &Control, clip: &Path, parts: &[Part]) -> Reply<Pat
         let cx = (x + w / 2.0 - cw / 2.0).min(960.0 - cw).max(0.0);
         let cy = (y + h / 2.0 - ch / 2.0).min(540.0 - ch).max(0.0);
         graph.push(format!(
-            "[s{i}]crop={}:{}:{}:{},scale=312:176:force_original_aspect_ratio=decrease,pad=312:176:(ow-iw)/2:(oh-ih)/2:white,tile=6x1[r{i}]",
-            cw as u32, ch as u32, cx as u32, cy as u32
+            "[s{i}]{},crop={}:{}:{}:{},scale=312:176:force_original_aspect_ratio=decrease,pad=312:176:(ow-iw)/2:(oh-ih)/2:white,tile=6x1:color=white[r{i}]",
+            select(draw::moments(part)), cw as u32, ch as u32, cx as u32, cy as u32
         ));
     }
     if rows > 1 {
@@ -667,6 +699,15 @@ fn sheet(app: &App, control: &Control, clip: &Path, parts: &[Part]) -> Reply<Pat
         "-update",
         "1",
         &out.to_string_lossy(),
+        "-map",
+        "[big]",
+        "-frames:v",
+        "1",
+        "-update",
+        "1",
+        "-q:v",
+        "2",
+        &out.with_extension("jpg").to_string_lossy(),
     ]);
     app.run(control, None, "ffmpeg", &args, |_| Ok(()))
         .map_err(|e| {
@@ -674,6 +715,10 @@ fn sheet(app: &App, control: &Control, clip: &Path, parts: &[Part]) -> Reply<Pat
             Failure::new("ai_error", "The preview couldn't be checked. Try again.")
         })?;
     Ok(out)
+}
+
+fn pictures(sheet: &Path) -> [Value; 2] {
+    [image(&sheet.with_extension("jpg")), image(sheet)]
 }
 
 fn rows(app: &App, control: &Control, dir: &Path, takes: &[Take]) -> Reply<PathBuf> {
@@ -783,6 +828,21 @@ impl Talk {
         self.check.dir.join("picture.png")
     }
 
+    fn art(&self) -> PathBuf {
+        self.check.dir.join("art")
+    }
+
+    fn keep_painting(&self, path: &Path) {
+        let Some(name) = path.file_name() else {
+            return;
+        };
+        let art = self.art();
+        let kept = private_dir(&art).and_then(|()| fs::copy(path, art.join(name)));
+        if let Err(e) = kept {
+            self.app.state::<App>().log(e);
+        }
+    }
+
     fn phase(&self, phase: &'static str, step: u8) -> Reply<()> {
         if self.worker {
             return Ok(());
@@ -799,7 +859,8 @@ impl Talk {
         let mut base = fill(prompt("BASE"), &self.check.song)
             .replace("<SOUND>", sound.map_or("", |s| s.said))
             .replace("<WIDE>", &wide.to_string())
-            .replace("<TEN>", &((wide * 10 + 960) / 1920).to_string());
+            .replace("<TEN>", &((wide * 10 + 960) / 1920).to_string())
+            .replace("<FOLDER>", &self.art().to_string_lossy());
         base.push_str("\n\n");
         if first {
             base.push_str(prompt("FIRST"));
@@ -880,7 +941,7 @@ impl Talk {
         } else if unseen && now {
             for take in &takes {
                 items.push(text(&prompt("NOW").replace("<PARTS>", &take.measured)));
-                items.push(image(&take.sheet));
+                items.extend(pictures(&take.sheet));
             }
         } else if moved && takes.len() > 1 {
             items.push(text(
@@ -969,23 +1030,40 @@ impl Talk {
             items,
             &self.pick.effort,
             None,
-            |raw| {
-                let reply = visible(raw, false);
-                if show && !reply.is_empty() {
-                    let _ = self.with(|s| {
-                        if message.is_none() {
-                            message = Some(s.add(Message {
-                                writing: true,
-                                ..Message::default()
-                            }));
-                        }
-                        if let Some(m) = s.message(message) {
-                            m.text = reply;
-                        }
-                    });
+            |said| match said {
+                Said::Text(raw) => {
+                    let reply = visible(raw, false);
+                    if show && !reply.is_empty() {
+                        let _ = self.with(|s| {
+                            if message.is_none() {
+                                message = Some(s.add(Message {
+                                    writing: true,
+                                    ..Message::default()
+                                }));
+                            }
+                            if let Some(m) = s.message(message) {
+                                m.text = reply;
+                            }
+                        });
+                    }
+                }
+                Said::Painting => {
+                    let _ = self.with(|s| s.painting.insert(conversation.thread.id.clone()));
+                }
+                Said::Painted(path) => {
+                    if let Some(path) = path {
+                        self.keep_painting(path);
+                    }
+                    lock(&self.check.state)
+                        .painting
+                        .remove(&conversation.thread.id);
                 }
             },
-        )?;
+        );
+        lock(&self.check.state)
+            .painting
+            .remove(&conversation.thread.id);
+        let said = said?;
         let raw = said.join("\n");
         let reply = visible(&raw, true);
         if !self.worker {
@@ -1092,7 +1170,7 @@ impl Talk {
                     if let Some(unknown) = unknown {
                         return Err(unknown);
                     }
-                    merge(&mut parts, &found, &takes, &mut wrong)?;
+                    merge(&mut parts, &found, &takes, &mut wrong, &self.art())?;
                     let title = one_line(&found["title"]);
                     if !title.is_empty() {
                         thought.title = title;
@@ -1217,8 +1295,8 @@ impl Talk {
             want.items = vec![
                 text(&prompt("AGAIN").replace("<PARTS>", &take.measured)),
                 image(&self.picture()),
-                image(&take.sheet),
             ];
+            want.items.extend(pictures(&take.sheet));
             want.catch = Some(false);
             want.parts = take.parts.clone();
             want.number = take.n;
@@ -1262,11 +1340,10 @@ impl Talk {
     }
 
     fn see(&mut self, take: &mut Take, words: &mut Option<Words>, show: bool) -> Reply<()> {
+        let mut items = vec![text(&prompt("SEE").replace("<PARTS>", &take.measured))];
+        items.extend(pictures(&take.sheet));
         let checked = self.think(Want {
-            items: vec![
-                text(&prompt("SEE").replace("<PARTS>", &take.measured)),
-                image(&take.sheet),
-            ],
+            items,
             show,
             parts: take.parts.clone(),
             step: 3,
@@ -1304,8 +1381,8 @@ impl Talk {
                     .replace("<PARTS>", &current.measured),
             ),
             image(&self.picture()),
-            image(&current.sheet),
         ];
+        items.extend(pictures(&current.sheet));
         let mut ideas = Vec::new();
         for attempt in 0..3 {
             let (raw, message) = self.ask(items, Some(false), false, attempt == 0, None)?;
@@ -1570,6 +1647,7 @@ fn start(
         state.percent = 0;
         state.since = Some(Instant::now());
         state.error = None;
+        state.painting.clear();
         prepare(&mut state);
         state.conversation.clone()
     };
@@ -1675,7 +1753,8 @@ pub fn view(app: &App) -> Value {
         "percent": s.percent, "seconds": s.since.map_or(0, |t| t.elapsed().as_secs()),
         "messages": s.messages, "takes": takes, "chosen": s.chosen, "parts": parts,
         "clip": chosen.map_or_else(PathBuf::new, |t| t.clip.clone()),
-        "canUndo": !s.history.is_empty(), "words": s.words, "heard": s.heard, "error": s.error
+        "canUndo": !s.history.is_empty(), "words": s.words, "heard": s.heard, "error": s.error,
+        "painting": !s.painting.is_empty()
     })
 }
 

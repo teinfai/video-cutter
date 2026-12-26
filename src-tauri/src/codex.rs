@@ -2,8 +2,9 @@ use crate::process::{Control, Event};
 use crate::{ai, lock, private_dir, App, Failure, Reply};
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
+use std::fs;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ChildStdin;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
@@ -313,6 +314,12 @@ fn failure(app: &App, error: &Value) -> Failure {
     }
 }
 
+pub enum Said<'a> {
+    Text(&'a str),
+    Painting,
+    Painted(Option<&'a Path>),
+}
+
 pub fn turn(
     app: &App,
     control: &Control,
@@ -320,7 +327,7 @@ pub fn turn(
     input: Vec<Value>,
     effort: &str,
     limit: Option<Duration>,
-    mut on_text: impl FnMut(&str),
+    mut on: impl FnMut(Said),
 ) -> Reply<Vec<String>> {
     let codex = &thread.codex;
     let (tx, events) = mpsc::channel();
@@ -332,6 +339,7 @@ pub fn turn(
         inbox.turns.insert(thread.id.clone(), tx);
         inbox.used = Instant::now();
     }
+    let mut painted: Vec<PathBuf> = Vec::new();
     let mut run = || -> Reply<Vec<String>> {
         if control.stopped() {
             return Err(stopped());
@@ -379,7 +387,19 @@ pub fn turn(
                     let at = slot(&mut texts, params["itemId"].as_str().unwrap_or(""));
                     texts[at].1.push_str(params["delta"].as_str().unwrap_or(""));
                     let all: Vec<&str> = texts.iter().map(|t| t.1.as_str()).collect();
-                    on_text(&all.join("\n"));
+                    on(Said::Text(&all.join("\n")));
+                }
+                "item/started"
+                    if params["turnId"] == turn && params["item"]["type"] == "imageGeneration" =>
+                {
+                    on(Said::Painting);
+                }
+                "item/completed"
+                    if params["turnId"] == turn && params["item"]["type"] == "imageGeneration" =>
+                {
+                    let path = params["item"]["savedPath"].as_str().map(Path::new);
+                    on(Said::Painted(path));
+                    painted.extend(path.map(Path::to_path_buf));
                 }
                 "item/completed"
                     if params["turnId"] == turn && params["item"]["type"] == "agentMessage" =>
@@ -398,6 +418,13 @@ pub fn turn(
         }
     };
     let result = run();
+    let own = |folder: &&Path| folder.file_name().is_some_and(|n| n == thread.id.as_str());
+    for path in &painted {
+        if let Some(folder) = path.parent().filter(own) {
+            let _ = fs::remove_file(path);
+            let _ = fs::remove_dir(folder);
+        }
+    }
     let mut inbox = lock(&codex.inbox);
     inbox.turns.remove(&thread.id);
     inbox.used = Instant::now();

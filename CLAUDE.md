@@ -17,6 +17,7 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261225-plan-check-mock.md` covers the mock of the new Check page.
 - `261225-plan-check-real-ai.md` covers Check with Codex: what it does, the screen and several animations at once.
 - `261226-plan-check-build.md` covers how Check is built; these three replace the older AI and movement plans where they differ.
+- `261227-plan-painted-parts.md` covers painted parts; it changes the two Check plans only where it says so.
 
 ## House rules
 
@@ -66,6 +67,7 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 - One picture plus one song (or a video, sound only) makes one MP4. The page has Add, Check and Publish.
 - One 60 s, 24 fps loop is rendered at 1920x1080 and joined with the song. The preview is 12 s at half size.
 - Codex writes each moving part as formulas. `draw.rs` draws the frames from the still picture and ffmpeg only encodes them. At most 8 frames are drawn at once. `main()` turns App Nap off, because it slows the drawing when the window is covered.
+- Codex can paint parts with its own picture tool and decides that itself. The app keeps them in `art` of the session folder, moves them with formulas like every part, and deletes the originals in `~/.codex/generated_images`. Codex's self-check sees 6 moments of the preview at preview size.
 - AI is Codex only, signed in by its own command and used only through `codex app-server` (`codex.rs`). A reached limit returns `ai_limit`. No line from Codex is logged. Its threads start without the user's own plugins, apps and MCP servers.
 - One minute from the middle of the song is sent to a model that takes audio; others get a picture of the sound.
 - Animate Again makes 1 to 5 animations. The video is made from the chosen one.

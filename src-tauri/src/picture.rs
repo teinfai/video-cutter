@@ -453,6 +453,43 @@ impl std::fmt::Display for Faults {
 }
 impl std::error::Error for Faults {}
 
+fn pixels(
+    app: &App,
+    control: &Control,
+    source: &Path,
+    filter: &str,
+    format: &str,
+    size: usize,
+    kept: &Path,
+) -> Result<Vec<u8>> {
+    if fs::metadata(kept).map_or(true, |m| m.len() != size as u64) {
+        let made = TempFile(kept.with_file_name(format!(".still-{}", new_id())));
+        let args = strings(&[
+            "-hide_banner",
+            "-nostdin",
+            "-y",
+            "-i",
+            &source.to_string_lossy(),
+            "-vf",
+            filter,
+            "-frames:v",
+            "1",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            format,
+            &made.0.to_string_lossy(),
+        ]);
+        app.run(control, None, "ffmpeg", &args, |_| Ok(()))?;
+        fs::rename(&made.0, kept)?;
+    }
+    let found = fs::read(kept)?;
+    if found.len() != size {
+        return Err("bad still".into());
+    }
+    Ok(found)
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn film(
     app: &App,
@@ -470,34 +507,30 @@ pub fn film(
     } else {
         (1920, 1080, 1440)
     };
-    let size = width * height * 3;
-    let raw = dir.join(format!("still-{width}.rgb"));
-    if fs::metadata(&raw).map_or(true, |m| m.len() != size as u64) {
-        let made = TempFile(dir.join(format!(".still-{}", new_id())));
-        let args = strings(&[
-            "-hide_banner",
-            "-nostdin",
-            "-y",
-            "-i",
-            &picture.to_string_lossy(),
-            "-vf",
-            &format!("scale={width}:{height}"),
-            "-frames:v",
-            "1",
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgb24",
-            &made.0.to_string_lossy(),
-        ]);
-        app.run(control, None, "ffmpeg", &args, |_| Ok(()))?;
-        fs::rename(&made.0, &raw)?;
-    }
-    let still = fs::read(&raw)?;
-    if still.len() != size {
-        return Err("bad still".into());
-    }
-    let ready = draw::prepare(parts, width, height).map_err(Faults)?;
+    let still = pixels(
+        app,
+        control,
+        picture,
+        &format!("scale={width}:{height}"),
+        "rgb24",
+        width * height * 3,
+        &dir.join(format!("still-{width}.rgb")),
+    )?;
+    let art = picture.with_file_name("art");
+    let ready = draw::prepare(parts, width, height, |painted, w, h| {
+        pixels(
+            app,
+            control,
+            &art.join(&painted.picture),
+            &format!("format=gbrap,premultiply=inplace=1,scale={w}:{h}"),
+            "rgba",
+            w * h * 4,
+            &dir.join(format!("{}-{w}x{h}.rgba", painted.picture)),
+        )
+        .map_err(|e| app.log(e))
+        .ok()
+    })
+    .map_err(Faults)?;
     let mut args = strings(&[
         "-hide_banner",
         "-y",

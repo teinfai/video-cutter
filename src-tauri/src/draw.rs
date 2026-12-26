@@ -167,8 +167,12 @@ impl P<'_> {
         if !self.eat(b')') {
             return Err(format!("missing ) after {w}"));
         }
-        if v.len() != FNS[k as usize].1 {
-            return Err(format!("{w} takes {} values", FNS[k as usize].1));
+        let takes = FNS[k as usize].1;
+        if matches!(w, "min" | "max") && v.len() >= takes {
+            return Ok(v.into_iter().reduce(|a, b| f(w, vec![a, b])).unwrap());
+        }
+        if v.len() != takes {
+            return Err(format!("{w} takes {takes} values"));
         }
         Ok(f(w, v))
     }
@@ -359,6 +363,26 @@ pub struct Part {
     pub dy: String,
     pub light: String,
     pub color: [f32; 3],
+    #[serde(flatten)]
+    pub painted: Option<Painted>,
+}
+
+#[derive(Clone, PartialEq, Serialize)]
+pub struct Painted {
+    pub picture: String,
+    pub at: [f32; 4],
+    pub show: String,
+}
+
+pub const MOMENTS: [usize; 6] = [0, 47, 94, 141, 188, 235];
+
+struct Art {
+    rgba: Vec<u8>,
+    w: usize,
+    h: usize,
+    left: f32,
+    top: f32,
+    show: N,
 }
 
 pub struct Ready {
@@ -371,6 +395,30 @@ pub struct Ready {
     l: N,
     c: [f32; 3],
     m: Vec<f32>,
+    art: Option<Art>,
+}
+
+impl Art {
+    fn sample(&self, x: f32, y: f32) -> [f32; 4] {
+        let (left, top) = (x.floor(), y.floor());
+        let (fx, fy) = (x - left, y - top);
+        let mut found = [0.0; 4];
+        for (dx, dy, weight) in [
+            (0, 0, (1.0 - fx) * (1.0 - fy)),
+            (1, 0, fx * (1.0 - fy)),
+            (0, 1, (1.0 - fx) * fy),
+            (1, 1, fx * fy),
+        ] {
+            let (x, y) = (left as isize + dx, top as isize + dy);
+            if (0..self.w as isize).contains(&x) && (0..self.h as isize).contains(&y) {
+                let from = (y as usize * self.w + x as usize) * 4;
+                for (sum, v) in found.iter_mut().zip(&self.rgba[from..from + 4]) {
+                    *sum += *v as f32 * weight
+                }
+            }
+        }
+        found
+    }
 }
 
 fn zero(n: &N) -> bool {
@@ -392,6 +440,7 @@ pub fn prepare(
     parts: &[Part],
     width: usize,
     height: usize,
+    mut paint: impl FnMut(&Painted, usize, usize) -> Option<Vec<u8>>,
 ) -> Result<Vec<Ready>, Vec<(String, String)>> {
     let k = width as f32 / 1920.0;
     let mut faults = Vec::new();
@@ -440,7 +489,16 @@ pub fn prepare(
             read("dy", &part.dy),
             read("light", &part.light),
         );
-        for (what, n, most) in [("dx", &dx, 1.0f32), ("dy", &dy, 1.0), ("light", &l, 4.0)] {
+        let show = part.painted.as_ref().map(|q| read("show", &q.show));
+        let free = (f32::MIN, f32::MAX);
+        let checks = [
+            ("dx", Some(&dx), 1.0f32, free),
+            ("dy", Some(&dy), 1.0, free),
+            ("light", Some(&l), 4.0, (0.0, 255.0)),
+            ("show", show.as_ref(), 0.02, (0.0, 1.0)),
+        ];
+        for (what, n, most, (low, high)) in checks {
+            let Some(n) = n else { continue };
             let xs: Vec<f32> = (0..w).map(|i| (i + x) as f32 / k).collect();
             let (mut a, mut b, mut pool, mut top) = (vec![0.0; w], vec![0.0; w], Vec::new(), 0f32);
             for r in (0..h).step_by(4) {
@@ -448,21 +506,38 @@ pub fn prepare(
                 eval(&at(n, 0.0), &xs, at_y, &mut a, &mut pool);
                 eval(&at(n, 60.0), &xs, at_y, &mut b, &mut pool);
                 for (a, b) in a.iter().zip(&b) {
-                    let (a, b) = if what == "light" {
-                        (a.clamp(0.0, 255.0), b.clamp(0.0, 255.0))
-                    } else {
-                        (*a, *b)
-                    };
-                    top = top.max((a - b).abs())
+                    top = top.max((a.clamp(low, high) - b.clamp(low, high)).abs())
                 }
             }
             if top > most {
                 faults.push((
                     name.clone(),
-                    format!("part \"{name}\" {what}: T=0 and T=60 differ by {top:.1}"),
+                    format!("part \"{name}\" {what}: T=0 and T=60 differ by {top:.2}"),
                 ));
             }
         }
+        let art = part.painted.as_ref().zip(show).and_then(|(q, show)| {
+            let [left, top, wide, tall] = q.at.map(|v| v * k);
+            let (w, h) = (
+                wide.round().max(1.0) as usize,
+                tall.round().max(1.0) as usize,
+            );
+            let Some(rgba) = paint(q, w, h) else {
+                faults.push((
+                    name.clone(),
+                    format!("part \"{name}\" picture: the file cannot be opened"),
+                ));
+                return None;
+            };
+            Some(Art {
+                rgba,
+                w,
+                h,
+                left,
+                top,
+                show,
+            })
+        });
         ready.push(Ready {
             x,
             y,
@@ -473,6 +548,7 @@ pub fn prepare(
             l,
             c: part.color,
             m,
+            art,
         });
     }
     if faults.is_empty() {
@@ -489,9 +565,11 @@ pub fn measure(parts: &[Part]) -> String {
         let [x, y, w, h] = part.area;
         let spot = |from: f32, size: f32, i: usize| from + size * (i as f32 + 0.5) / STEPS as f32;
         let xs: Vec<f32> = (0..STEPS).map(|i| spot(x, w, i)).collect();
-        let formulas = [&part.dx, &part.dy, &part.light].map(|s| parse(s).unwrap_or(N::C(0.0)));
-        let mut low = [f32::MAX; 3];
-        let mut high = [f32::MIN; 3];
+        let show = part.painted.as_ref().map_or("0", |q| &q.show);
+        let formulas =
+            [&part.dx, &part.dy, &part.light, show].map(|s| parse(s).unwrap_or(N::C(0.0)));
+        let mut low = [f32::MAX; 4];
+        let mut high = [f32::MIN; 4];
         let (mut out, mut pool) = (vec![0.0; STEPS], Vec::new());
         for step in 0..=48 {
             let now = formulas.each_ref().map(|n| at(n, 1.0 + step as f32 * 0.25));
@@ -507,7 +585,11 @@ pub fn measure(parts: &[Part]) -> String {
                 for (i, formula) in now.iter().enumerate() {
                     eval(formula, &xs, py, &mut out, &mut pool);
                     for (&v, _) in out.iter().zip(&inside).filter(|(_, &inside)| inside) {
-                        let v = if i == 2 { v.clamp(0.0, 255.0) } else { v };
+                        let v = match i {
+                            2 => v.clamp(0.0, 255.0),
+                            3 => v.clamp(0.0, 1.0),
+                            _ => v,
+                        };
                         low[i] = low[i].min(v);
                         high[i] = high[i].max(v);
                     }
@@ -524,6 +606,10 @@ pub fn measure(parts: &[Part]) -> String {
         if light > 0.0 {
             said.push(format!("light changes {light}"));
         }
+        if part.painted.is_some() {
+            let (low, high) = (low[3].min(1.0), high[3].max(0.0));
+            said.push(format!("visible {low:.1} to {high:.1}"));
+        }
         found.push(format!("{}: {}", part.name, said.join(" and ")));
     }
     if found.is_empty() {
@@ -531,6 +617,34 @@ pub fn measure(parts: &[Part]) -> String {
     } else {
         found.join("; ")
     }
+}
+
+pub fn moments(part: &Part) -> [usize; 6] {
+    let Some(painted) = &part.painted else {
+        return MOMENTS;
+    };
+    let show = parse(&painted.show).unwrap_or(N::C(0.0));
+    let [x, y, w, h] = part.area;
+    let spot = |from: f32, size: f32, i: usize| from + size * (i as f32 + 0.5) / 5.0;
+    let xs: [f32; 5] = std::array::from_fn(|i| spot(x, w, i));
+    let (mut out, mut pool) = ([0.0; 5], Vec::new());
+    let highest: Vec<f32> = (0..264)
+        .map(|frame| {
+            let now = at(&show, 1.0 + frame as f32 / 24.0);
+            (0..5).fold(0f32, |top, row| {
+                eval(&now, &xs, spot(y, h, row), &mut out, &mut pool);
+                out.iter().fold(top, |top, v| top.max(v.min(1.0)))
+            })
+        })
+        .collect();
+    let best = highest.iter().copied().fold(0f32, f32::max);
+    if best < 0.05 {
+        return MOMENTS;
+    }
+    let seen: Vec<usize> = (0..highest.len())
+        .filter(|&i| highest[i] >= best / 2.0)
+        .collect();
+    std::array::from_fn(|i| seen[i * (seen.len() - 1) / 5])
 }
 
 fn frame(still: &[u8], width: usize, height: usize, parts: &[Ready], t: f32) -> Vec<u8> {
@@ -541,8 +655,9 @@ fn frame(still: &[u8], width: usize, height: usize, parts: &[Ready], t: f32) -> 
         let (dx, dy, l) = (at(&p.dx, t), at(&p.dy, t), at(&p.l, t));
         let xs: Vec<f32> = (0..p.w).map(|i| (i + p.x) as f32 / k).collect();
         let (mut a, mut b, mut c) = (vec![0.0; p.w], vec![0.0; p.w], vec![0.0; p.w]);
-        let mv = !(zero(&dx) && zero(&dy));
-        if !mv && zero(&l) {
+        let show = p.art.as_ref().map(|q| at(&q.show, t));
+        let mv = show.is_none() && !(zero(&dx) && zero(&dy));
+        if show.as_ref().map_or(!mv && zero(&l), zero) {
             continue;
         }
         let from = if mv { im.clone() } else { Vec::new() };
@@ -571,6 +686,31 @@ fn frame(still: &[u8], width: usize, height: usize, parts: &[Ready], t: f32) -> 
                             + (g(x0, y1) * (1.0 - fx) + g(x1, y1) * fx) * fy;
                         let o = &mut im[((r + p.y) * width + i + p.x) * 3 + ch];
                         *o += (v - *o) * m
+                    }
+                }
+            }
+            if let (Some(art), Some(show)) = (&p.art, &show) {
+                eval(&dx, &xs, y, &mut a, &mut pool);
+                eval(&dy, &xs, y, &mut b, &mut pool);
+                eval(show, &xs, y, &mut c, &mut pool);
+                for i in 0..p.w {
+                    let s = c[i].clamp(0.0, 1.0)
+                        * if p.m.is_empty() {
+                            1.0
+                        } else {
+                            p.m[r * p.w + i].min(1.0)
+                        };
+                    let sx = (i + p.x) as f32 - a[i] * k - art.left;
+                    let sy = (r + p.y) as f32 - b[i] * k - art.top;
+                    if s > 0.0
+                        && (-1.0..art.w as f32).contains(&sx)
+                        && (-1.0..art.h as f32).contains(&sy)
+                    {
+                        let v = art.sample(sx, sy);
+                        for ch in 0..3 {
+                            let o = &mut im[((r + p.y) * width + i + p.x) * 3 + ch];
+                            *o += (v[ch] - *o * v[3] / 255.0) * s
+                        }
                     }
                 }
             }

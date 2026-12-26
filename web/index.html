@@ -1011,11 +1011,12 @@ function showClip(){
 const stepName=c=>c.step===2?'Making the preview':c.step===3?'Checking the result':
   c.clip?'Looking at your picture again':c.heard?'Listening to your song and looking at your picture':'Looking at your picture'
 function jobText(c){
+  const painting=c.painting?' · Painting':''
   if(c.steps===2&&c.step===2){
     const made=c.takes.slice(1)
-    return `Step 2 of 2 · Making ${made.length} animations · ${made.filter(t=>t.phase==='ready').length} ready`
+    return `Step 2 of 2 · Making ${made.length} animations · ${made.filter(t=>t.phase==='ready').length} ready`+painting
   }
-  return c.step?`Step ${c.step} of ${c.steps} · ${stepName(c)}`:'Making the preview'
+  return (c.step?`Step ${c.step} of ${c.steps} · ${stepName(c)}`:'Making the preview')+painting
 }
 function showJob(){
   const c=check(), running=['look','preview','qc','make'].includes(c?.phase), stopped=c?.phase==='stopped'
@@ -1029,14 +1030,15 @@ function showJob(){
 }
 function chatLog(c){
   const last=c.messages.findLast(msg=>msg.changed&&!msg.undone)
+  const waiting=c.painting?dots+' Painting…':dots
   let html=c.messages.map(msg=>{
     const undo=msg===last&&c.canUndo&&!thinking(c)?' '+btn('checkUndo',msg.zh?'撤销':'Undo','link'):''
     if(msg.notice)return `<p class="note">${esc(msg.text)}${undo}</p>`
     const tags=msg.tags.map(t=>`<span class="mark">${esc(t)}</span>`).join('')
     if(msg.user)return `<div class="question">${tags}${(msg.shots||[]).map(shotImage).join(' ')+(msg.shots?.length?'<br>':'')}${esc(msg.text)}</div>`
-    return `<div class="reply">${icon('spark')}<div>${tags}${esc(msg.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}${msg.writing?' '+dots:''}${undo}</div></div>`
+    return `<div class="reply">${icon('spark')}<div>${tags}${esc(msg.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}${msg.writing?' '+waiting:''}${undo}</div></div>`
   }).join('')
-  if(['look','chat'].includes(c.phase)&&!c.messages.some(msg=>msg.writing))html+=`<div class="reply">${icon('spark')}<div>${dots}</div></div>`
+  if(['look','chat'].includes(c.phase)&&!c.messages.some(msg=>msg.writing))html+=`<div class="reply">${icon('spark')}<div>${waiting}</div></div>`
   if(c.phase==='error')html+=limitPrompt(c.error.message)
   return html
 }
