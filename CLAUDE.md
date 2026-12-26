@@ -1,6 +1,6 @@
 # Video Cutter
 
-Video Cutter is a Tauri v2 desktop app for macOS and Windows. Its window loads the bundled `web/index.html`. The page calls Rust commands in `src-tauri/src/main.rs`, `job.rs` and `picture.rs`. The backend downloads yt-dlp, ffmpeg, ffprobe and deno on first use.
+Video Cutter is a Tauri v2 desktop app for macOS and Windows. Its window loads the bundled `web/index.html`. The page calls Rust commands in `src-tauri/src/main.rs`, `job.rs`, `picture.rs`, `check.rs` and `ai.rs`. The backend downloads yt-dlp, ffmpeg, ffprobe and deno on first use.
 
 Approved plans live in `docs/plans/`. Read the relevant plans before changing behaviour.
 
@@ -14,6 +14,9 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261213-plan-moving-picture-build.md` covers how they are built: commands, AI calls and the ffmpeg graph.
 - `261213-plan-ai-model-pick.md` covers the AI error text and the model and effort picker.
 - `261223-plan-music-videos-app.md` covers Make Music Videos; it replaces the Moving Picture plans where they differ.
+- `261225-plan-check-mock.md` covers the mock of the new Check page.
+- `261225-plan-check-real-ai.md` covers Check with Codex: what it does, the screen and several animations at once.
+- `261226-plan-check-build.md` covers how Check is built; these three replace the older AI and movement plans where they differ.
 
 ## House rules
 
@@ -58,19 +61,21 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 - "Sign in to confirm you're not a bot" appears when the user is on a VPN; the app shows the VPN hint (`blocked`).
 - A download can fail once with `HTTP Error 403` and succeed right after; the app retries the download up to 3 times.
 
-## Make Music Videos (`picture.rs`, `ai.rs`, `youtube.rs`)
+## Make Music Videos (`picture.rs`, `check.rs`, `codex.rs`, `draw.rs`, `ai.rs`, `youtube.rs`)
 
 - One picture plus one song (or a video, sound only) makes one MP4. The page has Add, Check and Publish.
-- One 60 s, 24 fps loop is rendered at 1920x1080 and joined with the song. The preview is 12 s at half size. Part moves are spin, glow, flicker, steam, breathe, sway, ripple, snow, rain and dust; camera moves are in, out, left, right, up, down and sway.
-- ffmpeg 6.0 `displace` reads wrong values for G and B on `gbrp`, so ripple displaces each plane on its own.
-- AI is Codex or Claude Code, signed in by their own commands. Codex runs with `--json` so the prompt is not echoed into `log.txt`. A reached limit returns `ai_limit` and the page switches AI.
+- One 60 s, 24 fps loop is rendered at 1920x1080 and joined with the song. The preview is 12 s at half size.
+- Codex writes each moving part as formulas. `draw.rs` draws the frames from the still picture and ffmpeg only encodes them. At most 8 frames are drawn at once. `main()` turns App Nap off, because it slows the drawing when the window is covered.
+- AI is Codex only, signed in by its own command and used only through `codex app-server` (`codex.rs`). A reached limit returns `ai_limit`. No line from Codex is logged. Its threads start without the user's own plugins, apps and MCP servers.
+- One minute from the middle of the song is sent to a model that takes audio; others get a picture of the sound.
+- Animate Again makes 1 to 5 animations. The video is made from the chosen one.
+- `src-tauri/src/check.txt` holds what Codex is told: facts only. Do not add a rule of taste, amount, style or camera to it or to the code.
 - YouTube needs `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` at build time. Without them the page hides YouTube. Channels are kept in `<config>/VideoCutter/youtube.json`.
-- AI SVG is shown only through `<img>` and saved as PNG by the page.
 
 ## Where files go
 
 - `dirs::config_dir()/VideoCutter` holds `config.json` and `log.txt`. The log starts fresh on each run and includes tool arguments and stderr.
-- `dirs::cache_dir()/VideoCutter` holds downloaded tools in `bin` and the picture textures in `textures`. Startup clears `work` and `thumbs`; picture sessions live in `thumbs/pic-<id>`.
+- `dirs::cache_dir()/VideoCutter` holds downloaded tools in `bin`. Startup clears `work` and `thumbs`; picture sessions live in `thumbs/pic-<id>`.
 - Output defaults to `~/Downloads/<title>/`. Settings and cached tools carry over from v1.2.0.
 
 ## Verify a change

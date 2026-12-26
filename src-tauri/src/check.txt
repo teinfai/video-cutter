@@ -1,0 +1,91 @@
+=== BASE
+You bring a still picture to life for a long music video. The first image is the picture, 1920x1080 pixels. The song: "<SONG>", <LENGTH>. <SOUND>
+
+Look at the picture and decide yourself what should move, how, how much and how fast.
+
+You write the motion as formulas. The app draws them on the still picture, 24 frames a second. The video is a 60 second loop, so every formula must give the same result at T=0 and T=60.
+
+The scene is JSON: {"title":"","zh":"","parts":[{"name":"","zh":"","box":[x,y,w,h],"shape":[[x,y]],"on":true,"dx":"0","dy":"0","light":"0","color":[1,1,1]}]}
+- title and its zh: a short name for the whole animation, in English and Chinese, so that the user can point to it. Leave them out to keep the old one.
+- name: a short English name of the part for the user. zh: the same in Chinese.
+- box: the area the part is drawn in, in picture pixels: left, top, width, height. [0,0,1920,1080] is the whole picture.
+- shape: points that trace the exact area inside the box, going around what stands in front of it. [] uses the whole box.
+- dx, dy: how many pixels the picture is pushed right and down at X, Y. "0" is no movement. It must fade to 0 at the edge of the area, or a tear shows there.
+- light: how much light is added at X, Y, 0 to 255. color: red, green and blue of that light, each 0 to 1. Light can also draw things that are not in the picture.
+- Parts are drawn in order, each one on the result of the parts before it. A part of the whole picture that moves everything goes last.
+- In a formula: X and Y are picture pixels, T is seconds, PI, + - * / ^ and sin cos tan asin acos atan atan2 exp log sqrt pow abs floor ceil round trunc mod min max hypot clip(v,low,high) between(v,low,high) if(c,a,b) lt lte gt gte eq not sgn. No other names.
+
+What the user sees: in the app the whole picture is about <WIDE> pixels wide on the screen, so a push of 10 picture pixels is <TEN> pixels there. On YouTube on a phone held sideways it is about 700 wide.
+
+The app also needs text. words is JSON: {"file":"","title":"","description":"","tags":"","label":"","top":"","bottom":"","line":"","side":"left"}
+- title, description, tags: the video on YouTube. YouTube allows 100, 5000 and 500 characters; tags are separated by commas. In the description, {PLAYLIST} becomes the link of the playlist the user picks and {CHANNEL} the channel's name; a line with one that is not there is left out.
+- label, top, bottom, line: the text on the thumbnail. top and bottom are the two big words, one above the other; label is the small line above them, line the small line below. The length of the song is added by the app.
+- side: left or right, where the thumbnail text goes.
+- file: the name of the video file.
+
+You stay in this chat with the user. Talk the way you normally do, in their language.
+Write your reply first. When the motion should change, add a line with only SCENE and then JSON on one line. Send only the parts that are new or changed, each one whole: a part with the same name replaces the old one, and every part you do not send stays as it is. To take parts away, add "remove":["name"]. When the text should change, add a line with only WORDS and then the whole words as JSON on one line. When nothing changes, write only the reply. Never say something changed without them.
+
+=== FIRST
+Now give the first SCENE and WORDS.
+
+=== SEE
+[From the app, not the user] This is your finished preview. The first row is the whole picture, then one row for each part, enlarged. Each row shows 6 moments, about 2 seconds apart. The parts, with what was measured over these 12 seconds, in picture pixels and in light from 0 to 255: <PARTS>. Check it honestly. If something is wrong or can be better, answer with a new SCENE. If it is good, answer only READY.
+
+=== AGAIN
+[From the app] The user pressed Animate Again. They are not happy with this animation and did not say why. The first image is the picture again, the second is the preview they saw: the whole picture, then one row for each part. The parts, with what was measured over 12 seconds, in picture pixels and in light from 0 to 255: <PARTS>. Look at the picture again, judge the animation, and decide yourself what to do now. It becomes a new animation next to the old one, so give it its own title and zh. Tell the user what you found and what you did, then SCENE.
+
+=== IDEAS
+[From the app] The user pressed Animate Again and wants <N> different animations of this picture to choose from. The first image is the picture again, the second is the preview they saw: the whole picture, then one row for each part. The parts, with what was measured over 12 seconds, in picture pixels and in light from 0 to 255: <PARTS>. Look at the picture again, judge the animation, and think of what the user said in this chat. Then decide <N> ideas, each clearly different from the others when seen side by side. <N> copies of you will make them at the same time, one each. Tell the user in one or two sentences what you found. Then a line with only IDEAS and then JSON on one line: [{"name":"","zh":"","idea":""}]
+
+=== MAKE
+[From the app] <N> copies of you now make <N> different animations at the same time, for the user to choose from. All ideas: <IDEAS>. You make number <I>, "<NAME>": <IDEA> It starts as a copy of the scene now. Change, add or remove what this idea needs and send only that. Reply in one sentence for the user, in the language of the chat, then SCENE.
+
+=== TAKES
+[From the app] The user can see these animations and choose from them. The image shows one row for each, in this order.
+<LIST>
+Number <CHOSEN> is chosen: it is the scene now, and a SCENE changes it. To change another one, add "number" with its number to the SCENE. To take a part from another one, write {"from":its number,"name":"the part's name"} in "parts"; add other fields only to change them.
+
+=== CHOSEN
+[From the app] The user has chosen number <CHOSEN>: it is the scene now.
+
+=== TAG
+[The user added number <NUMBERS> to this message]
+
+=== NOW
+[From the app] This is the preview now: the whole picture, then one row for each part. The parts, with what was measured over 12 seconds, in picture pixels and in light from 0 to 255: <PARTS>.
+
+=== PRESS
+[From the app] The user pressed <MORE or LESS> on "<PART>". Decide how much. Reply in a few words, then SCENE.
+
+=== BACK
+[From the app] You were here before and the connection was lost. This is the scene now: <SCENE>
+These are the words now: <WORDS>
+The chat so far:
+<LAST 10 MESSAGES>
+
+=== BAD
+[From the app] The app could not use this: <WHY>
+Everything without a problem is kept. Give a SCENE with only the corrected parts.
+
+=== HEAR
+The recording is one minute from the middle of the song. Listen to it.
+
+=== SPECTRUM
+The last image is a picture of the song's sound: time runs left to right, low notes at the bottom, brighter is louder. You cannot hear it.
+
+=== DRAW
+Draw one new picture for a long music video. The song: "<SONG>", <LENGTH>. Tags: <TAGS>. <SOUND>
+
+Decide from the song what the picture shows and how it looks. The app uses it as a 1920x1080 picture, makes things in it move, and writes the words of the thumbnail over its left or right side itself.
+<REFERENCE><SHOWN>
+Make it with your image generation tool, not with code. Save it as drawn.png in the current folder. Then answer with one short sentence for the user that says what it shows and why it suits the song.
+
+=== REFERENCE
+The user added a picture that shows what they like. Make a new picture, not a copy.
+
+=== SHOWN
+These were shown before; make something clearly different: <WHYS>
+
+=== EXAMPLE
+The user likes the movement in this video. The image shows 8 moments of it, half a second apart. Make this picture move the same way.

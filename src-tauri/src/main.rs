@@ -1,5 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod ai;
+mod check;
+mod codex;
+mod draw;
 mod job;
 mod picture;
 mod process;
@@ -105,6 +108,9 @@ impl Failure {
             message: message.into(),
         }
     }
+    fn code(&self) -> &'static str {
+        self.code
+    }
     fn failed() -> Self {
         Self::new("failed", "Something went wrong. Try again.")
     }
@@ -185,6 +191,8 @@ struct App {
     background: Control,
     signing: Mutex<Arc<Control>>,
     youtube: Mutex<youtube::Store>,
+    check: Mutex<Option<Arc<check::Check>>>,
+    codex: Mutex<Option<Arc<codex::Codex>>>,
 }
 
 impl App {
@@ -213,7 +221,7 @@ impl App {
             .create(true)
             .truncate(true)
             .open(data.join("log.txt"))?;
-        for dir in ["work", "thumbs"] {
+        for dir in ["work", "thumbs", "textures"] {
             remove_dir(&cache.join(dir))?;
         }
         private_dir(&cache.join("bin"))?;
@@ -266,6 +274,8 @@ impl App {
         Ok(Self {
             youtube: Mutex::new(youtube::Store::load(&data)),
             signing: Mutex::default(),
+            check: Mutex::default(),
+            codex: Mutex::default(),
             data,
             cache,
             log_file: Mutex::new(log_file),
@@ -312,12 +322,14 @@ impl App {
 #[tauri::command]
 fn state(app: AppHandle) -> Value {
     let backend = app.state::<App>();
+    let check = check::view(&backend);
     let inner = lock(&backend.inner);
     json!({
         "version":app.package_info().version.to_string(), "update":inner.update,
         "tools":inner.tools, "settings":inner.settings, "os":if cfg!(windows) { "windows" } else { "mac" },
         "jobs":inner.jobs.iter().map(|j| &j.view).collect::<Vec<_>>(), "targets":TARGETS,
-        "pictures":inner.pictures.iter().map(|p| lock(&p.view).clone()).collect::<Vec<_>>()
+        "pictures":inner.pictures.iter().map(|p| lock(&p.view).clone()).collect::<Vec<_>>(),
+        "check":check
     })
 }
 
@@ -525,6 +537,11 @@ fn quit(handle: AppHandle, restart: bool) {
             picture.control.stop(&backend);
         }
         backend.background.stop(&backend);
+        check::stop(&backend);
+        let codex = lock(&backend.codex).clone();
+        if let Some(codex) = codex {
+            codex.control.stop(&backend);
+        }
         let signing = lock(&backend.signing).clone();
         signing.stop(&backend);
         for task in handles.into_iter().flatten() {
@@ -588,6 +605,12 @@ fn focus_window(app: &AppHandle) {
 
 fn main() {
     let _ = rustls::crypto::ring::default_provider().install_default();
+    let context = tauri::generate_context!();
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("/usr/bin/defaults")
+        .args(["write", &context.config().identifier, "NSAppSleepDisabled"])
+        .args(["-bool", "YES"])
+        .output();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             focus_window(app);
@@ -607,11 +630,9 @@ fn main() {
             install_update,
             picture::pick_files,
             picture::load_picture,
-            picture::load_example,
             picture::media_info,
             picture::add_shot,
             picture::paste_shot,
-            picture::preview,
             picture::save_thumbnail,
             picture::start_video,
             picture::upload_again,
@@ -621,9 +642,15 @@ fn main() {
             ai::ai_sign_in,
             ai::cancel_sign_in,
             ai::get_ai,
-            ai::ask,
             ai::draw,
-            ai::save_drawing,
+            check::check_open,
+            check::check_again,
+            check::check_say,
+            check::check_part,
+            check::check_choose,
+            check::check_copy,
+            check::check_undo,
+            check::check_stop,
             youtube::youtube_state,
             youtube::youtube_connect,
             youtube::youtube_sync,
@@ -639,7 +666,7 @@ fn main() {
             }
             Ok(())
         })
-        .build(tauri::generate_context!());
+        .build(context);
     match app {
         Ok(app) => app.run(|handle, event| match event {
             #[cfg(target_os = "macos")]

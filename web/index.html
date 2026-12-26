@@ -167,16 +167,37 @@ canvas{display:block;width:100%;border-radius:7px}
 #studio{display:flex;height:100%;min-height:0;overflow:hidden}
 .desk,.conversation,#surface{min-height:0;min-width:0}
 .desk{width:62%;display:flex;align-items:center;justify-content:center;padding:10px 12px;background:var(--wash)}
-#surface{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 30px auto;gap:7px;width:min(100%,calc((var(--pane) - 105px) * 16 / 9))}
-.picture{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;isolation:isolate;background:#1b2221;border-radius:8px}
+#surface{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 36px 32px auto;gap:6px;width:min(100%,calc((var(--pane) - 146px) * 16 / 9))}
+.picture{grid-row:1;position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;isolation:isolate;background:#1b2221;border-radius:8px}
 .art{position:absolute;inset:0}
-.picture .still{position:absolute;bottom:12px;right:200px;height:33px;z-index:3}
-.picture .animate{position:absolute;bottom:12px;right:12px;width:180px;height:33px;z-index:3;box-shadow:0 1px 5px #0005;border-color:#ffffff75}
-.picture .animate:disabled{opacity:1;cursor:wait;background:#286e65}
+.picture .animate{position:absolute;bottom:12px;right:12px;width:150px;height:33px;z-index:3;box-shadow:0 1px 5px #0005;border-color:#ffffff75}
+#count{position:absolute;bottom:12px;right:170px;width:46px;height:33px;z-index:3;text-align:center;box-shadow:0 1px 5px #0005}
+#surface:has(.take){width:min(100%,calc((var(--pane) - 222px) * 16 / 9))}
+.takes{grid-row:2;display:flex;gap:6px;overflow:auto hidden;scrollbar-width:thin;justify-content:safe center;height:70px}
+.takes:empty{display:none}
+.take{position:relative;display:flex;flex:1 0 100px;width:0;max-width:122px;height:68px;overflow:hidden;border:2px solid var(--line);border-radius:9px}
+.take.chosen{border-width:3px;border-color:var(--primary)}
+.take .art-pick{position:relative;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:6px;overflow:hidden;background:#1b2221;box-shadow:none}
+.take .art-pick:disabled{opacity:1}
+.take video{width:100%;height:100%;object-fit:cover}
+.take .wait{position:absolute;inset:auto 0 18px;color:white;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000}
+.take>div{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:stretch;padding:12px 5px 2px;line-height:1.3;color:white;background:linear-gradient(#0000,#000b);pointer-events:none}
+.take b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.take div button{position:absolute;right:3px;bottom:43px;min-height:0;height:18px;padding:0 6px;font-size:10px;color:var(--ink);pointer-events:auto}
+.mark{display:block;font-weight:600;font-size:12px;color:var(--primary)}
+.question .mark{color:inherit;opacity:.8}
+.picture .animate:disabled{opacity:1;cursor:default;background:#5d7f79;border-color:#5d7f79}
+.seg.choice{top:auto;bottom:12px;left:53px;transform:none;height:33px}
+.choice button[aria-pressed=false]:disabled{opacity:.5}
+.job{grid-row:4;display:grid;grid-template-columns:auto auto 1fr auto;grid-template-rows:23px 5px;gap:4px 10px;align-items:center;height:32px;font-size:12px}
+.job>span{color:var(--dim);font-variant-numeric:tabular-nums}
+#jobText{color:var(--ink);font-weight:500}
+.job button{grid-column:4;min-height:0;height:22px;padding:0 10px}
+.job progress{grid-area:2/1/3/-1;width:100%;height:5px}
 .picture canvas{height:100%}
 .picture .hit{position:absolute;min-height:0;background:none;border:0;border-radius:50%;box-shadow:none;padding:0}
 .picture .hit:is(:hover,:focus-visible,.focus){background:#ffffff0f;box-shadow:0 0 0 2px #ffffffc7,0 0 15px #fff7,0 0 2px 2px #0006;z-index:1}
-.things{display:flex;align-items:center;gap:3px;overflow-x:auto;justify-content:safe center}
+.things{grid-row:3;display:flex;align-items:center;gap:3px;height:36px;overflow:auto hidden;scrollbar-width:thin;justify-content:safe center}
 .chip{flex:none;font-weight:500;background:white;color:var(--dim);border-radius:16px;box-shadow:none;font-size:12px;padding:4px 7px;border-color:var(--line)}
 .chip i{width:8px;height:8px;border-radius:50%;border:1px solid #8b9492;flex:none}
 .chip.enabled{color:var(--ink)}
@@ -195,12 +216,13 @@ canvas{display:block;width:100%;border-radius:7px}
 .things:has(.chip:nth-child(7)){gap:2px}
 .things:has(.chip:nth-child(7)) .chip{padding-inline:4px;gap:3px}
 .conversation{display:flex;flex-direction:column;flex:1;padding:16px 17px;border-left:1px solid var(--line);gap:12px}
-.conversation h2{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.chathead{padding-bottom:12px;border-bottom:1px solid var(--line);gap:6px;min-height:41px}
+.chathead h2{margin-right:auto}
+.chathead select{width:auto;max-width:210px;font-size:12px;padding:3px 5px;text-overflow:ellipsis}
+.note{font-size:12px;margin-left:34px;flex:none}
 #talk{display:flex;flex-direction:column;flex:1;gap:13px;padding:3px 12px 3px 2px;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
-.reply,.question,#talk .limit,#talk .switch{flex:none}
-#chatAI{font-size:12px;font-weight:500;line-height:18px;padding:1px 7px;color:var(--dim);background:var(--wash)}
-#talk .limit,#talk .switch{margin-left:34px}
-#talk .switch{font-size:12px}
+.reply,.question,#talk .limit{flex:none}
+#talk .limit{margin-left:34px}
 .reply{display:flex;align-items:flex-start;gap:9px;padding-right:2px}
 .reply>svg{width:25px;height:25px;color:var(--primary);background:var(--soft);padding:4px;border-radius:50%;margin-top:-2px;flex:none}
 .reply>div,.question{white-space:pre-line}
@@ -210,10 +232,6 @@ canvas{display:block;width:100%;border-radius:7px}
 .dots i{border-radius:50%;background:var(--primary);width:5px;height:5px;animation:pulse .9s infinite alternate}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes pulse{from{opacity:.23}to{opacity:1;transform:translateY(-3px)}}
-#suggestions{display:grid;gap:5px;grid-template-columns:auto 1fr;justify-items:start}
-.suggestion:last-child{grid-column:1/-1}
-.suggestion{font-weight:500;border:1px solid #bcd3cf;color:var(--primary);box-shadow:none;padding:4px 9px;border-radius:18px;min-height:27px}
-.suggestion:hover:enabled{background:var(--soft)}
 .composer{position:relative;flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;background:white;padding:11px;border:1px solid #bdc9c6;box-shadow:0 1px 4px #1224210c;border-radius:13px;gap:6px}
 .composer:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px #09756922}
 #prompt{flex:1;resize:none;padding:0;border:0;border-radius:0;box-shadow:none;outline:none;background:none;line-height:20px;color:var(--ink);max-height:89px;font-size:14px}
@@ -251,7 +269,7 @@ canvas{display:block;width:100%;border-radius:7px}
 .viewMode button[aria-pressed=false]:hover:enabled{background:#ffffff30}
 .viewMode button[aria-pressed=true]:enabled{background:white;color:var(--primary)}
 .picture canvas[data-cover]{cursor:default}
-.caption{grid-row:3;display:flex;align-items:center;gap:10px;width:100%}
+.caption{grid-row:5;display:flex;align-items:center;gap:10px;width:100%}
 .caption #title{flex:1;font-size:14px;font-weight:600;background:transparent;border:1px solid transparent;box-shadow:none;text-overflow:ellipsis;padding:5px 6px}
 .caption #title:hover,.caption #title:focus{border-color:#97b2ad;background:white;color:var(--ink)}
 .caption button{padding:4px 12px}
@@ -292,7 +310,6 @@ body.dragging .drop{border-color:var(--primary)}
 .langs{font-size:11px;font-weight:600}
 .composer #lang{border-radius:50%;height:31px;width:31px;flex:none;padding:0;align-self:flex-end}
 .shot{display:inline-block}
-.reply .again{margin-top:6px;display:flex}
 #found img{width:64px}
 #found b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #found small{white-space:nowrap}
@@ -317,8 +334,6 @@ dialog h2{overflow-wrap:anywhere}
 #lists label span.grow{flex:1;min-width:0}
 .files label{display:flex;align-items:center;gap:10px}
 .guide .sample{width:100px;height:58px;object-fit:cover;border-radius:7px}
-.picture .still{right:200px}
-.things{min-height:30px}
 .review .warn{flex-wrap:wrap}
 #preview{width:min(820px,calc(100vw - 40px));top:auto;margin:auto;border-radius:12px}
 #preview video,#preview .poster{width:100%;max-height:calc(100dvh - 330px);aspect-ratio:16/9;background:black;border-radius:8px;object-fit:contain}
@@ -419,6 +434,7 @@ const paths={
   mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V5M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8',
   send:'M12 20V4m-7 7 7-7 7 7'
 }
+const setHTML=(el,html)=>{if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html}}
 const icon=(id,style='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="${style}"><path d="${paths[id]}"/></svg>`
 const btn=(act,body,cls='',attr='')=>`<button type="button" data-do="${act}" class="${cls}" ${attr}>${body}</button>`
 const pressed=b=>`aria-pressed="${!!b}"`
@@ -471,24 +487,23 @@ async function pick(kind){
   catch(e){fail(e);return []}
 }
 
-const AI={codex:'Codex',claude:'Claude'}
-const LABEL={codex:'Codex',claude:'Claude Code'}
-let aiState=null, signedIn=load('ai-order',[]).filter(id=>id in AI), picks=load('ai-picks',{})
-const limited=new Set()
-const primary=()=>signedIn.find(id=>!limited.has(id))
+let aiState=null, picks=load('ai-picks',{})
+const signedIn=()=>!!aiState?.codex.signedIn
+const gotAI=found=>{aiState=found;keep('ai-order',signedIn()?['codex']:[])}
+let count=clamp(Math.floor(load('count',1))||1,1,5)
 const EFFORTS=['low','medium','high','xhigh','max']
 const EFFORT_NAMES={low:'Low',medium:'Medium',high:'High',xhigh:'Extra high',max:'Max'}
-function effortsFor(ai,model){
-  const info=aiState?.models[ai]
+function effortsFor(model){
+  const info=aiState?.models.codex
   const found=info?.list.find(item=>item.id===(model||info.model))
   return found?found.efforts:EFFORTS
 }
-function pickOf(ai){
-  const info=aiState?.models[ai]
-  let model=picks[ai]?.model||'',effort=picks[ai]?.effort||''
+function pickOf(){
+  const info=aiState?.models.codex
+  let model=picks.model||'',effort=picks.effort||'medium'
   if(!info?.list.some(item=>item.id===model))model=''
-  if(!effortsFor(ai,model).includes(effort))effort=''
-  return {model,effort}
+  if(!effortsFor(model).includes(effort))effort=''
+  return {model,effort,wide:$('.picture')?.clientWidth||Math.round(innerWidth*.55)}
 }
 let yt={available:false,syncedAt:0,channels:[]}, syncing=false
 let channelId=load('yt-channel',''), ticked=load('yt-lists',{}), upload=load('yt-upload',true)
@@ -505,8 +520,8 @@ let connecting=null, failedSignIn=null, signTicket=0, voiceLang=load('voice-lang
 
 const blank=()=>({picture:null,song:null,why:'',motion:null,job:null,drawing:'',retry:null,problem:''})
 let video=blank(), step=1, play=!matchMedia('(prefers-reduced-motion: reduce)').matches, publishTime=defaultDate()
-const cache=new Map(), shown=[], made=new Set()
-let onCut=load('tab','music')==='cut'||!load('ai-order',[]).length, tabChosen=false, deleteAfter=false, pictureSeq=0, songSeq=0, drawSeq=0, partSeq=0
+const cache=new Map(), shown=[]
+let onCut=load('tab','music')==='cut'||!load('ai-order',[]).length, tabChosen=false, deleteAfter=false, pictureSeq=0, songSeq=0, drawSeq=0
 const steps=['Add','Check','Publish']
 const jobData=()=>state?.pictures.find(j=>j.id===video.job?.id)
 const RUNNING=['loop','join','check','upload','confirm']
@@ -518,85 +533,37 @@ function motionFor(v){
   const key=v.picture.session+'|'+v.song.path
   let m=cache.get(key)
   if(!m){
-    m={parts:[],camera:{move:'none',amount:100,kept:'in',used:false},words:{},title:'',description:'',tags:'',side:'left',
-      looked:false,looking:false,copying:false,failed:false,retry:null,messages:[],draft:'',target:'',pin:null,shots:[],example:null,
-      zh:false,ideas:[],animated:false,cover:false,clip:'',clipKey:''}
+    m={still:false,cover:false,draft:'',target:'',pin:null,shots:[],takes:[],title:'',description:'',tags:''}
     cache.set(key,m)
   }
   v.motion=m
   return m
 }
-const sceneOf=m=>({
-  parts:m.parts.map(({name,zh,move,box,shape,on,amount,speed})=>({name,zh,move,box,shape,on,amount,speed})),
-  camera:{move:m.camera.move,amount:m.camera.amount}
-})
-const isStill=m=>!m||m.camera.move==='none'&&!m.parts.some(p=>p.on)
-const snap=m=>JSON.parse(JSON.stringify({parts:m.parts,camera:m.camera,words:m.words,title:m.title,description:m.description,tags:m.tags,side:m.side}))
-const current=m=>({...sceneOf(m),words:m.words,title:m.title,description:m.description,tags:m.tags,side:m.side})
-const busy=m=>!!m&&(m.looking||!!m.retry)
+const check=()=>video.motion&&state?.check?.session===video.picture?.session?state.check:null
+const thinking=c=>['look','preview','qc','chat','make'].includes(c?.phase)
+const animated=()=>!!check()?.clip&&!video.motion.still
+const isStill=()=>!animated()
 
 function lengthWords(seconds){
   if(seconds>=3570){
     const h=Math.round(seconds/1800)/2
-    return [h+(h===1?' Hour':' Hours'),h+'小时']
+    return h+(h===1?' Hour':' Hours')
   }
   const min=Math.max(1,Math.round(seconds/60))
-  return [min+(min===1?' Minute':' Minutes'),min+'分钟']
+  return min+(min===1?' Minute':' Minutes')
 }
-const uses={
-  Sleep:['睡前','falling asleep','Turn the volume down as you settle into bed.','睡前把音量调低一些。','bedtime jazz'],
-  'Work & Study':['工作学习','work and study','Keep the volume low while you focus.','工作或学习时，把音量调轻一些。','focus music'],
-  Cafe:['咖啡馆','a coffee break','Let it play while you sip your coffee.','一边听，一边慢慢品咖啡。','coffee shop music'],
-  Relaxing:['放松','winding down','Take a few slow breaths as you listen.','听的时候，试着慢慢深呼吸。','relaxing music'],
-  Reading:['阅读','reading','Put it on before you open your book.','翻开书前，先让音乐响起。','reading music']
-}
-const phrases={
-  Sleep:['Relaxing','Sleep','适合睡前听的'],
-  'Work & Study':['','Work & Study','适合工作和学习时听的'],
-  Cafe:['','Cafes','适合咖啡馆播放的'],
-  Relaxing:['Relaxing','','适合放松时听的'],
-  Reading:['','Reading','适合阅读时听的']
-}
+const songName=v=>v.song?.name?.replace(/\.[^.]+$/,'')||'Music'
 function wordsOf(v){
-  const w=v.motion?.words||{}, name=v.picture?.name||v.song?.name?.replace(/\.[^.]+$/,'')||'Music'
-  const use=uses[w.use]?w.use:'Relaxing'
-  return {genre:w.genre||'Relaxing Music',genreZh:w.genreZh||'轻音乐',use,scene:w.scene||name,sceneZh:w.sceneZh||name,
-    line:w.line||'',lineZh:w.lineZh||'',tags:w.tags||''}
-}
-function generate(v){
-  const w=wordsOf(v), c=uploading()?channel():null
-  const [zh,purpose,tip,tipCN,tag]=uses[w.use], g=w.genre.trim(), z=w.genreZh.trim(), u=w.use
-  const [prefix,occasion,cnPrefix]=phrases[u]
-  const [length,lengthZh]=lengthWords(v.song.seconds)
-  const words=g.toLowerCase().match(/[a-z]+/g)||[]
-  const extra=occasion.split(' & ').filter(x=>x&&!words.includes(x.toLowerCase())).join(' & ')
-  const phrase=[words.includes(prefix.toLowerCase())?'':prefix,g,extra&&!words.includes('for')?'for '+extra:''].filter(Boolean).join(' ')
-  const titled=(name,tail=` | ${w.scene} | ${z} · ${w.sceneZh}`)=>`${name} (${length})${tail}`
-  const short=[words.includes(prefix.toLowerCase())?'':prefix,g].filter(Boolean).join(' ')
-  const titles=[titled(phrase),titled(short),titled(g),titled(g,' | '+z)]
-  const title=titles.find(t=>[...t].length<=100)||[...titles[3]].slice(0,100).join('').trim()
-  const hash=s=>s.replace(/[^\p{L}\p{N}]/gu,'')
-  const first=c&&selectedLists()[0]
-  const links=[
-    first&&`Listen to the full playlist · 收听完整歌单\nhttps://www.youtube.com/playlist?list=${first.id||'NEW'}`,
-    c&&`Subscribe to ${c.name} · 订阅频道，听更多音乐`
-  ].filter(Boolean).join('\n')
-  const description=[`${phrase} (${length})\nInstrumental background music for ${purpose}.`,
-    [w.line,tip].filter(Boolean).join('\n'),
-    `${cnPrefix}${z}\n${lengthZh}纯音乐，静静陪伴你。`,
-    [w.lineZh,tipCN].filter(Boolean).join('\n'),
-    links,
-    `#${hash(g)} #BackgroundMusic #${hash(u)} #${hash(z)} #纯音乐`].filter(Boolean).join('\n\n')
-  const jazz=/jazz/i.test(g)
-  const kinds=jazz?['jazz music','instrumental jazz','background music','soft jazz','warm jazz','mellow jazz','smooth jazz','chill jazz','relaxing jazz','gentle jazz','instrumental music']:['relaxing music','calm music','soft music','instrumental music','background music']
-  const tags=[g,...kinds,g+' for '+u,u+' music',jazz?tag:tag.replace(' jazz',' music'),w.scene,...w.tags.split(','),z,jazz?'爵士乐':'','背景音乐','轻音乐',zh+'音乐',w.sceneZh]
-  if(c)tags.push(c.name)
-  const parts=g.split(/\s+/)
-  return {title,description,tags:[...new Set(tags.map(s=>s.trim().toLowerCase()).filter(Boolean))].join(', '),top:parts.shift(),bottom:parts.join(' ')||u}
+  const w=check()?.words||{}
+  return w.title?w:{file:'',title:songName(v),description:'',tags:'',label:'',top:songName(v),bottom:'',line:'',side:'left'}
 }
 function output(v){
-  const made=generate(v), m=v.motion
-  for(const key of ['title','description','tags'])if(m?.[key])made[key]=m[key]
+  const w=wordsOf(v), c=uploading()?channel():null, first=c&&selectedLists()[0]
+  const links={PLAYLIST:first&&`https://www.youtube.com/playlist?list=${first.id||'NEW'}`,CHANNEL:c?.name}
+  const made={title:w.title,tags:w.tags,description:w.description.split('\n')
+    .filter(line=>Object.keys(links).every(key=>links[key]||!line.includes('{'+key+'}')))
+    .join('\n').replace(/\{(PLAYLIST|CHANNEL)\}/g,(all,key)=>links[key])}
+  for(const key of ['title','description','tags'])if(v.motion?.[key])made[key]=v.motion[key]
   return made
 }
 function problem(v){
@@ -618,8 +585,8 @@ function loadImage(path){
   return images.get(path)
 }
 function paintThumbnail(v,img,canvas){
-  const out=output(v), w=wordsOf(v), ctx=canvas.getContext('2d')
-  const left=(v.motion?.side??'left')!=='right', cx=left?206:1074
+  const w=wordsOf(v), ctx=canvas.getContext('2d')
+  const left=w.side!=='right', cx=left?206:1074
   ctx.save()
   ctx.drawImage(img,0,0,1280,720)
   const shade=ctx.createLinearGradient(left?0:1280,0,left?665.6:614.4,0)
@@ -634,18 +601,20 @@ function paintThumbnail(v,img,canvas){
     while(size>12&&ctx.measureText(s).width>width)ctx.font=font(--size)
     ctx.fillText(s,x,y)
   }
-  const label=w.use.toUpperCase()
-  ctx.font='600 26px system-ui';ctx.letterSpacing='5px'
-  const half=Math.min(362,ctx.measureText(label).width)/2
-  ctx.save();ctx.translate(cx-half-29,94);ctx.scale(1.65,1.65);ctx.strokeStyle='#fff3d5';ctx.lineWidth=1.6
-  ctx.stroke(new Path2D(paths.song));ctx.restore()
-  text(label,26,n=>`600 ${n}px system-ui`,cx+25,127,362,5)
+  const label=w.label.toUpperCase()
+  if(label){
+    ctx.font='600 26px system-ui';ctx.letterSpacing='5px'
+    const half=Math.min(362,ctx.measureText(label).width)/2
+    ctx.save();ctx.translate(cx-half-29,94);ctx.scale(1.65,1.65);ctx.strokeStyle='#fff3d5';ctx.lineWidth=1.6
+    ctx.stroke(new Path2D(paths.song));ctx.restore()
+    text(label,26,n=>`600 ${n}px system-ui`,cx+25,127,362,5)
+  }
   const serif=n=>`bold ${n}px Georgia,serif`
-  text(out.top,143,serif,cx,286,352)
-  text(out.bottom,143,serif,cx,423,352)
-  text(w.genreZh+' · '+uses[w.use][0],39,n=>`500 ${n}px "Songti SC",serif`,cx,514,359,1)
+  text(w.top,143,serif,cx,286,352)
+  text(w.bottom,143,serif,cx,423,352)
+  text(w.line,39,n=>`500 ${n}px "Songti SC",serif`,cx,514,359,1)
   ctx.fillStyle='#ffda86'
-  text(lengthWords(v.song.seconds)[0].toUpperCase(),32,n=>`bold ${n}px system-ui`,cx,602,398,6)
+  text(lengthWords(v.song.seconds).toUpperCase(),32,n=>`bold ${n}px system-ui`,cx,602,398,6)
   ctx.restore()
 }
 async function thumbnail(v,canvas){
@@ -667,7 +636,7 @@ function dateText(ms){
   const d=new Date(ms)
   return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
 }
-const videoSize=()=>Math.max(.1,video.song.seconds/3600*(isStill(video.motion)?.21:.9)).toFixed(1)
+const videoSize=()=>Math.max(.1,video.song.seconds/3600*(isStill()?.21:.9)).toFixed(1)
 function scheduleProblem(){
   if(!uploading()||!channel())return ''
   if(!publishTime||!(+new Date(publishTime)>Date.now()+12000))return 'Choose a later publish time'
@@ -682,7 +651,7 @@ function sheet(title,body,action,label,locked=false,secondary=btn('cancel',actio
 const dots='<span class="dots"><i></i><i></i><i></i></span>'
 const avatar=c=>`<span class="avatar">${/^https:\/\//.test(c.image)?`<img src="${esc(c.image)}" alt="" referrerpolicy="no-referrer">`:esc([...c.name][0]||'?')}</span>`
 const connectedMark=(text='Connected')=>`<span class="row ok">${icon('check')} ${text}</span>`
-const aiBusy=()=>!!video.drawing||!!video.motion?.looking||!!voice
+const aiBusy=()=>!!video.drawing||thinking(check())||!!voice
 
 function signInAction(id,label,primaryButton=false,retryLabel='Try Again'){
   const youtube=id==='youtube'
@@ -694,27 +663,20 @@ function signInAction(id,label,primaryButton=false,retryLabel='Try Again'){
   const text=failed?esc(failedSignIn.text):(youtube?'Choose your channel in the browser…':'Waiting for your browser…')+' '+dots
   return `<div class="row signin-row"><span role="status">${text}</span>${button}</div>`
 }
-function pickHTML(id){
-  const info=aiState?.models[id]
-  if(!info)return ''
-  const pick=pickOf(id)
-  const choose=(key,options,fallback)=>`<label>${key}<span class="row"><select aria-label="${AI[id]} ${key.toLowerCase()}" data-ai="${id}" name="${key.toLowerCase()}" ${disabled(aiBusy())}>
-    <option value="">Default${fallback?' ('+esc(fallback)+')':''}</option>
-    ${options.map(([value,name])=>`<option value="${esc(value)}" ${pick[key.toLowerCase()]===value?'selected':''}>${esc(name)}</option>`).join('')}</select>${icon('down')}</span></label>`
-  return `<div class="picks">${choose('Model',info.list.map(m=>[m.id,m.name]),info.list.find(m=>m.id===info.model)?.name||info.model)}${choose('Effort',effortsFor(id,pick.model).map(e=>[e,EFFORT_NAMES[e]||e]),EFFORT_NAMES[info.effort]||info.effort)}</div>`
+function pickSelect(key){
+  const info=aiState.models.codex, pick=pickOf()
+  const fallback=info.list.find(m=>m.id===info.model)?.name||info.model
+  const options=key==='model'?[['','Default ('+fallback+')'],...info.list.map(m=>[m.id,m.name])]:effortsFor(pick.model).map(e=>[e,EFFORT_NAMES[e]||e])
+  const name=key==='model'?'Model':'Effort'
+  return `<select data-pick name="${key}" ${labeled(name)} ${disabled(aiBusy())}>${options.map(([value,text])=>`<option value="${esc(value)}" ${pick[key]===value?'selected':''}>${esc(text)}</option>`).join('')}</select>`
 }
-function providers(profileView=false){
+function codexRow(profileView=false){
   if(!aiState)return `<p>Checking… ${dots}</p>`
-  const rows=[...signedIn,...Object.keys(AI).filter(id=>!signedIn.includes(id))]
-  return rows.map((id,i)=>{
-    const inside=signedIn.includes(id)
-    const status=limited.has(id)&&inside?'<span class="warn">Limit reached</span>':''
-    const action=!aiState[id].installed?`<div class="row"><span class="dim">Not on this computer</span>${btn('getAI:'+id,'Get '+LABEL[id]+'…')}</div>`:
-      !inside?signInAction(id,'Connect',!signedIn.length):
-      signedIn.length===1?connectedMark():i===0?connectedMark('Primary'):
-      `<div class="row"><span class="dim">Secondary</span>${btn('makePrimary','Make Primary','',disabled(aiBusy()))}</div>`
-    return `<div class="between ai"><div><b>${AI[id]}</b>${status}</div>${action}</div>${profileView&&inside?pickHTML(id):''}`
-  }).join('')
+  const {installed,signedIn:inside}=aiState.codex
+  const action=!installed?`<div class="row"><span class="dim">Not on this computer</span>${btn('getAI:codex','Get Codex…')}</div>`:
+    inside?connectedMark():signInAction('codex','Connect',true)
+  const picks=profileView&&inside?`<div class="picks">${['model','effort'].map(key=>`<label>${key==='model'?'Model':'Effort'}<span class="row">${pickSelect(key)}${icon('down')}</span></label>`).join('')}</div>`:''
+  return `<div class="between ai"><b>Codex</b>${action}</div>${picks}`
 }
 function channelRows(inProfile=false){
   return yt.channels.map(c=>`<div class="row channel">${avatar(c)}
@@ -726,19 +688,18 @@ const youtubeAction=(label='Connect YouTube…')=>signInAction('youtube',channel
 function connectSheet(){
   const resume=!onCut&&!!(video.picture||video.song)
   const focus=dialog.contains(document.activeElement)&&document.activeElement.dataset.do
-  sheet('Connect an AI to Make Music Videos',`<div id="signIn">
+  sheet('Connect Codex to Make Music Videos',`<div id="signIn">
     ${resume?'<p>Your picture, song and changes are kept.</p>':''}
     <section>
-      <h3 class="row">AI <small>One is enough</small></h3>
-      <p>It finds what can move, chats with you and draws pictures.</p>
-      ${providers()}
+      <p>Sign in with your ChatGPT account. Codex finds what can move, chats with you and draws pictures.</p>
+      ${codexRow()}
     </section>
     ${resume||!yt.available?'':`<section class="${channel()?'':'youtube-connect'}">
       <h3 class="row">YouTube <small>Optional</small></h3>
       <p>Only for uploading. You can do this later.</p>
       ${channelRows()}${youtubeAction('Connect…')}
     </section>`}
-  </div>`,'continue','Continue',!signedIn.length,btn('notNow','Not Now'))
+  </div>`,'continue','Continue',!signedIn(),btn('notNow','Not Now'))
   const target=focus&&dialog.querySelector(`[data-do="${focus}"]:enabled`)
   ;(target||dialog.querySelector('.signin-row button')||dialog.querySelector('[data-do=continue]:enabled')||dialog.querySelector('button:enabled'))?.focus()
 }
@@ -751,8 +712,7 @@ function syncText(){
 }
 function renderPanel(){
   const focus=$('#accounts').contains(document.activeElement)&&document.activeElement.dataset.do
-  $('#accounts').innerHTML=`<section class="stack"><h2>AI</h2>${providers(true)}
-      ${signedIn.length===2?`<p>Uses ${AI[signedIn[0]]} first. Switches to ${AI[signedIn[1]]} if ${AI[signedIn[0]]} reaches its limit.</p>`:''}
+  $('#accounts').innerHTML=`<section class="stack"><h2>AI</h2>${codexRow(true)}
     </section>
     ${yt.available?`<section class="stack">
       <div class="between"><h2>YouTube</h2>${channel()?connectedMark()+btn('sync','Sync','',disabled(syncing)):''}</div>
@@ -776,7 +736,7 @@ function refreshProfileButton(){
   profile.setAttribute('aria-label',profile.title)
 }
 function refreshAccounts(){
-  if($('#chatAI'))$('#chatAI').textContent=AI[primary()]||(signedIn.length?'Limit reached':'Not connected')
+  if($('#chatPicks'))setHTML($('#chatPicks'),aiState?pickSelect('model')+pickSelect('effort'):'')
   if(dialog.open&&$('#signIn'))connectSheet()
   if(!panel.hidden)renderPanel()
   refreshProfileButton()
@@ -785,25 +745,16 @@ function redraw(){
   if(!onCut)display()
   refreshAccounts()
 }
-function setOrder(found){
-  signedIn=[...signedIn.filter(id=>found[id].signedIn),...Object.keys(AI).filter(id=>found[id].signedIn&&!signedIn.includes(id))]
-  keep('ai-order',signedIn)
-}
-function applyAI(found){
-  aiState=found
-  setOrder(found)
-}
 async function checkAI(){
   const first=!aiState
-  try{applyAI(await api('ai_state'))}
+  try{gotAI(await api('ai_state'))}
   catch(e){fail(e);return}
   refreshAccounts()
-  resumeAI()
   if(first&&!tabChosen){
-    if(signedIn.length){if(onCut&&load('tab','music')==='music')tab(false,false)}
+    if(signedIn()){if(onCut&&load('tab','music')==='music')tab(false,false)}
     else if(!video.picture&&!video.song&&!onCut)tab(true,false)
   }
-  if(!onCut&&!signedIn.length&&!dialog.open)connectSheet()
+  if(!onCut&&!signedIn()&&!dialog.open)connectSheet()
 }
 async function connect(id){
   if(connecting)return
@@ -815,19 +766,15 @@ async function connect(id){
   try{
     const answer=id==='youtube'?await api('youtube_connect'):await api('ai_sign_in',{name:id})
     if(ticket!==signTicket)return
-    if(id==='youtube'){
-      yt=answer
-    }else{
-      applyAI(answer)
-      limited.delete(id)
-    }
+    if(id==='youtube')yt=answer
+    else gotAI(answer)
   }catch(e){
     if(ticket!==signTicket)return
     failedSignIn={id,text:problemText(e)}
   }
   connecting=null
   redraw()
-  resumeAI()
+  if(id!=='youtube'&&!failedSignIn&&step>1)openCheck()
   if(dialog.open&&$('#signIn')&&!failedSignIn)dialog.querySelector('[data-do=continue]')?.focus()
 }
 function cancelSignIn(){
@@ -851,40 +798,9 @@ async function syncChannels(say){
   redraw()
 }
 
-function limitPrompt(zh=false){
-  const first=signedIn[0]
-  const other=Object.keys(AI).find(id=>!signedIn.includes(id)&&aiState?.[id].installed)
-  if(!first)return `<div class="stack limit ${step===1?'drawing':''}" role="status"><p class="warn">${zh?'请先连接 AI。':'Connect an AI first.'}</p><div class="row">${btn('openConnect',zh?'连接':'Connect')}</div></div>`
-  const text=other?
-    (zh?`${AI[first]} 的额度用完了。连接 ${AI[other]} 继续，或稍后再试。`:`${AI[first]} reached its limit. Connect ${AI[other]} to go on, or try again later.`):
-    (signedIn.length>1?(zh?'Codex 和 Claude 的额度都用完了。你做的都还在。':'Codex and Claude have both reached their limits. Your work is kept.'):
-      (zh?`${AI[first]} 的额度用完了。你做的都还在。`:`${AI[first]} reached its limit. Your work is kept.`))
-  const connectButton=other?signInAction(other,(zh?'连接 ':'Connect ')+AI[other],false,(zh?'连接 ':'Connect ')+AI[other]):''
-  return `<div class="stack limit ${step===1?'drawing':''}" role="status">
-    <p class="warn">${text}</p><div class="row">${connectButton}${btn('retryAI',zh?'再试一次':'Try Again','',disabled(other&&connecting===other))}</div>
-  </div>`
-}
-async function askAny(run,switched){
-  let previous
-  for(;;){
-    const ai=primary()
-    if(!ai)return null
-    if(previous)switched(previous,ai)
-    try{return await run(ai)}
-    catch(e){
-      if(e?.code!=='ai_limit')throw e
-      limited.add(ai)
-      previous=ai
-      refreshAccounts()
-    }
-  }
-}
-function resumeAI(){
-  const holder=step===1?video:step===2?video.motion:null
-  if(!holder?.retry||!primary()||dialog.open||onCut)return
-  const run=holder.retry
-  holder.retry=null
-  run()
+const LIMIT='Codex reached its limit. Your work is kept.'
+function limitPrompt(text){
+  return `<div class="stack limit ${step===1?'drawing':''}" role="status"><p class="warn">${esc(text)}</p><div class="row">${btn('retryAI','Try Again')}</div></div>`
 }
 
 const songBody=song=>({path:song.path,name:song.name,seconds:song.seconds,tags:song.tags||''})
@@ -904,64 +820,24 @@ async function suggestPicture(reference=''){
   const run=async()=>{
     v.retry=null
     v.problem=''
-    v.drawing='Listening to your song…'
+    v.drawing='Codex is drawing a picture…'
     redraw()
-    let note='', name=''
-    const timer=setTimeout(()=>{
-      if(!live())return
-      v.drawing=note+(name||AI[primary()])+' is drawing a picture…'
-      redraw()
-    },2000)
     try{
-      const result=await askAny(ai=>{
-        name=AI[ai]
-        return api('draw',{ai,...pickOf(ai),song:songBody(v.song),reference,avoid:shown})
-      },from=>{
-        note=AI[from]+' reached its limit. '
-        v.drawing=note+AI[primary()]+' is drawing a picture…'
-        redraw()
-      })
-      clearTimeout(timer)
-      if(!live())return
-      if(!result){
-        v.drawing=''
-        v.retry=run
-        redraw()
-        return
-      }
-      const path=result.path||await drawSVG(result.svg,result.folder)
+      const result=await api('draw',{pick:pickOf(),song:songBody(v.song),reference,avoid:shown})
       if(!live())return
       shown.push(result.why)
       v.drawing=''
-      await setPicture(path,result.why)
+      await setPicture(result.path,result.why)
     }catch(e){
-      clearTimeout(timer)
       if(!live())return
       v.drawing=''
-      v.problem=problemText(e)
+      if(e?.code==='ai_limit')v.retry=run
+      else v.problem=problemText(e)
       redraw()
       if(e?.code==='ai_failed')checkAI()
     }
   }
   run()
-}
-async function drawSVG(source,folder){
-  let svg=source.slice(source.indexOf('<svg'))
-  const end=svg.indexOf('>')
-  let tag=svg.slice(4,end).replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/g,'')
-  if(!/\sxmlns\s*=/.test(tag))tag+=' xmlns="http://www.w3.org/2000/svg"'
-  svg='<svg width="1920" height="1080"'+tag+svg.slice(end)
-  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
-  try{
-    const img=new Image()
-    img.src=url
-    await img.decode().catch(()=>{throw new Error("The drawing can't be opened. Try again.")})
-    const canvas=document.createElement('canvas')
-    canvas.width=1920;canvas.height=1080
-    canvas.getContext('2d').drawImage(img,0,0,1920,1080)
-    const saved=await rawCall('save_drawing',await toBlob(canvas,'image/png'),{folder})
-    return saved.path
-  }finally{URL.revokeObjectURL(url)}
 }
 
 async function setPicture(path,why=''){
@@ -1025,11 +901,11 @@ function box(kind,label,content){
   return `<section class="drop stack center ${content?'filled':''}" data-kind="${kind}">
     <h1>${label}</h1>
     <div class="stack selection">${content||(drawingNow||retrying?'':icon(suggest?'picture':'song')+'<h2>'+(suggest?'Choose a picture, or let the AI suggest one':'Choose a song')+'</h2>')}
-      ${retrying?limitPrompt():drawingNow?`<div class="drawing row" role="status">${esc(video.drawing)} ${dots}</div>`:note||''}
+      ${retrying?limitPrompt(LIMIT):drawingNow?`<div class="drawing row" role="status">${esc(video.drawing)} ${dots}</div>`:note||''}
     </div>
     <div class="row">
       ${btn('files:'+kind,content?'Change…':'Choose…',content||suggest?'':'primary',labeled((content?'Change ':'Choose ')+kind))}
-      ${suggest?btn('suggest',icon('spark')+'Suggest by AI',content?'':'primary','title="The AI listens to your song and draws a picture" '+locked):''}
+      ${suggest?btn('suggest',icon('spark')+'Suggest by AI',content?'':'primary','title="Codex draws a picture for your song." '+locked):''}
       ${suggest?btn('files:reference','Suggest with Reference…','','title="The AI follows the style and direction of your photo" '+locked):''}
     </div>
   </section>`
@@ -1045,14 +921,15 @@ const savesTo=()=>`<div class="row">${icon('folder')}<span>Saves to <b>${esc(fol
 function studio(){
   return `<div id="studio">
     <div class="desk"><section id="surface">
-      <div class="picture"><div class="art"><img alt="" id="still"><video id="clip" muted loop autoplay playsinline hidden></video><div id="hot"></div><canvas id="coverArt" width="1280" height="720" aria-label="Thumbnail" hidden></canvas></div><span class="badge" id="badge" hidden>Updating preview…</span><div id="controls"></div></div>
+      <div class="picture"><div class="art"><img alt="" id="still"><video id="clip" muted loop autoplay playsinline hidden></video><div id="hot"></div><canvas id="coverArt" width="1280" height="720" aria-label="Thumbnail" hidden></canvas></div><div id="controls"></div></div>
+      <div class="takes" id="takes"></div>
       <div class="things" id="things"></div>
+      <div class="job" id="job"><span id="jobText" role="status"></span><span id="jobTime"></span>${btn('checkStop','Cancel','','id="jobCancel"')}<progress id="jobBar" max="100" aria-label="Preview progress"></progress></div>
       <div class="caption"><input id="title" aria-label="Video title" maxlength="200"><span id="length"></span>${btn('details','Details')}</div>
     </section></div>
     <section class="conversation">
-      <h2 class="row">Chat ${btn('chatAI','','plain','id="chatAI" title="Change in Profile"')}</h2>
+      <div class="row chathead"><h2>Chat</h2><span class="row" id="chatPicks"></span></div>
       <div id="talk" class="scroll" aria-label="Conversation"></div>
-      <div id="suggestions"></div>
       <div class="composer">
         <div id="token"></div>
         <button type="button" id="plus" popovertarget="attachments" aria-label="Add a screenshot or video">+</button>
@@ -1072,32 +949,28 @@ function studio(){
   </div>`
 }
 const pct=(v,whole)=>(v/whole*100).toFixed(3)+'%'
-const weather=['snow','rain','dust']
-function bounds(p){
-  const [w,h,x,y]=p.box
-  if(!weather.includes(p.move))return [x,y,w,h]
-  const points=p.shape.length?p.shape:[[x,y],[x+w,y+h]]
-  const cx=points.reduce((s,q)=>s+q[0],0)/points.length, cy=points.reduce((s,q)=>s+q[1],0)/points.length
-  return [clamp(cx-105,0,1710),clamp(cy-75,0,930),210,150]
+function chips(){
+  return check()?.parts||[]
 }
-const chips=m=>m.parts.map(p=>({id:p.id,name:p.name,on:p.on,box:bounds(p)})).concat(
-  m.camera.move!=='none'||m.camera.used?[{id:'camera',name:'Whole picture',on:m.camera.move!=='none',box:[760,400,400,200]}]:[])
 function controls(m){
   let html=viewMode(m.cover)
   if(m.cover)return html
-  html+=isStill(m)?'':btn('play',icon(play?'pause':'play'),'play',labeled(play?'Pause':'Play'))
-  if(!m.looking||m.looked)html+=btn('still','Keep Still','still','title="Nothing moves. Only the music plays." '+disabled(isStill(m)||busy(m)))+btn('animate',icon('spark')+(m.animated?'Animate Again':'Animate Everything'),'primary animate','title="Make the whole picture move" '+disabled(busy(m)||!m.parts.length))
-  const p=chips(m).find(p=>p.id===m.target)
+  const c=check(), busy=thinking(c)
+  html+=animated()?btn('play',icon(play?'pause':'play'),'play',labeled(play?'Pause':'Play')):''
+  html+=`<div class="seg viewMode choice">${btn('choice:still','Still','',pressed(isStill())+' title="Nothing moves. Only the music plays."')}${btn('choice:animated','Animated','',pressed(animated())+' '+disabled(!c?.clip))}</div>`
+  html+=`<input id="count" type="number" min="1" max="5" value="${count}" ${labeled('How many different animations to make')} ${disabled(!c||busy)}>`
+  html+=btn('animate',icon('spark')+(c?.clip?'Animate Again':'Animate'),'primary animate','title="Codex makes a new movement" '+disabled(!c||busy))
+  const p=chips().find(p=>p.id===m.target)
   if(p){
     const [x,y,w,h]=p.box, ly=(y+h/2)/10.8, lx=(x+w/2)/19.2
     html+=`<div class="quick" style="left:${clamp(lx,19,81)}%;top:${ly>46?ly-21:ly+21}%"><div class="between"><b>${esc(p.name)}</b>${btn('clearTarget',icon('x'),'plain',labeled('Close'))}</div>
-    <div class="row">${btn('adjust:'+(p.on?'off':'on'),p.on?'Turn off':'Turn on',p.on?'':'primary')}${btn('adjust:more','More')}${btn('adjust:less','Less')}</div></div>`
+    <div class="row">${btn('adjust:'+(p.on?'off':'on'),p.on?'Turn off':'Turn on',p.on?'':'primary',disabled(busy))}${btn('adjust:more','More','',disabled(busy))}${btn('adjust:less','Less','',disabled(busy))}</div></div>`
   }
   return html
 }
 const viewMode=cover=>`<div class="seg viewMode">${btn('view:video','Video','',pressed(!cover))}${btn('view:thumbnail','Thumbnail','',pressed(cover))}</div>`
 function hotspots(m){
-  const items=chips(m).filter(p=>p.id!=='camera').sort((a,b)=>b.box[2]*b.box[3]-a.box[2]*a.box[3])
+  const items=chips().filter(p=>p.box[2]*p.box[3]<1920*1080/2).sort((a,b)=>b.box[2]*b.box[3]-a.box[2]*a.box[3])
   let html=items.map(p=>{
     const [x,y,w,h]=p.box
     return btn('thing:'+p.id,'','hit '+(m.target===p.id?'focus':''),`style="left:${pct(x,1920)};top:${pct(y,1080)};width:${pct(w,1920)};height:${pct(h,1080)}" ${labeled(p.name+' · '+(p.on?'On':'Off'))}`)
@@ -1105,36 +978,27 @@ function hotspots(m){
   if(m.pin)html+=`<span class="spot" style="left:${pct(m.pin.x,1920)};top:${pct(m.pin.y,1080)}"></span>`
   return html
 }
-const things=m=>chips(m).map(p=>btn('thing:'+p.id,`<i></i>${esc(p.name)}`,'chip '+(p.on?'enabled':''),pressed(m.target===p.id)+' '+labeled(p.name+' · '+(p.on?'On':'Off')))).join('')
+const things=m=>chips().map(p=>btn('thing:'+p.id,`<i></i>${esc(p.name)}`,'chip '+(p.on?'enabled':''),pressed(m.target===p.id)+' '+labeled(p.name+' · '+(p.on?'On':'Off')))).join('')
 
-let previewBusy=false
-const clipKey=m=>video.picture.session+JSON.stringify(sceneOf(m))
-async function runPreviews(){
-  if(previewBusy)return
-  previewBusy=true
-  for(;;){
-    const m=video.motion
-    if(!m||!video.picture||step!==2||(!m.looked&&!m.failed))break
-    const wish=clipKey(m), session=video.picture.session
-    if(m.clipKey===wish)break
-    let path=''
-    if(!isStill(m)){
-      showClip()
-      try{path=await api('preview',{session,scene:sceneOf(m)})}
-      catch(e){fail(e)}
-      if(video.motion!==m||clipKey(m)!==wish)continue
-    }
-    m.clip=path
-    m.clipKey=wish
-    showClip()
-  }
-  previewBusy=false
-  showClip()
+const takeLabel=t=>t.n+' · '+t.name
+function showTakes(){
+  const c=check(), box=$('#takes'), takes=c?.takes.length>1?c.takes:[]
+  for(const el of [...box.children])if(!takes.some(t=>t.n===+el.dataset.n))el.remove()
+  takes.forEach((t,i)=>{
+    const wait=t.phase==='making'?'Making…':t.phase==='checking'?'Checking…':''
+    const el=box.querySelector(`[data-n="${t.n}"]`)||Object.assign(document.createElement('div'),{className:'take'})
+    el.dataset.n=t.n
+    if(box.children[i]!==el)box.insertBefore(el,box.children[i]||null)
+    setHTML(el,`${btn('choose:'+t.n,(t.clip?`<video muted loop playsinline ${play?'autoplay':''} src="${esc(fileSrc(t.clip))}"></video>`:'')+(wait?`<span class="wait">${wait}</span>`:''),'art-pick',labeled(takeLabel(t)+(t.zh?' · '+t.zh:''))+' '+disabled(!t.clip))}
+    <div><b>${esc(takeLabel(t))}</b>${btn('addTake:'+t.n,'Add to Chat','',disabled(!t.clip))}</div>`)
+    el.classList.toggle('chosen',t.n===c.chosen)
+    el.querySelector('.art-pick').setAttribute('aria-pressed',t.n===c.chosen)
+  })
 }
 function showClip(){
   const clip=$('#clip'), m=video.motion
   if(!clip||!m)return
-  const src=m.clip&&!isStill(m)?fileSrc(m.clip):''
+  const src=animated()?fileSrc(check().clip):''
   if(clip.dataset.src!==src){
     clip.dataset.src=src
     if(src)clip.src=src
@@ -1143,37 +1007,70 @@ function showClip(){
   clip.hidden=!src||m.cover
   if(src&&play&&!m.cover)clip.play().catch(()=>{})
   else clip.pause()
-  $('#badge').hidden=m.cover||!previewBusy||isStill(m)||m.clipKey===clipKey(m)
 }
-function chatLog(m){
-  if(m.looking==='first')return `<div class="reply">${icon('spark')}<div>Looking at your picture… ${dots}</div></div>`
-  return m.messages.map((msg,i)=>{
-    if(msg.notice)return `<p class="switch">${esc(msg.text)}</p>`
-    if(msg.user)return `<div class="question">${(msg.shots||[]).map(s=>shotImage(s.path)).join(' ')+(msg.shots?.length?'<br>':'')}${esc(msg.text)}</div>`
-    const undo=msg.changeMade&&!msg.undone?btn('revert:'+i,msg.zh?'撤销':'Undo','link'):''
-    const again=msg.again&&i===m.messages.length-1&&!busy(m)?`<span class="again">${btn('again:'+i,msg.zh?'再试一次':'Try Again')}</span>`:''
-    return `<div class="reply">${icon('spark')}<div><span class="${msg.error?'warn':''}">${esc(msg.text)}</span> ${undo}${again}</div></div>`
+const stepName=c=>c.step===2?'Making the preview':c.step===3?'Checking the result':
+  c.clip?'Looking at your picture again':c.heard?'Listening to your song and looking at your picture':'Looking at your picture'
+function jobText(c){
+  if(c.steps===2&&c.step===2){
+    const made=c.takes.slice(1)
+    return `Step 2 of 2 · Making ${made.length} animations · ${made.filter(t=>t.phase==='ready').length} ready`
+  }
+  return c.step?`Step ${c.step} of ${c.steps} · ${stepName(c)}`:'Making the preview'
+}
+function showJob(){
+  const c=check(), running=['look','preview','qc','make'].includes(c?.phase), stopped=c?.phase==='stopped'
+  $('#job').style.visibility=running||stopped?'visible':'hidden'
+  const text=stopped?'Stopped.':!running?'':jobText(c)
+  if($('#jobText').textContent!==text)$('#jobText').textContent=text
+  $('#jobTime').textContent=running?stamp(c.seconds):''
+  $('#jobCancel').hidden=$('#jobBar').hidden=!running
+  if(['preview','make'].includes(c?.phase))$('#jobBar').value=c.percent
+  else $('#jobBar').removeAttribute('value')
+}
+function chatLog(c){
+  const last=c.messages.findLast(msg=>msg.changed&&!msg.undone)
+  let html=c.messages.map(msg=>{
+    const undo=msg===last&&c.canUndo&&!thinking(c)?' '+btn('checkUndo',msg.zh?'撤销':'Undo','link'):''
+    if(msg.notice)return `<p class="note">${esc(msg.text)}${undo}</p>`
+    const tags=msg.tags.map(t=>`<span class="mark">${esc(t)}</span>`).join('')
+    if(msg.user)return `<div class="question">${tags}${(msg.shots||[]).map(shotImage).join(' ')+(msg.shots?.length?'<br>':'')}${esc(msg.text)}</div>`
+    return `<div class="reply">${icon('spark')}<div>${tags}${esc(msg.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}${msg.writing?' '+dots:''}${undo}</div></div>`
   }).join('')
+  if(['look','chat'].includes(c.phase)&&!c.messages.some(msg=>msg.writing))html+=`<div class="reply">${icon('spark')}<div>${dots}</div></div>`
+  if(c.phase==='error')html+=limitPrompt(c.error.message)
+  return html
 }
 const shotImage=path=>`<img class="shot" src="${esc(fileSrc(path))}" alt="Screenshot">`
-const cannotSend=m=>busy(m)?!stillRequest.test(m.draft.trim()):!m.draft.trim()&&!m.shots.length
+const cannotSend=m=>thinking(check())||!m.draft.trim()&&!m.shots.length
+function sendButton(m){
+  const answering=check()?.phase==='chat', send=$('#send')
+  send.dataset.do=answering?'checkStop':'send'
+  send.title=answering?'Stop':'Send'
+  send.setAttribute('aria-label',send.title)
+  setHTML(send,answering?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>':icon('send'))
+  send.disabled=!answering&&cannotSend(m)
+}
 function chatContent(){
-  const m=video.motion
-  if(!m||!$('#talk'))return
-  $('#talk').innerHTML=chatLog(m)
-  if(m.retry)$('#talk').insertAdjacentHTML('beforeend',limitPrompt(m.zh))
-  else if(m.looking&&m.looking!=='first')$('#talk').insertAdjacentHTML('beforeend',`<div class="reply">${icon('spark')}<div>${m.copying?(m.zh?'正在看影片…':'Looking at the video…'):(m.zh?'正在想…':'Working on it…')} ${dots}</div></div>`)
-  const selected=chips(m).find(p=>p.id===m.target)
+  const m=video.motion, c=check(), talk=$('#talk')
+  if(!m||!talk)return
+  const atBottom=talk.scrollHeight-talk.scrollTop-talk.clientHeight<40
+  const html=c?chatLog(c):''
+  if(talk.dataset.html!==html){
+    setHTML(talk,html)
+    if(atBottom)talk.scrollTop=talk.scrollHeight
+  }
+  const selected=chips().find(p=>p.id===m.target)
   let token=selected||m.pin?btn('clearTarget',esc(selected?.name||'This spot')+icon('x'),'tag',labeled('Remove selection')):''
-  if(m.example)token+=btn('removeExample','Motion from '+esc(m.example.name)+icon('x'),'tag')
+  if(c)m.takes=m.takes.filter(n=>c.takes.some(t=>t.n===n))
+  token+=m.takes.map(n=>{
+    const label=takeLabel(c.takes.find(t=>t.n===n))
+    return btn('removeTake:'+n,esc(label)+icon('x'),'tag',labeled('Remove '+label))
+  }).join('')
   token+=m.shots.map((s,i)=>btn('removeShot:'+i,shotImage(s.path)+'<span>×</span>','remove',labeled('Remove screenshot'))).join('')
-  $('#token').innerHTML=token
-  $('#plus').disabled=!!busy(m)
-  $('#mic').disabled=!!m.retry
-  $('#send').disabled=cannotSend(m)
+  setHTML($('#token'),token)
+  $('#plus').disabled=thinking(c)
+  sendButton(m)
   $('#lang').textContent=$('#lang2').textContent=voiceLang==='zh-CN'?'中':'EN'
-  $('#suggestions').innerHTML=m.ideas.map((s,i)=>btn('ask:'+i,esc(s),'suggestion',disabled(busy(m)))).join('')
-  $('#talk').scrollTop=$('#talk').scrollHeight
 }
 function refreshStudio(focus=false){
   if(step!==2||onCut)return
@@ -1181,20 +1078,21 @@ function refreshStudio(focus=false){
   if(!m)return
   const still=$('#still'), src=fileSrc(video.picture.path)
   if(still.getAttribute('src')!==src)still.src=src
-  still.alt=wordsOf(video).scene
+  still.alt=songName(video)
   still.hidden=m.cover
   $('#coverArt').hidden=!m.cover
-  $('#hot').innerHTML=m.cover?'':hotspots(m)
-  $('#controls').innerHTML=controls(m)
-  $('#things').innerHTML=m.cover?'':things(m)
+  setHTML($('#hot'),m.cover?'':hotspots(m))
+  setHTML($('#controls'),controls(m))
+  setHTML($('#things'),m.cover?'':things(m))
+  showTakes()
   const out=output(video)
   if(document.activeElement!==$('#title'))$('#title').value=$('#title').title=out.title
   $('#length').textContent=stamp(video.song.seconds)
   if(m.cover)thumbnail(video,$('#coverArt'))
   showClip()
+  showJob()
   chatContent()
   refreshAccounts()
-  runPreviews()
   if(focus)$('#prompt').focus({preventScroll:true})
   footer()
 }
@@ -1219,198 +1117,31 @@ function mountStudio(){
 function editDraft(el){
   const m=video.motion
   m.draft=el.value
-  $('#send').disabled=cannotSend(m)
+  sendButton(m)
   el.style.height='auto'
   el.style.height=Math.min(89,el.scrollHeight)+'px'
 }
 
-function applyAnswer(m,answer,first){
-  const before=snap(m)
-  m.parts=answer.parts.map(p=>({...p,id:'p'+(++partSeq)}))
-  m.camera={move:answer.camera.move,amount:answer.camera.amount,kept:answer.camera.move!=='none'?answer.camera.move:m.camera.kept,used:m.camera.used||answer.camera.move!=='none'}
-  m.words=answer.words
-  for(const key of ['title','description','tags'])if(answer[key])m[key]=answer[key]
-  m.side=answer.side
-  m.ideas=answer.ideas
-  m.target='';m.pin=null
-  const after=snap(m)
-  const msg={text:answer.reply||(m.zh?'好了。':'Done.'),zh:m.zh}
-  if(!first&&JSON.stringify(before)!==JSON.stringify(after))msg.changeMade={before,after}
-  return msg
+async function command(name,body){
+  try{await api(name,body);await refresh()}
+  catch(e){fail(e)}
 }
-async function askAI(m,request,first){
-  const v=video
-  m.failed=false
-  m.retry=null
-  m.looking=first?'first':'chat'
-  m.copying=request.example
-  const run=()=>askAI(m,request,first)
-  const live=()=>v===video&&m===video.motion
-  const session=v.picture.session, song=songBody(v.song)
-  redrawStudio()
-  try{
-    const answer=await askAny(ai=>api('ask',{session,ai,...pickOf(ai),song,...request}),
-      (from,to)=>{
-        if(!first)m.messages.push({notice:true,text:m.zh?`${AI[from]} 的额度用完了，换 ${AI[to]} 继续。`:`${AI[from]} reached its limit. ${AI[to]} is continuing.`})
-        redrawStudio()
-      })
-    m.looking=false
-    if(!live())return
-    if(!answer){
-      m.retry=run
-      endVoice()
-      redrawStudio()
-      return
-    }
-    m.looked=true
-    const msg=applyAnswer(m,answer,first)
-    m.messages.push(msg)
-    redrawStudio()
-    $('#live').textContent=msg.text
-    spoken(msg)
-  }catch(e){
-    m.looking=false
-    if(!live())return
-    m.failed=true
-    m.messages.push({text:problemText(e),error:true,again:run,zh:m.zh})
-    endVoice()
-    redrawStudio()
-    if(e?.code==='ai_failed')checkAI()
-  }
+function openCheck(){
+  if(video.picture&&video.song)return command('check_open',{session:video.picture.session,song:songBody(video.song),pick:pickOf()})
 }
-function redrawStudio(){
-  if(onCut)return
-  if(step===2)refreshStudio()
-  else if(step===3&&!video.job)display()
-  refreshAccounts()
-}
-function look(m){
-  if(m.looked||m.looking||m.failed||m.retry)return
-  askAI(m,{message:'',history:[],current:null,pins:[],shots:[],example:!!m.example},true)
-}
-const history=m=>m.messages.filter(x=>x.text&&!x.error&&!x.notice).slice(-10).map(x=>({role:x.user?'user':'ai',text:x.text}))
-
-const stillRequest=/^(keep it still|don['’]t move|stop all movement|不要动|全部不要动|保持静止)[.。!！]?$/i
-const wholeCN=/^(?:帮我)?(?:让(?:ai)?)?把?(?:整张图|整个图|整个画面|全部)都?(?:重新)?(?:动(?:起来|一下)?|静态变动态|变成动态)$/
-const wholeEN=/^(?:please )?(?:animate (?:everything|again|the whole picture)|make the whole picture move|move everything)$/
-const undoRequest=/^(?:please )?(?:undo(?: that| it)?|go back|revert(?: that| it)?|撤销|撤销一下|还原|恢复上一步|退回|回到刚才)$/
-const thanks=/^(?:可以了[，, ]*谢谢|that['’]?s all,? thanks(?: you)?)$/i
-const zhText=s=>/\p{Script=Han}/u.test(s)
-const stillText=zh=>zh?'画面不动，只放音乐。':'The picture stays still. Only the music plays.'
-function say(m,msg){
-  m.messages.push({zh:m.zh,...msg})
-  redrawStudio()
-  $('#live').textContent=msg.text
-  spoken(msg)
-}
-function change(m,edit,text){
-  const before=snap(m)
-  edit()
-  const after=snap(m)
-  if(JSON.stringify(before)===JSON.stringify(after))return say(m,{text:m.zh?'已经是这个状态，没有改动。':'It’s already set that way. Nothing changed.'})
-  say(m,{text,changeMade:{before,after}})
-}
-function keepStill(m){
-  m.target='';m.pin=null
-  change(m,()=>{
-    m.parts.forEach(p=>p.on=false)
-    m.camera.move='none'
-  },stillText(m.zh))
-}
-const cameraMoves=[
-  ['in','a slow zoom in','镜头慢慢推近'],
-  ['left','a slow drift to the left','镜头慢慢向左移动'],
-  ['out','a slow zoom out','镜头慢慢拉远'],
-  ['right','a slow drift to the right','镜头慢慢向右移动'],
-  ['up','a slow drift up','镜头慢慢向上移动'],
-  ['down','a slow drift down','镜头慢慢向下移动'],
-  ['sway','a gentle sway','镜头轻轻摇摆']
-]
-function animateEverything(m){
-  if(busy(m)||!m.parts.length)return
-  m.target='';m.pin=null;m.cover=false
-  const [move,en,zh]=cameraMoves[made.size%cameraMoves.length]
-  let settings
-  const random=(low,high)=>low+Math.floor(Math.random()*(high-low+1))
-  const before=snap(m)
-  do{
-    m.parts.forEach(p=>Object.assign(p,{on:true,amount:random(80,150),speed:random(60,160)}))
-    m.camera={move,amount:random(60,120),kept:move,used:true}
-    settings=JSON.stringify([move,m.camera.amount,m.parts.map(p=>[p.amount,p.speed])])
-  }while(made.has(settings))
-  made.add(settings)
-  m.animated=true
-  const names=m.parts.map(p=>(m.zh&&p.zh||p.name).toLowerCase())
-  const list=new Intl.ListFormat(m.zh?'zh':'en').format(names)
-  const text=m.zh?`整张图都动起来了：${zh}，${list}都在动。不喜欢就按 Animate Again 换一种。`:`The whole picture is moving now with ${en}. I animated the ${list}. Press Animate Again for a different one.`
-  say(m,{text,changeMade:{before,after:snap(m)}})
-}
-function revert(m,entry){
-  const msg=entry||m.messages.findLast(x=>x.changeMade&&!x.undone)
-  if(!msg||msg.undone)return say(m,{text:m.zh?'没有可以撤销的改动。':'There’s nothing to undo.'})
-  if(JSON.stringify(snap(m))!==JSON.stringify(msg.changeMade.after))return say(m,{text:m.zh?'请先撤销最近的改动。':'Undo the more recent change first.'})
-  Object.assign(m,JSON.parse(JSON.stringify(msg.changeMade.before)))
-  msg.undone=true
-  m.target='';m.pin=null;m.cover=false
-  say(m,{text:m.zh?'已撤销这次改动。':'I undid that change.'})
-}
-function adjust(m,act){
-  const id=m.target
-  const part=m.parts.find(p=>p.id===id)
-  const camera=id==='camera'
-  if(!part&&!camera)return
-  const name=camera?(m.zh?'镜头':'whole picture'):(m.zh&&part.zh||part.name).toLowerCase()
-  const texts=m.zh?{on:name+'已开启。',off:name+'已关闭。',more:name+'更明显了。',less:name+'更轻柔了。'}:
-    {on:`I turned on the ${name}.`,off:`I turned off the ${name}.`,more:`I made the ${name} more noticeable.`,less:`I softened the ${name}.`}
-  change(m,()=>{
-    if(camera){
-      if(act==='off')m.camera.move='none'
-      else{
-        if(m.camera.move==='none')m.camera.move=m.camera.kept
-        if(act!=='on')m.camera.amount=clamp(m.camera.amount+(act==='more'?25:-25),30,160)
-      }
-    }else{
-      if(act==='off')part.on=false
-      else{
-        part.on=true
-        if(act!=='on')part.amount=clamp(part.amount+(act==='more'?25:-25),30,160)
-      }
-    }
-  },texts[act])
-}
-function sendRequest(raw,voiced=false,example=false){
-  const m=video.motion
-  const text=raw.trim()
-  const plain=text.toLowerCase().replace(/[.。!?！？]+$/,'').trim()
-  const still=stillRequest.test(text)
-  if(!text&&!m.shots.length||m.looking||m.retry&&!still)return
-  const zh=text?zhText(text):m.zh
-  const target=chips(m).find(p=>p.id===m.target), pin=m.pin
-  m.zh=zh
-  const past=history(m)
-  const shots=m.shots.splice(0)
-  m.messages.push({user:true,shots,zh,text:(target?(zh&&m.parts.find(p=>p.id===target.id)?.zh||target.name)+' · ':pin?(zh?'这里 · ':'This spot · '):'')+text})
+async function sendRequest(raw,voiced=false){
+  const m=video.motion, text=raw.trim()
+  if(!text&&!m.shots.length||thinking(check())||!check())return
+  const body={text,part:m.target,pin:m.pin?[m.pin.x,m.pin.y]:null,shots:m.shots.splice(0).map(s=>s.name),takes:m.takes.splice(0),pick:pickOf()}
   if(!voiced&&$('#prompt')){$('#prompt').value='';editDraft($('#prompt'))}
   m.target='';m.pin=null
-  if(still)return keepStill(m)
-  if(thanks.test(plain)){
-    say(m,{text:zh?'好的，做好了。按 Next 就可以发布。':'All done. Press Next to publish.'})
-    endVoice()
-    return
-  }
-  if(wholeCN.test(plain)||wholeEN.test(plain))return animateEverything(m)
-  if(undoRequest.test(plain))return revert(m)
-  askAI(m,{
-    message:(target?target.name+': ':'')+(text||(zh?'请看截图。':'See my screenshot.')),
-    history:past,current:current(m),
-    pins:pin?[[pin.x,pin.y]]:[],
-    shots:shots.map(s=>s.name),
-    example:!!m.example&&example
-  },false)
+  if(voice)voice.after=check().messages.length
+  await command('check_say',body)
+  $('#talk')?.scrollTo(0,1e6)
 }
 async function addShots(files){
   const m=video.motion
-  if(!m||busy(m))return
+  if(!m||thinking(check()))return
   for(const path of files){
     if(m.shots.length>=4){message('Up to 4 screenshots at a time.');break}
     try{m.shots.push(await api('add_shot',{session:video.picture.session,path}))}
@@ -1420,7 +1151,7 @@ async function addShots(files){
 }
 async function pasteShots(files){
   const m=video.motion
-  if(!m||busy(m))return
+  if(!m||thinking(check()))return
   for(const file of files){
     if(m.shots.length>=4){message('Up to 4 screenshots at a time.');break}
     try{m.shots.push(await rawCall('paste_shot',file,{session:video.picture.session}))}
@@ -1428,30 +1159,20 @@ async function pasteShots(files){
   }
   chatContent()
 }
-async function copyMotion(source){
-  const m=video.motion, session=video.picture.session
-  const name=/^https?:/i.test(source)?'YouTube video':baseName(source)
-  m.looking='chat';m.copying=true
-  redrawStudio()
-  try{
-    await api('load_example',{session,source})
-    m.looking=false
-    if(video.motion!==m)return
-    m.example={name}
-    sendRequest(m.zh?`照着 ${name} 的动法`:`Copy the motion in ${name}`,false,true)
-  }catch(e){
-    m.looking=false
-    if(video.motion!==m)return
-    m.messages.push({text:problemText(e),error:true,zh:m.zh})
-    redrawStudio()
-  }
-}
+const copyMotion=source=>command('check_copy',{source,pick:pickOf()})
 function exampleSheet(){
   sheet('Copy Motion from a Video',`<p>The AI looks at 4 seconds from the middle, then moves your picture the same way.</p><label for="exampleLink">YouTube link</label><input id="exampleLink" placeholder="Paste a YouTube link"><p class="warn" id="badExample"></p><h3>Or a video on ${thisOne()}</h3><p>${btn('exampleFile','Choose a Video…')}</p>`,'useExample','Use This Video',true)
   $('#exampleLink').focus()
 }
 
 let voice=null
+const zhText=s=>/\p{Script=Han}/u.test(s)
+function heardReply(){
+  const c=check()
+  if(!voice?.waiting||!c||c.phase==='chat'||c.messages.length<=voice.after)return
+  if(c.phase==='error')return endVoice()
+  spoken(c.messages.findLast(msg=>!msg.user&&!msg.notice)||c.messages.at(-1))
+}
 function showVoice(label,hint=''){
   if(!voice)return
   voice.label=label
@@ -1509,7 +1230,7 @@ function spoken(msg){
   if(!call?.waiting)return
   call.waiting=false
   showVoice('Speaking')
-  const text=msg.text.split(/ Press Animate Again|不喜欢就按 Animate Again/)[0]
+  const text=msg.text
   const lang=zhText(text)?'zh':'en'
   const done=()=>{
     if(voice!==call||!call.speaking)return
@@ -1604,7 +1325,7 @@ function publish(){
       ${video.job?`<h2 id="progress" role="status"></h2><progress max="1" aria-label="Video progress"></progress><div class="result stack"></div>`:
       `${yt.available?`<div class="seg">${btn('upload','Upload to YouTube','',pressed(upload))}${btn('save',`Save to ${here()} Only`,'',pressed(!upload))}</div>`:''}
       ${destination()}
-      ${isStill(video.motion)?`<p>${stillText(false)}</p>`:''}
+      ${isStill()?'<p>The picture stays still. Only the music plays.</p>':''}
       <div class="row warn">${issue?issue+btn('fix','Fix'):''}<span id="scheduleError"></span></div>`}
     </div>
   </section>`
@@ -1615,7 +1336,7 @@ function schedule(){
   if($('#storage'))$('#storage').innerHTML=`About ${videoSize()} GB. ${deleteAfter?`Deleted from ${thisOne()} once YouTube has it.`:`Stays in <b>${esc(folderName())}</b>. ${changeFolder()}`}`
 }
 async function startJob(){
-  const v=video, m=v.motion
+  const v=video
   if(v.job||uploading()&&!channel()||scheduleProblem()||problem(v)){schedule();footer();return}
   const out=output(v), up=uploading(), c=up?channel():null
   v.job={starting:true,upload:up}
@@ -1632,7 +1353,7 @@ async function startJob(){
         publishAt:new Date(publishTime).toISOString(),deleteAfter,title:out.title,description:out.description,
         tags:out.tags.split(',').map(t=>t.trim()).filter(Boolean)}
     }
-    const job=await api('start_video',{session:v.picture.session,song:v.song.path,name:wordsOf(v).scene,scene:m?sceneOf(m):{parts:[],camera:{move:'none',amount:100}},upload:uploadBody})
+    const job=await api('start_video',{session:v.picture.session,song:v.song.path,name:wordsOf(v).file||songName(v),animated:animated(),upload:uploadBody})
     v.job={id:job.id,upload:up,channel:c?.id}
     await refresh()
   }catch(e){
@@ -1732,7 +1453,7 @@ function footer(){
   const missing=!video.picture&&!video.song?'Add a picture and a song':!video.picture?'Add a picture':!video.song?'Add a song':''
   const tools=state?.tools
   const setup=!tools?'':tools.error||(tools.ready?'':`Getting video tools ready… ${tools.percent}%`)
-  const issue=setup||(video.drawing?'Making a picture':step===1?missing:video.motion?.looking==='first'?'Looking at your picture…':video.song&&video.picture?problem(video):'')
+  const issue=setup||(video.drawing?'Making a picture':step===1?missing:video.song&&video.picture?problem(video):'')
   const finished=jobFinished()
   const nav=steps.map((label,i)=>{
     const done=i===0?!missing:i===1?step>1&&!issue:finished
@@ -1740,12 +1461,12 @@ function footer(){
   }).join('<i></i>')
   if($('#steps').dataset.state!==nav){$('#steps').innerHTML=nav;$('#steps').dataset.state=nav}
   $('#back').disabled=step===1||!!video.job
-  const looking=video.motion?.looking==='first'
-  $('#status').textContent=step===3?setup||(looking&&!video.job?'Looking at your picture…':''):issue||(step===2&&isStill(video.motion)?'Ready. The picture stays still.':'Ready')
+  const making=thinking(check())&&!check().clip
+  $('#status').textContent=step===3?setup||(making&&!video.job?'Animated is still being made.':''):issue||(step===2&&isStill()?'Ready. The picture stays still.':'Ready')
   const next=$('#next'), running=jobRunning()
   next.classList.toggle('primary',!running)
   next.textContent=video.job?(finished?'Make Another Video':running?'Stop…':'Back to Publish'):step<3?'Next':uploading()?'Upload':'Save'
-  next.disabled=video.job?!!video.job.starting:!!video.drawing||!!missing||step===3&&!!(looking||problem(video)||scheduleProblem()||uploading()&&(!channel()||connecting==='youtube')||tools&&!tools.ready)
+  next.disabled=video.job?!!video.job.starting:!!video.drawing||!!missing||step===3&&!!(problem(video)||scheduleProblem()||uploading()&&(!channel()||connecting==='youtube')||tools&&!tools.ready)
 }
 function display(){
   if(onCut)return
@@ -1766,7 +1487,6 @@ function display(){
   }
   if(focused)main.querySelector(`[data-do="${focused}"]:enabled`)?.focus({preventScroll:true})
   footer()
-  resumeAI()
 }
 function go(n){
   if(video.job||video.drawing||n>1&&(!video.picture||!video.song))return
@@ -1776,7 +1496,7 @@ function go(n){
   if(n>1)motionFor(video)
   $('main').innerHTML=''
   display()
-  if(n>1)look(video.motion)
+  if(n>1)openCheck()
   $('#live').textContent=steps[n-1]+(video.song?' · '+video.song.name:'')
 }
 function primaryAction(){
@@ -1799,7 +1519,7 @@ function tab(cut,remember=true){
   else display()
 }
 function openMusic(){
-  if(aiState&&!signedIn.length){connectSheet();return}
+  if(aiState&&!signedIn()){connectSheet();return}
   tab(false)
 }
 function notNow(){
@@ -1851,7 +1571,7 @@ function guide(music){
   const tile=(art,label)=>`<div>${art}<b>${label}</b></div>`
   const sample='<img class="sample" src="guide.jpg" alt="">'
   const result=music?tile(sample,'Picture')+' + '+tile(icon('song'),'Song')+' = '+tile(sample,'Music video'):tile(icon('link'),'Link')+' = '+tile(sample,'23 parts')
-  const list=music?['<b>Add</b> a picture and a song. No picture? Press Suggest by AI.','<b>Check</b> the movement. Tell the AI in Chat what to change.',
+  const list=music?['<b>Add</b> a picture and a song. No picture? Press Suggest by AI.','<b>Check</b> the movement. Choose Still or Animated, or tell Codex in Chat what to change.',
       `<b>Publish</b>${yt.available?' to YouTube, or save it to ':' and save it to '}${thisOne()}.`]:
     ['<b>Paste</b> the YouTube link.','<b>Choose</b> what the parts are for.','<b>Start.</b> The parts go to '+esc(folderName())+'.']
   sheet('Guide',`<div class="stack guide"><div class="seg">${btn('guideTab:music','Make Music Videos','',pressed(music))}${btn('guideTab:cut','Cut a YouTube Video','',pressed(!music))}</div>
@@ -2143,7 +1863,13 @@ async function refresh(){
       }
     }
     const was=state&&JSON.stringify([state.settings,state.tools.ready,state.os])
+    const wasReady=state?.tools.ready, oldError=check()?.error?.code
+    const before=state&&video.motion?[isStill(),JSON.stringify(check()?.words)].join():''
+    const old=check()?.words
     state=latest
+    const words=check()?.words
+    if(old?.title&&words)for(const key of ['title','description','tags'])if(old[key]!==words[key])video.motion[key]=''
+    heardReply()
     if(!saving){
       quality=state.settings.quality
       target.value=state.settings.target
@@ -2156,14 +1882,18 @@ async function refresh(){
     if(!onCut){
       if(was!==JSON.stringify([state.settings,state.tools.ready,state.os])&&!(step===2)&&!video.job)display()
       else if(step===3&&video.job&&!video.job.starting){updateJob();footer()}
+      else if(step===3&&!video.job&&before!==[isStill(),JSON.stringify(check()?.words)].join())display()
       else footer()
+      if(step===2)refreshStudio()
     }
+    if(oldError!=='ai_failed'&&check()?.error?.code==='ai_failed')checkAI()
+    if(!onCut&&step>1&&!wasReady&&state.tools.ready&&!check())openCheck()
     if(video.job)syncLists()
   }catch(e){
     if(version===pollVersion)fail(e)
   }finally{
     if(version===pollVersion){
-      const fast=['checking','downloading','installing'].includes(state?.update?.state)||jobs.some(working)||state?.pictures?.some(j=>RUNNING.includes(j.phase))||state&&!state.tools.ready&&!state.tools.error
+      const fast=['checking','downloading','installing'].includes(state?.update?.state)||jobs.some(working)||state?.pictures?.some(j=>RUNNING.includes(j.phase))||thinking(state?.check)||state&&!state.tools.ready&&!state.tools.error
       pollTimer=setTimeout(refresh,fast?500:5000)
     }
   }
@@ -2197,10 +1927,14 @@ function dispatch(el){
       dialog.close()
       return redraw()
     }
-    case 'removeExample':m.example=null;return chatContent()
     case 'removeShot':m.shots.splice(n,1);return chatContent()
-    case 'still':return keepStill(m)
-    case 'animate':return animateEverything(m)
+    case 'choice':m.still=value==='still';return refreshStudio()
+    case 'animate':m.still=false;m.cover=false;m.target='';m.pin=null;return command('check_again',{pick:pickOf(),count})
+    case 'choose':m.still=false;m.target='';m.pin=null;return command('check_choose',{n})
+    case 'addTake':if(!m.takes.includes(n))m.takes.push(n);chatContent();return $('#prompt').focus()
+    case 'removeTake':m.takes=m.takes.filter(t=>t!==n);return chatContent()
+    case 'checkStop':return command('check_stop')
+    case 'checkUndo':return command('check_undo')
     case 'play':play=!play;return refreshStudio()
     case 'thing':m.target=m.target===value?'':value;m.pin=null;return refreshStudio()
     case 'clearTarget':m.target='';m.pin=null;return refreshStudio(true)
@@ -2213,16 +1947,12 @@ function dispatch(el){
       if(voice){const call=voice;call.speaking=false;clearTimeout(call.timer);const rec=call.rec;call.rec=null;try{rec?.abort()}catch{}listen(call)}
       return
     case 'send':return sendRequest(m.draft)
-    case 'ask':return sendRequest(m.ideas[n])
-    case 'adjust':return adjust(m,value)
-    case 'revert':return revert(m,m.messages[n])
-    case 'again':{
-      const msg=m.messages[n]
-      m.messages.splice(n,1)
-      return msg.again()
+    case 'adjust':return command('check_part',{part:m.target,act:value,pick:pickOf()})
+    case 'retryAI':{
+      if(video.retry)return video.retry()
+      const retry=check()?.error?.retry
+      return retry&&command(retry.cmd,{...retry.body,pick:pickOf()})
     }
-    case 'chatAI':toggleProfile(true);return (panel.querySelector('button:enabled')||profile).focus()
-    case 'retryAI':limited.clear();refreshAccounts();return resumeAI()
     case 'openConnect':return connectSheet()
     case 'openProfile':toggleProfile(true);return (panel.querySelector('button:enabled')||profile).focus()
     case 'playlists':return playlistSheet()
@@ -2239,15 +1969,6 @@ function dispatch(el){
     case 'connect':return connect(value)
     case 'cancelSignIn':return cancelSignIn()
     case 'getAI':return api('get_ai',{name:value}).catch(fail)
-    case 'makePrimary':
-      if(aiBusy())return
-      signedIn.reverse()
-      limited.delete(signedIn[0])
-      keep('ai-order',signedIn)
-      refreshAccounts()
-      resumeAI()
-      ;(dialog.open?dialog:panel).querySelector('[data-do=makePrimary]')?.focus()
-      return message(AI[signedIn[0]]+' is now your primary AI.')
     case 'sync':return syncChannels(true)
     case 'disconnect':
       return api('youtube_disconnect',{id:el.dataset.id}).then(found=>{yt=found;redraw()},fail)
@@ -2326,12 +2047,15 @@ function input(el){
 }
 document.addEventListener('change',e=>{
   const select=e.target
-  if(select.dataset.ai){
-    const id=select.dataset.ai
-    picks[id]={...pickOf(id),[select.name]:select.value}
-    picks[id]=pickOf(id)
+  if(select.id==='count'){
+    count=clamp(Math.floor(+select.value)||1,1,5)
+    select.value=count
+    keep('count',count)
+  }else if('pick' in select.dataset){
+    picks={...pickOf(),[select.name]:select.value}
+    picks=pickOf()
     keep('ai-picks',picks)
-    renderPanel()
+    refreshAccounts()
   }else if(select.id==='channel'){
     if(select.value==='add'){
       select.value=channel().id
@@ -2360,10 +2084,9 @@ document.addEventListener('keydown',e=>{
     return
   }
   if(e.key==='Escape'){m.target='';m.pin=null;refreshStudio()}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&e.target.id!=='prompt'){e.preventDefault();revert(m)}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&e.target.id!=='prompt'){e.preventDefault();command('check_undo')}
   if(e.target.id==='prompt'&&e.key==='Enter'&&!e.shiftKey&&e.keyCode!==229){e.preventDefault();sendRequest(m.draft)}
 })
-dialog.addEventListener('close',()=>resumeAI())
 dialog.addEventListener('cancel',e=>{
   if($('#signIn')){
     e.preventDefault()
@@ -2371,7 +2094,7 @@ dialog.addEventListener('cancel',e=>{
   }
 })
 addEventListener('pagehide',endVoice)
-addEventListener('focus',()=>{if(aiState&&Object.keys(AI).some(id=>!aiState[id].installed))checkAI()})
+addEventListener('focus',()=>{if(aiState&&(!aiState.codex.installed||!signedIn()))checkAI()})
 profile.onclick=()=>toggleProfile(panel.hidden)
 $('#music').onclick=()=>{tabChosen=true;openMusic()}
 $('#youtube').onclick=()=>{tabChosen=true;tab(true)}
@@ -2462,7 +2185,7 @@ function dropped(payload){
   }
   if(!onCut&&step!==1)return
   if(onCut){
-    if(video.job||aiState&&!signedIn.length)return
+    if(video.job||aiState&&!signedIn())return
     if(!payload.paths.some(p=>[...IMG,...VID,...SONG].includes(ext(p))))return message('Drop a picture, a song or a video.')
     step=1
     tab(false)

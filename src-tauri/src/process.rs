@@ -1,7 +1,7 @@
 use crate::{lock, App, Failure, Result};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{ChildStdin, Command, Stdio};
 use std::sync::{mpsc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -110,7 +110,7 @@ impl App {
         dir: Option<&Path>,
         mut cmd: Command,
         name: &str,
-        input: Option<&[u8]>,
+        input: Option<Box<dyn FnOnce(ChildStdin) + Send + '_>>,
         mut event: impl FnMut(Event) -> Result<()>,
     ) -> Result<()> {
         cmd.stdin(if input.is_some() {
@@ -149,10 +149,8 @@ impl App {
         let stdin = child.stdin.take();
         let mut denied = false;
         let result = thread::scope(|scope| -> Result<()> {
-            if let (Some(mut pipe), Some(data)) = (stdin, input) {
-                scope.spawn(move || {
-                    let _ = pipe.write_all(data);
-                });
+            if let (Some(pipe), Some(input)) = (stdin, input) {
+                scope.spawn(move || input(pipe));
             }
             let (tx, rx) = mpsc::channel();
             let stdout_tx = tx.clone();
