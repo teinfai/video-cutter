@@ -2,36 +2,56 @@ name: Release
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Version whose Mac files are built again on an Intel machine, for example v2.8.0"
-        required: true
-        type: string
-
-permissions:
-  contents: write
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include: >-
-          ${{ fromJSON(inputs.tag &&
-            '[{"os":"macos-26-intel","args":"--target universal-apple-darwin --bundles app,dmg"}]' ||
-            '[{"os":"macos-latest","args":"--target universal-apple-darwin --bundles app,dmg"},
-              {"os":"windows-latest","args":"--bundles nsis"}]') }}
-    runs-on: ${{ matrix.os }}
+  pick:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    outputs:
+      os: ${{ steps.pick.outputs.os }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          labels=(macos-latest macos-26-intel)
+          ids=()
+          first=
+          while [[ -z $first ]]; do
+            for i in "${!labels[@]}"; do
+              [[ -z ${ids[i]} ]] || continue
+              url=$(gh workflow run mac-free.yml --ref main -f os="${labels[i]}") || continue
+              ids[i]=${url##*/}
+            done
+            sleep 10
+            for i in "${!ids[@]}"; do
+              result=$(gh run view "${ids[i]}" --json status,conclusion,updatedAt \
+                --jq 'select(.status == "completed") | "\(.conclusion) \(.updatedAt)"') || continue
+              [[ -n $result ]] || continue
+              unset 'ids[i]'
+              read -r conclusion time <<< "$result"
+              if [[ $conclusion == success && ( -z $first || $time < $first ) ]]; then
+                first=$time
+                os=${labels[i]}
+              fi
+            done
+          done
+          for id in "${ids[@]}"; do
+            gh run cancel "$id" || true
+          done
+          echo "os=$os" >> "$GITHUB_OUTPUT"
+
+  mac:
+    needs: pick
+    runs-on: ${{ needs.pick.outputs.os }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4.2.2
-        with:
-          ref: ${{ inputs.tag }}
-      - if: runner.os == 'macOS'
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - name: Load the Mac signing certificate
-        if: runner.os == 'macOS'
         env:
           MAC_CERTIFICATE: ${{ secrets.MAC_CERTIFICATE }}
         run: |
@@ -56,16 +76,14 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
         with:
           tauriScript: cargo tauri
-          args: ${{ matrix.args }}
-          tagName: ${{ inputs.tag || github.ref_name }}
-          releaseName: ${{ inputs.tag || github.ref_name }}
+          args: --target universal-apple-darwin --bundles app,dmg
+          tagName: ${{ github.ref_name }}
+          releaseName: ${{ github.ref_name }}
           releaseDraft: false
           includeUpdaterJson: true
       - name: Replace the release DMG with an unsigned copy
-        if: runner.os == 'macOS'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           shopt -s nullglob
           dmgs=(src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
@@ -80,4 +98,28 @@ jobs:
             echo "Could not confirm the DMG is unsigned: $result" >&2
             exit 1
           fi
-          gh release upload "$RELEASE_TAG" "$unsigned" --clobber
+          gh release upload "$GITHUB_REF_NAME" "$unsigned" --clobber
+
+  windows:
+    needs: mac
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version 2.12.6 --locked
+      - uses: tauri-apps/tauri-action@v0.6.2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+        with:
+          tauriScript: cargo tauri
+          args: --bundles nsis
+          tagName: ${{ github.ref_name }}
+          releaseName: ${{ github.ref_name }}
+          releaseDraft: false
+          includeUpdaterJson: true

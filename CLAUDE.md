@@ -118,4 +118,4 @@ The release workflow signs the universal Mac app with our own certificate from t
 
 The workflow also builds a per-user Windows NSIS installer and signed updater artifacts. A `v*` tag publishes the GitHub release right away. The updater sees it as soon as `latest.json` is uploaded. Updating signing secrets and tagging require separate owner approval.
 
-When GitHub has no Apple silicon machine free, start the Release workflow by hand with the tag to build the Mac files again on an Intel machine.
+The release workflow automatically checks Apple silicon and Intel Macs in separate runs and uses the first kind that passes. The Windows build starts after the Mac files are published.

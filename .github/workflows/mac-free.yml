@@ -1,0 +1,16 @@
+name: Mac free
+run-name: Mac free on ${{ inputs.os }}
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ${{ inputs.os }}
+    steps:
+      - run: "true"
