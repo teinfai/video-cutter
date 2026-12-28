@@ -117,3 +117,5 @@ Reference results from the Go app on an M1 Pro Mac follow.
 The release workflow signs the universal Mac app with our own certificate from the `MAC_CERTIFICATE` secret so macOS keeps permissions across updates. Local builds stay ad-hoc. After Tauri publishes the release, the workflow replaces the DMG with an unsigned copy. The app inside stays signed.
 
 The workflow also builds a per-user Windows NSIS installer and signed updater artifacts. A `v*` tag publishes the GitHub release right away. The updater sees it as soon as `latest.json` is uploaded. Updating signing secrets and tagging require separate owner approval.
+
+When GitHub has no Apple silicon machine free, start the Release workflow by hand with the tag to build the Mac files again on an Intel machine.
