@@ -1,4 +1,4 @@
-use crate::draw::{self, Part};
+use crate::film::{self, Unfinished};
 use crate::process::{Control, Event};
 use crate::youtube::{Upload, UploadBody, UploadView};
 use crate::{
@@ -441,161 +441,7 @@ pub fn save_thumbnail(app: AppHandle, request: tauri::ipc::Request<'_>) -> Reply
     fs::write(dir.join("thumbnail.jpg"), bytes).map_err(|e| backend.fail(e))
 }
 
-#[derive(Debug)]
-pub struct Faults(pub Vec<(String, String)>);
-impl std::fmt::Display for Faults {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        for (_, text) in &self.0 {
-            writeln!(f, "{text}")?;
-        }
-        Ok(())
-    }
-}
-impl std::error::Error for Faults {}
-
-fn pixels(
-    app: &App,
-    control: &Control,
-    source: &Path,
-    filter: &str,
-    format: &str,
-    size: usize,
-    kept: &Path,
-) -> Result<Vec<u8>> {
-    if fs::metadata(kept).map_or(true, |m| m.len() != size as u64) {
-        let made = TempFile(kept.with_file_name(format!(".still-{}", new_id())));
-        let args = strings(&[
-            "-hide_banner",
-            "-nostdin",
-            "-y",
-            "-i",
-            &source.to_string_lossy(),
-            "-vf",
-            filter,
-            "-frames:v",
-            "1",
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            format,
-            &made.0.to_string_lossy(),
-        ]);
-        app.run(control, None, "ffmpeg", &args, |_| Ok(()))?;
-        fs::rename(&made.0, kept)?;
-    }
-    let found = fs::read(kept)?;
-    if found.len() != size {
-        return Err("bad still".into());
-    }
-    Ok(found)
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn film(
-    app: &App,
-    control: &Control,
-    picture: &Path,
-    dir: &Path,
-    parts: &[Part],
-    encoder: &str,
-    out: &Path,
-    preview: bool,
-    mut percent: impl FnMut(u32),
-) -> Result<()> {
-    let (width, height, count) = if preview {
-        (960, 540, 312)
-    } else {
-        (1920, 1080, 1440)
-    };
-    let still = pixels(
-        app,
-        control,
-        picture,
-        &format!("scale={width}:{height}"),
-        "rgb24",
-        width * height * 3,
-        &dir.join(format!("still-{width}.rgb")),
-    )?;
-    let art = picture.with_file_name("art");
-    let ready = draw::prepare(parts, width, height, |painted, w, h| {
-        pixels(
-            app,
-            control,
-            &art.join(&painted.picture),
-            &format!("format=gbrap,premultiply=inplace=1,scale={w}:{h}"),
-            "rgba",
-            w * h * 4,
-            &dir.join(format!("{}-{w}x{h}.rgba", painted.picture)),
-        )
-        .map_err(|e| app.log(e))
-        .ok()
-    })
-    .map_err(Faults)?;
-    let mut args = strings(&[
-        "-hide_banner",
-        "-y",
-        "-progress",
-        "pipe:1",
-        "-nostats",
-        "-f",
-        "rawvideo",
-        "-pix_fmt",
-        "rgb24",
-        "-s",
-        &format!("{width}x{height}"),
-        "-r",
-        "24",
-        "-i",
-        "-",
-    ]);
-    args.extend(strings(&if preview {
-        [
-            "-filter_complex",
-            "format=yuv420p,split[p0][p1];[p0]trim=start_frame=24:end_frame=312,setpts=PTS-STARTPTS[a];[p1]trim=end_frame=24,setpts=PTS-STARTPTS[b];[a][b]xfade=duration=1:offset=11",
-        ]
-    } else {
-        ["-vf", "format=yuv420p"]
-    }));
-    args.extend(encode(encoder, if preview { "preview" } else { "moving" }));
-    args.extend(strings(&[
-        "-an",
-        "-movflags",
-        "+faststart",
-        &out.to_string_lossy(),
-    ]));
-    let mut command = std::process::Command::new(app.bin("ffmpeg"));
-    command.args(args);
-    let seconds = if preview { 12.0 } else { 60.0 };
-    let mut wrote = Ok(());
-    app.run_with(
-        control,
-        None,
-        command,
-        "ffmpeg",
-        Some(Box::new(|stdin| {
-            wrote = draw::frames(&still, width, height, &ready, count, stdin);
-        })),
-        |event| {
-            if let Event::Line {
-                text,
-                stderr: false,
-                complete: true,
-            } = event
-            {
-                if let Some(us) = text
-                    .strip_prefix("out_time_us=")
-                    .and_then(|n| n.parse::<f64>().ok())
-                {
-                    percent((us / 1e4 / seconds).clamp(0.0, 100.0) as u32);
-                }
-            }
-            Ok(())
-        },
-    )?;
-    Ok(wrote?)
-}
-
-fn encode(encoder: &str, kind: &str) -> Vec<String> {
+pub fn encode(encoder: &str, kind: &str) -> Vec<String> {
     let software = encoder == "libx264";
     strings(match (kind, software) {
         ("moving", true) => &[
@@ -680,7 +526,7 @@ pub struct PictureTask {
     pub control: Control,
     work: PathBuf,
     session: PathBuf,
-    parts: Vec<Part>,
+    animation: Option<(PathBuf, Vec<String>)>,
     song: PathBuf,
     upload: Mutex<Option<Upload>>,
     encoder: &'static str,
@@ -718,10 +564,10 @@ pub fn start_video(app: AppHandle, body: Value) -> Reply<VideoJob> {
     if !usable(&song, &SOUND) {
         return Err(Failure::failed());
     }
-    let parts = if request.animated {
-        crate::check::chosen(&backend, &request.session)?
+    let animation = if request.animated {
+        Some(crate::check::chosen(&backend, &request.session)?)
     } else {
-        Vec::new()
+        None
     };
     let name = clean_name(&request.name);
     let upload = match request.upload {
@@ -740,7 +586,7 @@ pub fn start_video(app: AppHandle, body: Value) -> Reply<VideoJob> {
     let task = Arc::new(PictureTask {
         work: backend.cache.join("work").join(&id),
         session,
-        parts,
+        animation,
         song,
         upload: Mutex::new(upload),
         encoder: inner.encoder,
@@ -804,6 +650,8 @@ impl PictureTask {
     }
 
     fn execute(&self, handle: AppHandle, again: bool) {
+        #[cfg(target_os = "macos")]
+        let _awake = crate::process::keep_awake();
         let app = handle.state::<App>();
         let mut result = if again {
             self.send(&app)
@@ -914,8 +762,26 @@ impl PictureTask {
             job.seconds = seconds;
         }
         let looped = self.work.join("loop.mp4");
-        let picture = self.session.join("picture.png");
-        if self.parts.is_empty() {
+        if let Some((folder, off)) = &self.animation {
+            film::film(
+                app,
+                &self.control,
+                &self.session.join("run.js"),
+                folder,
+                off,
+                self.encoder,
+                &looped,
+                false,
+                |percent| lock(&self.view).percent = percent,
+            )
+            .map_err(|e| match e {
+                Unfinished::Fault(_) => {
+                    Failure::new("failed", "The animation couldn't be drawn. Try again.")
+                }
+                Unfinished::Failed => Failure::failed(),
+            })?;
+        } else {
+            let picture = self.session.join("picture.png");
             let mut args = strings(&[
                 "-hide_banner",
                 "-nostdin",
@@ -942,18 +808,6 @@ impl PictureTask {
                 &looped.to_string_lossy(),
             ]));
             self.ffmpeg(app, None, &args, 60.0)?;
-        } else {
-            film(
-                app,
-                &self.control,
-                &picture,
-                &self.work,
-                &self.parts,
-                self.encoder,
-                &looped,
-                false,
-                |percent| lock(&self.view).percent = percent,
-            )?;
         }
         let per_second = fs::metadata(&looped)?.len() as f64 / 60.0 + 24_000.0;
         let needed = (seconds * per_second).ceil() as u64;

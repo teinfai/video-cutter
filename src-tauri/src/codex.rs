@@ -189,6 +189,7 @@ fn start(handle: &AppHandle) -> Reply<Arc<Codex>> {
                 *lock(&pipe.pipe) = Some(stdin);
                 let _ = ready.send(());
             })),
+            None,
             |event| {
                 match event {
                     Event::Line {
@@ -260,7 +261,7 @@ fn codex(handle: &AppHandle) -> Reply<Arc<Codex>> {
     Ok(codex)
 }
 
-pub fn thread(handle: &AppHandle, dir: &Path, write: bool, model: &str) -> Reply<Thread> {
+pub fn thread(handle: &AppHandle, dir: &Path, model: &str) -> Reply<Thread> {
     let codex = codex(handle)?;
     let account = codex.call("account/read", json!({}))?;
     if account["account"].is_null() && account["requiresOpenaiAuth"] != false {
@@ -278,7 +279,7 @@ pub fn thread(handle: &AppHandle, dir: &Path, write: bool, model: &str) -> Reply
     let mut params = json!({
         "config": {"features": {"plugins": false, "apps": false}, "mcp_servers": servers},
         "ephemeral": true, "approvalPolicy": "never",
-        "sandbox": if write { "workspace-write" } else { "read-only" },
+        "sandbox": "workspace-write",
         "cwd": dir
     });
     if !model.is_empty() {
@@ -317,7 +318,7 @@ fn failure(app: &App, error: &Value) -> Failure {
 pub enum Said<'a> {
     Text(&'a str),
     Painting,
-    Painted(Option<&'a Path>),
+    Painted,
 }
 
 pub fn turn(
@@ -344,7 +345,7 @@ pub fn turn(
         if control.stopped() {
             return Err(stopped());
         }
-        let effort = if effort.is_empty() { "medium" } else { effort };
+        let effort = if effort.is_empty() { "high" } else { effort };
         let started = codex.call(
             "turn/start",
             json!({"threadId": thread.id, "input": input, "effort": effort}),
@@ -357,13 +358,9 @@ pub fn turn(
             }));
         };
         let since = Instant::now();
-        let mut texts: Vec<(String, String)> = Vec::new();
-        let slot = |texts: &mut Vec<(String, String)>, id: &str| {
-            texts.iter().position(|t| t.0 == id).unwrap_or_else(|| {
-                texts.push((id.to_owned(), String::new()));
-                texts.len() - 1
-            })
-        };
+        let mut texts = Vec::new();
+        let mut latest = String::new();
+        let mut id = String::new();
         loop {
             if control.stopped() {
                 interrupt();
@@ -384,10 +381,13 @@ pub fn turn(
             let params = &message["params"];
             match message["method"].as_str().unwrap_or("") {
                 "item/agentMessage/delta" if params["turnId"] == turn => {
-                    let at = slot(&mut texts, params["itemId"].as_str().unwrap_or(""));
-                    texts[at].1.push_str(params["delta"].as_str().unwrap_or(""));
-                    let all: Vec<&str> = texts.iter().map(|t| t.1.as_str()).collect();
-                    on(Said::Text(&all.join("\n")));
+                    let item = params["itemId"].as_str().unwrap_or("");
+                    if id != item {
+                        id = item.to_owned();
+                        latest.clear();
+                    }
+                    latest.push_str(params["delta"].as_str().unwrap_or(""));
+                    on(Said::Text(&latest));
                 }
                 "item/started"
                     if params["turnId"] == turn && params["item"]["type"] == "imageGeneration" =>
@@ -398,20 +398,27 @@ pub fn turn(
                     if params["turnId"] == turn && params["item"]["type"] == "imageGeneration" =>
                 {
                     let path = params["item"]["savedPath"].as_str().map(Path::new);
-                    on(Said::Painted(path));
+                    on(Said::Painted);
                     painted.extend(path.map(Path::to_path_buf));
                 }
                 "item/completed"
                     if params["turnId"] == turn && params["item"]["type"] == "agentMessage" =>
                 {
-                    let at = slot(&mut texts, params["item"]["id"].as_str().unwrap_or(""));
-                    texts[at].1 = params["item"]["text"].as_str().unwrap_or("").to_owned();
+                    let item = &params["item"];
+                    latest = item["text"].as_str().unwrap_or("").to_owned();
+                    on(Said::Text(&latest));
+                    if item["phase"] != "commentary" {
+                        texts.push(latest.clone());
+                    }
                 }
                 "turn/completed" if params["turn"]["id"] == turn => {
                     if params["turn"]["status"] != "completed" {
                         return Err(failure(app, &params["turn"]["error"]));
                     }
-                    return Ok(texts.into_iter().map(|t| t.1).collect());
+                    if texts.is_empty() && !latest.is_empty() {
+                        texts.push(latest);
+                    }
+                    return Ok(texts);
                 }
                 _ => {}
             }

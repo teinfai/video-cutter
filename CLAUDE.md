@@ -18,6 +18,8 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261225-plan-check-real-ai.md` covers Check with Codex: what it does, the screen and several animations at once.
 - `261226-plan-check-build.md` covers how Check is built; these three replace the older AI and movement plans where they differ.
 - `261227-plan-painted-parts.md` covers painted parts; it changes the two Check plans only where it says so.
+- `261228-plan-update-window.md` covers bringing the Mac window to the front after an update and keeping permissions across releases.
+- `261228-plan-real-movement.md` covers animation programs, working folders and the preview and video renderer. It replaces the earlier rules for movement and painted parts.
 
 ## House rules
 
@@ -52,26 +54,28 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 ## Lifecycle and file access
 
 - Any number of jobs run at once; each has its own id, work folder, thumbs folder and `Control`. `stop` and `open` take the job `id`. Paste or Enter only calls `lookup` (`yt-dlp -J`); only Start starts jobs.
-- A second launch focuses the existing window. Closing it while any job runs asks whether to stop all and quit.
+- A second launch focuses the existing window. Closing it while any job runs asks whether to stop all and quit. On Mac, the Quit menu item and Cmd+Q ask the same question. Quitting from the Dock or logging out stops running tools without asking.
 - Media uses Tauri's asset protocol. Rust grants access to the thumbnail cache and each job's output folder. Open and reveal commands accept only a job's folder or one of its listed parts.
 - Stop kills that job's running tool process group on Mac or its process tree on Windows. Finished files stay in the output folder.
-- Version comes from `src-tauri/Cargo.toml`. The updater checks at startup and on request and only offers an **Update** button. Update downloads with progress, verifies the signature, writes `<config>/VideoCutter/updated`, stops every job and reopens the app (`request_restart` on Mac; on Windows the passive installer reopens it with `/R`). The reopened app shows "Updated to version X."
+- On Mac, each animation or video worker runs `caffeinate -i -w <app pid>` to prevent idle sleep until the worker finishes, fails or is cancelled.
+- Version comes from `src-tauri/Cargo.toml`. The updater checks at startup and on request and only offers an **Update** button. Update downloads with progress, verifies the signature, writes `<config>/VideoCutter/updated`, stops every job and reopens the app. On Mac, `request_restart` reopens the app, which runs `/usr/bin/open` on its own bundle to bring the window to the front. On Windows the passive installer reopens it with `/R`. The reopened app shows "Updated to version X."
 
 ## YouTube behaviour seen in testing
 
 - "Sign in to confirm you're not a bot" appears when the user is on a VPN; the app shows the VPN hint (`blocked`).
 - A download can fail once with `HTTP Error 403` and succeed right after; the app retries the download up to 3 times.
 
-## Make Music Videos (`picture.rs`, `check.rs`, `codex.rs`, `draw.rs`, `ai.rs`, `youtube.rs`)
+## Make Music Videos (`picture.rs`, `check.rs`, `codex.rs`, `film.rs`, `ai.rs`, `youtube.rs`)
 
 - One picture plus one song (or a video, sound only) makes one MP4. The page has Add, Check and Publish.
 - One 60 s, 24 fps loop is rendered at 1920x1080 and joined with the song. The preview is 12 s at half size.
-- Codex writes each moving part as formulas. `draw.rs` draws the frames from the still picture and ffmpeg only encodes them. At most 8 frames are drawn at once. `main()` turns App Nap off, because it slows the drawing when the window is covered.
-- Codex can paint parts with its own picture tool and decides that itself. The app keeps them in `art` of the session folder, moves them with formulas like every part, and deletes the originals in `~/.codex/generated_images`. Codex's self-check sees 6 moments of the preview at preview size.
+- Codex writes `film.js` in `make/NUMBER`, paints layers when needed and checks its own frames. The app deletes the original paintings from `~/.codex/generated_images` after the turn.
+- Each job starts with fresh working copies in `make`. The app saves each new version in `kept` and uses that copy for both the preview and the video. Codex checks the preview by opening its file.
+- `run.js` runs the program in Deno with read access only to the animation folder and the runner itself. Six frames are drawn at once and sent straight to ffmpeg. Only one film is drawn at a time. `main()` turns App Nap off.
 - AI is Codex only, signed in by its own command and used only through `codex app-server` (`codex.rs`). A reached limit returns `ai_limit`. No line from Codex is logged. Its threads start without the user's own plugins, apps and MCP servers.
 - One minute from the middle of the song is sent to a model that takes audio; others get a picture of the sound.
 - Animate Again makes 1 to 5 animations. The video is made from the chosen one.
-- `src-tauri/src/check.txt` holds what Codex is told: facts only. Do not add a rule of taste, amount, style or camera to it or to the code.
+- `src-tauri/src/check.txt` holds facts and the owner's own words about movement. Do not add rules of taste, amount, style or camera, or effects for one kind of picture, to the prompts or code.
 - YouTube needs `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` at build time. Without them the page hides YouTube. Channels are kept in `<config>/VideoCutter/youtube.json`.
 
 ## Where files go
@@ -92,7 +96,9 @@ cargo clippy --offline -- -D warnings
 cargo tauri build --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
 
-This local build keeps ad-hoc app signing and skips the separate updater archive. CI signs updater archives with the release key. Open the built app under `src-tauri/target/release/bundle/macos/`. Check a Fast cut, a Best cut, live previews, Stop, Change folder, Open folder, Copy path, close confirmation and second launch. Use the Tauri plan for the full manual checks.
+This local build uses ad-hoc signing and skips the separate updater archive. Releases use our own certificate from the `MAC_CERTIFICATE` secret so macOS remembers permissions between versions. The release DMG stays unsigned. CI signs updater archives with the release key.
+
+Open the built app under `src-tauri/target/release/bundle/macos/`. Check a Fast cut, a Best cut, live previews, Stop, Change folder, Open folder, Copy path, close confirmation and second launch. Use the Tauri plan for the full manual checks.
 
 Reference results from the Go app on an M1 Pro Mac follow.
 
@@ -104,4 +110,6 @@ Reference results from the Go app on an M1 Pro Mac follow.
 
 ## Release
 
-The release workflow builds a universal ad-hoc-signed Mac app and DMG, a per-user Windows NSIS installer, and signed updater artifacts. A `v*` tag publishes the GitHub release right away; there are no drafts. The updater sees it as soon as `latest.json` is uploaded. Updating signing secrets and tagging require separate owner approval.
+The release workflow signs the universal Mac app with our own certificate from the `MAC_CERTIFICATE` secret so macOS keeps permissions across updates. Local builds stay ad-hoc. After Tauri publishes the release, the workflow replaces the DMG with an unsigned copy. The app inside stays signed.
+
+The workflow also builds a per-user Windows NSIS installer and signed updater artifacts. A `v*` tag publishes the GitHub release right away. The updater sees it as soon as `latest.json` is uploaded. Updating signing secrets and tagging require separate owner approval.

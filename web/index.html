@@ -500,7 +500,7 @@ function effortsFor(model){
 }
 function pickOf(){
   const info=aiState?.models.codex
-  let model=picks.model||'',effort=picks.effort||'medium'
+  let model=picks.model||'',effort=picks.effort||'high'
   if(!info?.list.some(item=>item.id===model))model=''
   if(!effortsFor(model).includes(effort))effort=''
   return {model,effort,wide:$('.picture')?.clientWidth||Math.round(innerWidth*.55)}
@@ -636,7 +636,7 @@ function dateText(ms){
   const d=new Date(ms)
   return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
 }
-const videoSize=()=>Math.max(.1,video.song.seconds/3600*(isStill()?.21:.9)).toFixed(1)
+const videoSize=()=>Math.max(.1,video.song.seconds/3600*(isStill()?.21:1.3)).toFixed(1)
 function scheduleProblem(){
   if(!uploading()||!channel())return ''
   if(!publishTime||!(+new Date(publishTime)>Date.now()+12000))return 'Choose a later publish time'
@@ -1008,15 +1008,17 @@ function showClip(){
   if(src&&play&&!m.cover)clip.play().catch(()=>{})
   else clip.pause()
 }
-const stepName=c=>c.step===2?'Making the preview':c.step===3?'Checking the result':
+const makingTime='takes 10 to 25 minutes'
+const stepName=c=>c.phase==='make'?'Making the animation · '+makingTime:
+  c.phase==='preview'?'Making the preview':c.phase==='qc'?'Checking the result':
   c.clip?'Looking at your picture again':c.heard?'Listening to your song and looking at your picture':'Looking at your picture'
 function jobText(c){
   const painting=c.painting?' · Painting':''
-  if(c.steps===2&&c.step===2){
-    const made=c.takes.slice(1)
-    return `Step 2 of 2 · Making ${made.length} animations · ${made.filter(t=>t.phase==='ready').length} ready`+painting
+  if(c.phase==='make'&&c.step===2&&c.steps===2){
+    const made=c.takes.slice(1), ready=made.filter(t=>t.phase==='ready').length
+    return `Step 2 of 2 · Making ${made.length} animations · ${ready?ready+' ready':makingTime}`+painting
   }
-  return (c.step?`Step ${c.step} of ${c.steps} · ${stepName(c)}`:'Making the preview')+painting
+  return (c.step?`Step ${c.step} of ${c.steps} · `:'')+stepName(c)+painting
 }
 function showJob(){
   const c=check(), running=['look','preview','qc','make'].includes(c?.phase), stopped=c?.phase==='stopped'
@@ -1025,7 +1027,7 @@ function showJob(){
   if($('#jobText').textContent!==text)$('#jobText').textContent=text
   $('#jobTime').textContent=running?stamp(c.seconds):''
   $('#jobCancel').hidden=$('#jobBar').hidden=!running
-  if(['preview','make'].includes(c?.phase))$('#jobBar').value=c.percent
+  if(c?.percent!=null)$('#jobBar').value=c.percent
   else $('#jobBar').removeAttribute('value')
 }
 function chatLog(c){

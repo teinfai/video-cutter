@@ -150,6 +150,7 @@ fn state(app: &App) -> Value {
                     ai_command(&tool, &["login", "status"]),
                     "codex",
                     None,
+                    None,
                     limited(15),
                 )
                 .is_ok();
@@ -192,6 +193,7 @@ pub async fn ai_sign_in(app: AppHandle, body: Value) -> Reply<Value> {
             None,
             ai_command(&tool, &["login"]),
             "codex",
+            None,
             None,
             limited(300),
         ) {
@@ -355,7 +357,7 @@ pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
                 check::prompt("SHOWN").replace("<WHYS>", &shown.join(" | "))
             )
         };
-        let thread = codex::thread(&app, &dir, true, &pick.model)?;
+        let thread = codex::thread(&app, &dir, &pick.model)?;
         let song = check::sound(
             &backend,
             &backend.background,

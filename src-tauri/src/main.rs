@@ -2,7 +2,7 @@
 mod ai;
 mod check;
 mod codex;
-mod draw;
+mod film;
 mod job;
 mod picture;
 mod process;
@@ -168,6 +168,7 @@ struct Inner {
     prepare: Option<async_runtime::JoinHandle<()>>,
     checking: Option<async_runtime::JoinHandle<()>>,
     closing: bool,
+    tools_stopped: bool,
     confirming: bool,
 }
 impl Inner {
@@ -298,6 +299,7 @@ impl App {
                 prepare: None,
                 checking: None,
                 closing: false,
+                tools_stopped: false,
                 confirming: false,
             }),
         })
@@ -516,6 +518,31 @@ fn install_update(app: AppHandle) {
     start_update(app);
 }
 
+fn stop_all(backend: &App) {
+    let inner = lock(&backend.inner);
+    if inner.tools_stopped {
+        return;
+    }
+    let jobs = inner.jobs.clone();
+    let pictures = inner.pictures.clone();
+    drop(inner);
+    for job in jobs {
+        job.control.stop(backend);
+    }
+    for picture in pictures {
+        picture.control.stop(backend);
+    }
+    backend.background.stop(backend);
+    check::stop(backend);
+    let codex = lock(&backend.codex).clone();
+    if let Some(codex) = codex {
+        codex.control.stop(backend);
+    }
+    let signing = lock(&backend.signing).clone();
+    signing.stop(backend);
+    lock(&backend.inner).tools_stopped = true;
+}
+
 fn quit(handle: AppHandle, restart: bool) {
     let backend = handle.state::<App>();
     let mut inner = lock(&backend.inner);
@@ -523,27 +550,12 @@ fn quit(handle: AppHandle, restart: bool) {
         return;
     }
     inner.closing = true;
-    let jobs = inner.jobs.clone();
-    let pictures = inner.pictures.clone();
     let workers = std::mem::take(&mut inner.workers);
     let handles = [inner.prepare.take(), inner.checking.take()];
     drop(inner);
     std::thread::spawn(move || {
         let backend = handle.state::<App>();
-        for job in &jobs {
-            job.control.stop(&backend);
-        }
-        for picture in &pictures {
-            picture.control.stop(&backend);
-        }
-        backend.background.stop(&backend);
-        check::stop(&backend);
-        let codex = lock(&backend.codex).clone();
-        if let Some(codex) = codex {
-            codex.control.stop(&backend);
-        }
-        let signing = lock(&backend.signing).clone();
-        signing.stop(&backend);
+        stop_all(&backend);
         for task in handles.into_iter().flatten() {
             task.abort();
             let _ = async_runtime::block_on(task);
@@ -570,12 +582,13 @@ fn quit(handle: AppHandle, restart: bool) {
 
 fn request_close(handle: &AppHandle) {
     let backend = handle.state::<App>();
+    let working = check::working(&backend);
     let mut inner = lock(&backend.inner);
     if inner.closing || inner.confirming {
         return;
     }
     inner.confirming = true;
-    let running = inner.running();
+    let running = working || inner.running();
     drop(inner);
     if running {
         let app = handle.clone();
@@ -658,9 +671,29 @@ fn main() {
         ])
         .setup(|app| {
             app.manage(App::load(app.handle()).map_err(|e| -> Box<dyn std::error::Error> { e })?);
+            #[cfg(target_os = "macos")]
+            {
+                use tauri::menu::{MenuItem, MenuItemKind};
+                let menu = app.menu().ok_or("Missing default menu")?;
+                let Some(MenuItemKind::Submenu(submenu)) = menu.items()?.into_iter().next() else {
+                    return Err("Missing app menu".into());
+                };
+                let Some(MenuItemKind::Predefined(quit)) = submenu.items()?.pop() else {
+                    return Err("Missing Quit item".into());
+                };
+                let item = MenuItem::with_id(app, "quit", quit.text()?, true, Some("Cmd+Q"))?;
+                submenu.remove(&quit)?;
+                submenu.append(&item)?;
+            }
             tools::start_prepare(app.handle());
             if lock(&app.state::<App>().inner).update.state == "updated" {
                 focus_window(app.handle());
+                #[cfg(target_os = "macos")]
+                if let Some(bundle) = std::env::current_exe()?.ancestors().nth(3) {
+                    let _ = std::process::Command::new("/usr/bin/open")
+                        .arg(bundle)
+                        .spawn();
+                }
             } else {
                 check_update(app.handle().clone());
             }
@@ -671,6 +704,8 @@ fn main() {
         Ok(app) => app.run(|handle, event| match event {
             #[cfg(target_os = "macos")]
             RunEvent::Reopen { .. } => focus_window(handle),
+            #[cfg(target_os = "macos")]
+            RunEvent::MenuEvent(event) if event.id() == "quit" => request_close(handle),
             RunEvent::WindowEvent {
                 event: WindowEvent::CloseRequested { api, .. },
                 ..
@@ -683,6 +718,11 @@ fn main() {
             } => {
                 api.prevent_exit();
                 request_close(handle);
+            }
+            RunEvent::Exit => {
+                let backend = handle.state::<App>();
+                lock(&backend.inner).closing = true;
+                stop_all(&backend);
             }
             _ => {}
         }),
