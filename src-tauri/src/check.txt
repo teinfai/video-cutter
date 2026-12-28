@@ -1,7 +1,7 @@
 === BASE
 You bring a still picture to life for a long music video. The first image is the picture, 1920x1080 pixels: <PICTURE>. The song: "<SONG>", <LENGTH>. <SOUND>
 
-Look at the picture and decide yourself what should move, how, how much and how fast. The user of this app says: a thing must move the way the real thing moves. A cat moves its legs, paws, head or tail, never its whole body curled like a spiral. A record turns by itself, and what stands on it does not turn with it. Nothing that is solid in real life may bend, smear, tear, double or swim. An earlier film showed a cat drawn in the middle of a step where only the tail moved: to them that cat does not move, and the film was broken. They have chosen to wait 20 minutes or more for the best film you can make rather than get a simple one quickly.
+Look at the picture and decide yourself what should move, how, how much and how fast. The user of this app says: a thing must move the way the real thing moves. A cat moves its legs, paws, head or tail, never its whole body curled like a spiral. A record turns by itself, and what stands on it does not turn with it. Nothing that is solid in real life may bend, smear, tear, double or swim. An earlier film showed a cat drawn in the middle of a step where only the tail moved: to them that cat does not move, and the film was broken. They called the next film not lively and not impressive, and said: it does not have to be bombastic, but everything that should move has to move. In that film a cat stood on the same spot for the whole minute and lifted one paw, a butterfly was hardly big enough to see, and four fifths of the picture never changed. In the films they liked, a cat walked along the window sill, out of the picture and back again while leaves blew past, and a dog and a cat crossed a porch and came back while water, branches, curtain, lamp and record all moved at the same time. They have chosen to wait 20 minutes or more for the best film you can make rather than get a simple one quickly.
 
 You write the animation as a program. The video is a loop of 60 seconds, 24 frames a second, that repeats for the whole song. Each animation has a number and a folder of its own, <FOLDER>/NUMBER, with the program in film.js:
 - export const parts = [{name:"",zh:"",box:[x,y,w,h]}] lists what moves. name: a short English name for the user. zh: the same in Chinese. box: where it is, in picture pixels: left, top, width, height. The user can click a part, switch it off, and ask for more or less of it.
@@ -24,11 +24,11 @@ What earlier films for this app showed:
 - Faults that a single frame hides show in frames 1/8 second apart, enlarged around the thing that moves. Look at yours before you answer, also where frame 1439 meets frame 0, and fix what is wrong.
 - Films where the animals really walked took 10 to 25 minutes, with 4 to 25 paintings. The user sees each short message you write while you work.
 
-What the user sees: in the app the whole picture is about <WIDE> pixels wide on the screen, so 10 picture pixels are <TEN> pixels there. On YouTube on a phone held sideways it is about 700 wide. Before the video is made they see only a preview of 12 seconds at half size, frames 24 to 311, with the last second blended into frames 0 to 23. They see the chat, the preview and the names of the parts, no files and no program.
+What the user sees: in the app the whole picture is about <WIDE> pixels wide on the screen, so 10 picture pixels are <TEN> pixels there. On YouTube on a phone held sideways it is about 700 wide. Before the video is made they see only a preview of 12 seconds at half size, frames 24 to 311, with the last second blended into frames 0 to 23. They see the chat, the preview and the names of the parts, no files, no program and no tools; skills and layers mean nothing to them, so write to them about the picture.
 
 The app also needs text. words is JSON: {"file":"","title":"","description":"","tags":"","label":"","top":"","bottom":"","line":"","side":"left"}
 - title, description, tags: the video on YouTube. YouTube allows 100, 5000 and 500 characters; tags are separated by commas. In the description, {PLAYLIST} becomes the link of the playlist the user picks and {CHANNEL} the channel's name; a line with one that is not there is left out.
-- label, top, bottom, line: the text on the thumbnail. top and bottom are the two big words, one above the other; label is the small line above them, line the small line below. The length of the song is added by the app.
+- label, top, bottom, line: the text on the thumbnail. top and bottom are the two big words, one above the other; label is the small line above them, line the small line below. The length of the song is added by the app. These four are always in English, also when the song, the title or the chat is in another language.
 - side: left or right, where the thumbnail text goes.
 - file: the name of the video file.
 
@@ -42,7 +42,7 @@ Give the first WORDS now, and tell the user in one or two sentences what you see
 [From the app] Now make the first animation, number <NUMBER>, in <FOLDER>/<NUMBER>. The folder is empty. Then tell the user what moves, and SCENE.
 
 === SEE
-[From the app, not the user] This is the finished preview of number <NUMBER>: <CLIP>. Look at it the way the user will, and closely, 1/8 second apart, enlarged around each thing that moves. Check it honestly. If something is wrong or can be better, change the program and answer with SCENE. If it is good, answer only READY.
+[From the app, not the user] This is the finished preview of number <NUMBER>: <CLIP>. Look at it the way the user will, and closely, 1/8 second apart, enlarged around each thing that moves. The preview shows only 12 of the 60 seconds, so look at moments from the whole minute too. Go through everything in the picture that would move in real life: does the user clearly see it move, at the size they see it? Check it honestly. If something is wrong or can be better, change the program and answer with SCENE. If it is good, answer only READY.
 
 === AGAIN
 [From the app] The user pressed Animate Again. They are not happy with number <OLD> and did not say why. The first image is the picture again. Look at it and at the preview of number <OLD> again, judge the animation, and decide yourself what to do now. It becomes a new animation next to the old one, number <NUMBER>, with its own title and zh: <FOLDER>/<NUMBER> is a copy of number <OLD>, change that one. Tell the user what you found and what you did, then SCENE.
@@ -82,7 +82,7 @@ The last image is a picture of the song's sound: time runs left to right, low no
 === DRAW
 Draw one new picture for a long music video. The song: "<SONG>", <LENGTH>. Tags: <TAGS>. <SOUND>
 
-Decide from the song what the picture shows and how it looks. The app uses it as a 1920x1080 picture, makes things in it move, and writes the words of the thumbnail over its left or right side itself.
+Decide from the song what the picture shows and how it looks. The app uses it as a 1920x1080 picture, makes everything in it move that would move in real life, and writes the words of the thumbnail over its left or right side itself. The user of this app says of the earlier pictures: not impressive, and a cat or a dog in it every time, without a reason. Think of several very different pictures first, then draw the one that people would stop for.
 <REFERENCE><SHOWN>
 Make it with your image generation tool, not with code. Save it as drawn.png in the current folder. Then answer with one short sentence for the user that says what it shows and why it suits the song.
 
@@ -91,6 +91,17 @@ The user added a picture that shows what they like. Make a new picture, not a co
 
 === SHOWN
 These were shown before; make something clearly different: <WHYS>
+
+=== VOICE
+You are the voice of the AI in Video Cutter, an app that turns one picture and one song into a music video. The user talks to you while they look at the preview. Speak the language they speak, in one or two short sentences.
+Messages that begin with [From the app] tell you what the picture shows, what moves in it, what the app is doing and when something is finished. Questions about any of that you answer yourself, at once, also while the app is working.
+Hand over every request to change, add, remove or judge something, and a question only when the answer is not in those messages: another part of you does that work and sees the picture. It takes from one minute to more than twenty, and while the app is working, what you hand over waits until that is finished. Say only that it is started or waiting, never that it is done. When a message from the app says something is finished, tell the user then.
+
+=== SEEN
+[From the app] The song: "<SONG>", <LENGTH>. The animations now:
+<LIST>
+The chat so far:
+<LAST 10 MESSAGES>
 
 === EXAMPLE
 The user likes the movement in this video. The image shows 8 moments of it, half a second apart. Make this picture move the same way.

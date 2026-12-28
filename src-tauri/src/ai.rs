@@ -122,14 +122,24 @@ fn codex_models() -> Value {
                 .filter(|e| EFFORTS.contains(e))
                 .collect();
             let id = m["slug"].as_str()?;
+            let speeds: Vec<Value> = m["service_tiers"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|tier| {
+                    let id = tier["id"].as_str()?;
+                    let name = tier["name"].as_str()?;
+                    Some(json!({"id": id, "name": name, "about": tier["description"].as_str().unwrap_or("")}))
+                })
+                .collect();
             Some(json!({
                 "id": id, "name": m["display_name"].as_str().unwrap_or(id),
                 "efforts": efforts, "effort": m["default_reasoning_level"],
-                "audio": takes(m, "audio")
+                "audio": takes(m, "audio"), "speeds": speeds
             }))
         })
         .collect();
-    json!({"model": setting("model"), "effort": setting("model_reasoning_effort"), "list": list})
+    json!({"model": setting("model"), "effort": setting("model_reasoning_effort"), "speed": setting("service_tier"), "list": list})
 }
 
 fn limited(seconds: u64) -> impl FnMut(Event) -> Result<()> {
@@ -164,6 +174,26 @@ fn state(app: &App) -> Value {
 #[tauri::command]
 pub async fn ai_state(app: AppHandle) -> Reply<Value> {
     blocking(move || Ok(state(&app.state::<App>()))).await
+}
+
+#[tauri::command]
+pub async fn ai_usage(app: AppHandle) -> Vec<Value> {
+    blocking(move || {
+        let answer = codex::codex(&app)?.call("account/rateLimits/read", json!({}))?;
+        Ok(["primary", "secondary"]
+            .iter()
+            .filter_map(|key| {
+                let limit = &answer["rateLimits"][*key];
+                let left = 100u64.saturating_sub(limit["usedPercent"].as_u64()?);
+                Some(json!({
+                    "left": left, "minutes": limit["windowDurationMins"].as_u64(),
+                    "resetsAt": limit["resetsAt"].as_i64()
+                }))
+            })
+            .collect())
+    })
+    .await
+    .unwrap_or_default()
 }
 
 #[derive(Deserialize)]
@@ -225,7 +255,7 @@ pub fn get_ai(app: AppHandle, body: Value) -> Reply<()> {
         .map_err(|e| app.state::<App>().fail(e))
 }
 
-pub fn valid_pick(model: &str, effort: &str) -> bool {
+pub fn valid_pick(model: &str, effort: &str, speed: &str) -> bool {
     (model.is_empty()
         || (model.len() <= 64
             && !model.starts_with('-')
@@ -233,6 +263,10 @@ pub fn valid_pick(model: &str, effort: &str) -> bool {
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || ".-_".contains(c))))
         && (effort.is_empty() || EFFORTS.contains(&effort))
+        && speed.len() <= 32
+        && speed
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))
 }
 
 pub fn over_limit(text: &str) -> bool {
@@ -377,7 +411,7 @@ pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
             &backend.background,
             &thread,
             input,
-            &pick.effort,
+            &pick,
             Some(Duration::from_secs(300)),
             |_| {},
         )?;

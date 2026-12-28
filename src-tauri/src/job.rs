@@ -9,6 +9,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use tauri::{AppHandle, Manager};
 
+const MP3_STAGE: &str = ".cut.mp3";
+
 #[derive(Clone, Copy, Serialize)]
 pub struct Target {
     pub id: &'static str,
@@ -75,10 +77,21 @@ pub const TARGETS: &[Target] = &[
         seconds: 30,
         min: 0,
     },
+    Target {
+        id: "mp3",
+        label: "MP3",
+        kind: "song",
+        seconds: 0,
+        min: 0,
+    },
 ];
 
-pub fn find_target(id: &str) -> Option<Target> {
+fn find_target(id: &str) -> Option<Target> {
     TARGETS.iter().copied().find(|t| t.id == id)
+}
+
+pub fn video_target(id: &str) -> bool {
+    find_target(id).is_some_and(|t| t.kind != "song")
 }
 
 #[derive(Clone, Default, Deserialize, Serialize)]
@@ -232,6 +245,13 @@ pub fn start(app: AppHandle, body: Value) -> std::result::Result<Job, Failure> {
     if inner.closing || inner.confirming || !inner.tools.ready || crate::updating(&inner) {
         return Err(Failure::failed());
     }
+    if body["target"] == "mp3"
+        && ["mode", "start", "quality"]
+            .iter()
+            .any(|key| body.get(*key).is_some())
+    {
+        return Err(Failure::failed());
+    }
     let mut request: Request = serde_json::from_value(body).map_err(|_| Failure::failed())?;
     let raw = request.url.trim();
     let url = youtube_link(raw)?;
@@ -243,7 +263,7 @@ pub fn start(app: AppHandle, body: Value) -> std::result::Result<Job, Failure> {
         {
             return Err(Failure::failed());
         }
-    } else {
+    } else if target.kind == "ref" {
         if !request.quality.is_empty()
             || !matches!(request.mode.as_str(), "whole" | "one")
             || (request.mode != "one" && !request.start.is_empty())
@@ -308,6 +328,10 @@ impl Task {
             }
         }
         let mut job = lock(&self.view);
+        if self.target.kind == "song" && job.files.is_empty() && !job.folder.as_os_str().is_empty()
+        {
+            let _ = fs::remove_dir(&job.folder);
+        }
         if self.control.stopped() {
             job.phase = "stopped";
         } else if let Err(err) = result {
@@ -342,7 +366,10 @@ impl Task {
         let request = lock(&self.view).request.clone();
         let fast = request.quality == "fast";
         let single = request.mode == "one";
-        let (format, container) = if fast {
+        let song = self.target.kind == "song";
+        let (format, container) = if song {
+            ("ba[ext=m4a]/ba/b", "")
+        } else if fast {
             (
                 "bv*[vcodec^=avc1][height<=1080]+ba[ext=m4a]/b[ext=mp4]",
                 "mp4",
@@ -360,9 +387,10 @@ impl Task {
             format,
             "-S",
             "proto",
-            "--merge-output-format",
-            container,
         ]);
+        if !song {
+            args.extend(strings(&["--merge-output-format", container]));
+        }
         let mut probe = args.clone();
         probe.extend(strings(&["-J", "--", &request.url]));
         let info: Value = serde_json::from_str(&app.output(&self.control, "yt-dlp", &probe)?)?;
@@ -371,7 +399,9 @@ impl Task {
             .filter(|n| *n > 0.0)
             .ok_or("missing video duration")?;
         let title = info["title"].as_str().unwrap_or("");
-        let clip = if self.target.kind == "ref" {
+        let clip = if song {
+            duration
+        } else if self.target.kind == "ref" {
             f64::from(self.target.seconds) - 0.1
         } else if fast {
             470.0
@@ -417,7 +447,9 @@ impl Task {
             } else {
                 download_size
             };
-            let output = if fast {
+            let output = if song {
+                (192_000.0 * length / 8.0).ceil() as u64
+            } else if fast {
                 working
             } else {
                 (4_200_000.0 * length / 8.0).ceil() as u64
@@ -437,8 +469,10 @@ impl Task {
             }
         }
         let folder = create_output(&self.output_dir, title)?;
-        let thumbs = lock(&self.view).thumbs.clone();
-        crate::private_dir(&thumbs)?;
+        if !song {
+            let thumbs = lock(&self.view).thumbs.clone();
+            crate::private_dir(&thumbs)?;
+        }
         handle
             .asset_protocol_scope()
             .allow_directory(&folder, false)?;
@@ -464,7 +498,7 @@ impl Task {
         }
         args.extend(strings(&["--", &request.url]));
         let source = self.download(app, &args, download_size)?;
-        let meta = probe_file(app, &self.control, &source)?;
+        let meta = probe_file(app, &self.control, &source, song)?;
         {
             let mut job = lock(&self.view);
             job.phase = "cut";
@@ -604,7 +638,7 @@ struct Media {
     height: u64,
 }
 
-fn probe_file(app: &App, control: &Control, path: &Path) -> Result<Media> {
+fn probe_file(app: &App, control: &Control, path: &Path, song: bool) -> Result<Media> {
     let args = strings(&[
         "-v",
         "error",
@@ -623,7 +657,10 @@ fn probe_file(app: &App, control: &Control, path: &Path) -> Result<Media> {
         .and_then(|s| s.parse::<f64>().ok())
         .filter(|n| n.is_finite() && *n > 0.0)
         .ok_or(invalid)?;
-    let stream = info["streams"].get(0).ok_or(invalid)?;
+    let stream = &info["streams"][0];
+    if !song && stream.is_null() {
+        return Err(invalid.into());
+    }
     let fps = ["avg_frame_rate", "r_frame_rate"]
         .iter()
         .find_map(|k| {
@@ -691,8 +728,26 @@ impl Parts<'_> {
     }
 
     fn publish(&mut self, last: bool) -> Result<()> {
-        let path = self.stage(self.index);
-        let part = probe_file(self.app, &self.app.background, &path)?;
+        let song = self.task.target.kind == "song";
+        let path = if song {
+            self.folder.join(MP3_STAGE)
+        } else {
+            self.stage(self.index)
+        };
+        let part = probe_file(self.app, &self.app.background, &path, song)?;
+        if song {
+            let name = format!(
+                "{}.mp3",
+                self.folder
+                    .file_name()
+                    .ok_or("missing folder name")?
+                    .to_string_lossy()
+            );
+            if self.task.control.stopped() {
+                return Err("stopped".into());
+            }
+            return self.finish(&path, name, part);
+        }
         let reference = self.task.target.kind == "ref";
         let max = if reference {
             f64::from(self.task.target.seconds)
@@ -711,7 +766,6 @@ impl Parts<'_> {
             fs::remove_file(path)?;
             return Ok(());
         }
-        let bytes = fs::metadata(&path)?.len();
         let name = self.name(self.index + 1);
         let thumb = lock(&self.task.view).thumbs.join(format!("{name}.jpg"));
         let args = strings(&[
@@ -733,7 +787,12 @@ impl Parts<'_> {
         ]);
         self.app
             .run(&self.app.background, None, "ffmpeg", &args, |_| Ok(()))?;
-        fs::rename(&path, self.folder.join(&name))?;
+        self.finish(&path, name, part)
+    }
+
+    fn finish(&mut self, path: &Path, name: String, part: Media) -> Result<()> {
+        let bytes = fs::metadata(path)?.len();
+        fs::rename(path, self.folder.join(&name))?;
         let end = self.timeline + part.duration;
         let mut job = lock(&self.task.view);
         job.files.push(Part {
@@ -752,6 +811,9 @@ impl Parts<'_> {
     }
 
     fn collect(&mut self) -> Result<()> {
+        if self.task.target.kind == "song" {
+            return Ok(());
+        }
         while self.stage(self.index + 1).try_exists()? {
             self.publish(false)?;
         }
@@ -761,6 +823,14 @@ impl Parts<'_> {
 
 impl Drop for Parts<'_> {
     fn drop(&mut self) {
+        if self.task.target.kind == "song" {
+            if self.index == 0 {
+                if let Err(e) = crate::remove_file(&self.folder.join(MP3_STAGE)) {
+                    self.app.log(e);
+                }
+            }
+            return;
+        }
         for i in self.index.. {
             match fs::remove_file(self.stage(i)) {
                 Ok(()) => {}
@@ -787,6 +857,8 @@ impl Task {
         let job = lock(&self.view);
         let single = job.request.mode == "one";
         let fast = job.request.quality == "fast";
+        let song = self.target.kind == "song";
+        let title = job.title.clone();
         let mut parts = Parts {
             app,
             task: self,
@@ -820,39 +892,55 @@ impl Task {
         if single {
             args.extend(strings(&["-t", &clip.to_string()]));
         }
-        args.extend(strings(&["-map", "0:v:0", "-map", "0:a:0"]));
-        if fast {
-            args.extend(strings(&["-c", "copy"]));
-        } else {
-            if meta.fps <= 0.0 {
-                return Err("missing frame rate".into());
-            }
-            args.extend(encode_args(self.encoder, meta.fps));
-        }
-        if single {
+        if song {
             args.extend(strings(&[
-                "-movflags",
-                "+faststart",
-                &format!(".cut-{}", parts.name(0)),
+                "-map",
+                "0:a:0",
+                "-map_metadata",
+                "-1",
+                "-metadata",
+                &format!("title={title}"),
+                "-c:a",
+                "libmp3lame",
+                "-b:a",
+                "192k",
+                MP3_STAGE,
             ]));
         } else {
-            if self.target.kind == "ref" {
+            args.extend(strings(&["-map", "0:v:0", "-map", "0:a:0"]));
+            if fast {
+                args.extend(strings(&["-c", "copy"]));
+            } else {
+                if meta.fps <= 0.0 {
+                    return Err("missing frame rate".into());
+                }
+                args.extend(encode_args(self.encoder, meta.fps));
+            }
+            if single {
                 args.extend(strings(&[
-                    "-force_key_frames",
-                    &format!("expr:gte(t,n_forced*{clip})"),
+                    "-movflags",
+                    "+faststart",
+                    &format!(".cut-{}", parts.name(0)),
+                ]));
+            } else {
+                if self.target.kind == "ref" {
+                    args.extend(strings(&[
+                        "-force_key_frames",
+                        &format!("expr:gte(t,n_forced*{clip})"),
+                    ]));
+                }
+                args.extend(strings(&[
+                    "-f",
+                    "segment",
+                    "-segment_time",
+                    &clip.to_string(),
+                    "-reset_timestamps",
+                    "1",
+                    "-segment_format_options",
+                    "movflags=+faststart",
+                    &format!(".cut-{}-%0{}d.mp4", parts.prefix, parts.width),
                 ]));
             }
-            args.extend(strings(&[
-                "-f",
-                "segment",
-                "-segment_time",
-                &clip.to_string(),
-                "-reset_timestamps",
-                "1",
-                "-segment_format_options",
-                "movflags=+faststart",
-                &format!(".cut-{}-%0{}d.mp4", parts.prefix, parts.width),
-            ]));
         }
         let since = Instant::now();
         let dir = parts.folder.clone();

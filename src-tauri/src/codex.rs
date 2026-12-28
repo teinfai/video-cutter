@@ -76,7 +76,13 @@ impl Codex {
         }
     }
 
-    fn call(&self, method: &str, params: Value) -> Reply<Value> {
+    fn request(&self, method: &str, params: Value) -> bool {
+        self.send(
+            json!({"id": IDS.fetch_add(1, Ordering::Relaxed), "method": method, "params": params}),
+        )
+    }
+
+    pub fn call(&self, method: &str, params: Value) -> Reply<Value> {
         let id = IDS.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = mpsc::channel();
         {
@@ -228,7 +234,7 @@ fn start(handle: &AppHandle) -> Reply<Arc<Codex>> {
         .map_err(|_| outdated())?;
     let hello = codex.call(
         "initialize",
-        json!({"clientInfo": {
+        json!({"capabilities": {"experimentalApi": true}, "clientInfo": {
             "name": "video-cutter", "title": "Video Cutter",
             "version": handle.package_info().version.to_string()
         }}),
@@ -241,7 +247,7 @@ fn start(handle: &AppHandle) -> Reply<Arc<Codex>> {
     Ok(codex)
 }
 
-fn codex(handle: &AppHandle) -> Reply<Arc<Codex>> {
+pub fn codex(handle: &AppHandle) -> Reply<Arc<Codex>> {
     let app = handle.state::<App>();
     let running = lock(&app.codex).clone();
     if let Some(codex) = running.filter(|c| c.open()) {
@@ -279,6 +285,7 @@ pub fn thread(handle: &AppHandle, dir: &Path, model: &str) -> Reply<Thread> {
     let mut params = json!({
         "config": {"features": {"plugins": false, "apps": false}, "mcp_servers": servers},
         "ephemeral": true, "approvalPolicy": "never",
+        "developerInstructions": "This chat runs inside the app Video Cutter, for a person who makes music videos. The AGENTS.md files on this computer were written for software projects and do not apply here.",
         "sandbox": "workspace-write",
         "cwd": dir
     });
@@ -292,6 +299,134 @@ pub fn thread(handle: &AppHandle, dir: &Path, model: &str) -> Reply<Thread> {
         model: started["model"].as_str().unwrap_or(model).to_owned(),
         codex,
     })
+}
+
+pub type Voice = Arc<Sender<Value>>;
+
+pub fn end_voice(app: &App) {
+    if let Some(voice) = lock(&app.voice).take() {
+        let _ = voice.send(Value::Null);
+    }
+}
+
+pub fn tell(app: &App, text: &str) -> Reply<()> {
+    let voice = lock(&app.voice).clone().ok_or_else(gone)?;
+    voice.send(json!(text)).map_err(|_| gone())
+}
+
+pub fn voice(
+    handle: &AppHandle,
+    dir: PathBuf,
+    sdp: String,
+    seen: String,
+) -> Reply<mpsc::Receiver<Reply<String>>> {
+    let app = handle.state::<App>();
+    let mut inner = lock(&app.inner);
+    if inner.closing {
+        return Err(stopped());
+    }
+    let (tx, events) = mpsc::channel();
+    let voice = Arc::new(tx);
+    if let Some(previous) = lock(&app.voice).replace(voice.clone()) {
+        let _ = previous.send(Value::Null);
+    }
+    let (reply, answer) = mpsc::channel();
+    let owner = handle.clone();
+    inner.workers.retain(|w| !w.is_finished());
+    inner.workers.push(std::thread::spawn(move || {
+        let app = owner.state::<App>();
+        let current = || {
+            lock(&app.voice)
+                .as_ref()
+                .is_some_and(|v| Arc::ptr_eq(v, &voice))
+        };
+        let run = || -> Reply<()> {
+            let thread = thread(&owner, &dir, "")?;
+            if !current() {
+                return Err(stopped());
+            }
+            let codex = &thread.codex;
+            let id = IDS.fetch_add(1, Ordering::Relaxed);
+            {
+                let mut inbox = lock(&codex.inbox);
+                if !inbox.open {
+                    return Err(gone());
+                }
+                inbox.turns.insert(thread.id.clone(), (*voice).clone());
+                inbox.answers.insert(id, (*voice).clone());
+            }
+            let params = json!({
+                "threadId": thread.id, "outputModality": "audio", "version": "v3",
+                "transport": {"type": "webrtc", "sdp": sdp}, "clientManagedHandoffs": true,
+                "includeStartupContext": false, "prompt": crate::check::prompt("VOICE"),
+                "initialItems": [{"role": "developer", "text": seen}]
+            });
+            let sent =
+                codex.send(json!({"id": id, "method": "thread/realtime/start", "params": params}));
+            let mut connected = false;
+            let mut failure = gone();
+            let since = Instant::now();
+            while sent && codex.open() && (connected || since.elapsed() < Duration::from_secs(20)) {
+                let event = match events.recv_timeout(Duration::from_millis(200)) {
+                    Ok(event) => event,
+                    Err(RecvTimeoutError::Timeout) => continue,
+                    Err(RecvTimeoutError::Disconnected) => break,
+                };
+                if event.is_null() {
+                    break;
+                }
+                if let Some(text) = event.as_str() {
+                    if !codex.request(
+                        "thread/realtime/appendText",
+                        json!({"threadId": thread.id, "role": "developer", "text": text}),
+                    ) {
+                        break;
+                    }
+                    continue;
+                }
+                if event["id"] == id && event.get("error").is_some() {
+                    if matches!(event["error"]["code"].as_i64(), Some(-32601 | -32602)) {
+                        failure = outdated();
+                    }
+                    break;
+                }
+                let params = &event["params"];
+                match event["method"].as_str() {
+                    Some("thread/realtime/sdp") if !connected => {
+                        let Some(sdp) = params["sdp"].as_str() else {
+                            break;
+                        };
+                        if reply.send(Ok(sdp.into())).is_err() {
+                            break;
+                        }
+                        connected = true;
+                    }
+                    Some("turn/started") => {
+                        codex.request(
+                            "turn/interrupt",
+                            json!({"threadId": thread.id, "turnId": params["turn"]["id"]}),
+                        );
+                    }
+                    Some("thread/realtime/error" | "thread/realtime/closed") => break,
+                    _ => {}
+                }
+            }
+            codex.request("thread/realtime/stop", json!({"threadId": thread.id}));
+            let mut inbox = lock(&codex.inbox);
+            inbox.answers.remove(&id);
+            inbox.turns.remove(&thread.id);
+            inbox.used = Instant::now();
+            Err(failure)
+        };
+        if let Err(e) = run() {
+            let _ = reply.send(Err(e));
+        }
+        let mut slot = lock(&app.voice);
+        if slot.as_ref().is_some_and(|v| Arc::ptr_eq(v, &voice)) {
+            slot.take();
+        }
+    }));
+    Ok(answer)
 }
 
 fn failure(app: &App, error: &Value) -> Failure {
@@ -326,7 +461,7 @@ pub fn turn(
     control: &Control,
     thread: &Thread,
     input: Vec<Value>,
-    effort: &str,
+    pick: &crate::check::Pick,
     limit: Option<Duration>,
     mut on: impl FnMut(Said),
 ) -> Reply<Vec<String>> {
@@ -345,17 +480,22 @@ pub fn turn(
         if control.stopped() {
             return Err(stopped());
         }
-        let effort = if effort.is_empty() { "high" } else { effort };
-        let started = codex.call(
-            "turn/start",
-            json!({"threadId": thread.id, "input": input, "effort": effort}),
-        )?;
+        let effort = if pick.effort.is_empty() {
+            "high"
+        } else {
+            &pick.effort
+        };
+        let mut params = json!({"threadId": thread.id, "input": input, "effort": effort});
+        if !pick.speed.is_empty() {
+            params["serviceTier"] = json!(pick.speed);
+        }
+        let started = codex.call("turn/start", params)?;
         let turn = started["turn"]["id"].as_str().ok_or_else(outdated)?;
         let interrupt = || {
-            codex.send(json!({
-                "id": IDS.fetch_add(1, Ordering::Relaxed), "method": "turn/interrupt",
-                "params": {"threadId": thread.id, "turnId": turn}
-            }));
+            codex.request(
+                "turn/interrupt",
+                json!({"threadId": thread.id, "turnId": turn}),
+            );
         };
         let since = Instant::now();
         let mut texts = Vec::new();

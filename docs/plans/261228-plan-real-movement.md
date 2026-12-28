@@ -112,7 +112,7 @@ thumbs/pic-SESSION/
 
 ### web/index.html
 
-- [x] Step names by phase: `look` "Listening to your song and looking at your picture" or "Looking at your picture", `make` "Making the animation · takes 10 to 25 minutes", `preview` "Making the preview", `qc` "Checking the result". Several: as today, with "takes 10 to 25 minutes" while none is ready.
+- [x] Step names by phase: `look` "Listening to your song and looking at your picture" or "Looking at your picture", `make` "Making the animation · takes 10 to 30 minutes", `preview` "Making the preview", `qc` "Checking the result". Several: as today, with "takes 10 to 30 minutes" while none is ready.
 - [x] The bar has a value only when `percent` is not null.
 - [x] Default effort `high` in place of `medium`; a choice the user made stays.
 - [x] Nothing else on the page changes.

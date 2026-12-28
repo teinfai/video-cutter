@@ -193,7 +193,7 @@ impl App {
                 let step = match received {
                     Ok((stderr, bytes)) => {
                         let text = String::from_utf8_lossy(&bytes);
-                        if stderr {
+                        if stderr && name != "codex" {
                             let _ = lock(&self.log_file).write_all(&bytes);
                             denied |= text.contains("Sign in to confirm you");
                         }

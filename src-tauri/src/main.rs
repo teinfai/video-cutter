@@ -9,7 +9,7 @@ mod process;
 mod tools;
 mod youtube;
 
-use job::{find_target, Task, TARGETS};
+use job::{video_target, Task, TARGETS};
 use process::Control;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -194,6 +194,7 @@ struct App {
     youtube: Mutex<youtube::Store>,
     check: Mutex<Option<Arc<check::Check>>>,
     codex: Mutex<Option<Arc<codex::Codex>>>,
+    voice: Mutex<Option<codex::Voice>>,
 }
 
 impl App {
@@ -251,7 +252,7 @@ impl App {
                 });
                 match parsed {
                     Ok(saved)
-                        if find_target(&saved.target).is_some()
+                        if video_target(&saved.target)
                             && valid_quality(&saved.quality)
                             && saved.output_dir.is_absolute() =>
                     {
@@ -277,6 +278,7 @@ impl App {
             signing: Mutex::default(),
             check: Mutex::default(),
             codex: Mutex::default(),
+            voice: Mutex::default(),
             data,
             cache,
             log_file: Mutex::new(log_file),
@@ -331,7 +333,7 @@ fn state(app: AppHandle) -> Value {
         "tools":inner.tools, "settings":inner.settings, "os":if cfg!(windows) { "windows" } else { "mac" },
         "jobs":inner.jobs.iter().map(|j| &j.view).collect::<Vec<_>>(), "targets":TARGETS,
         "pictures":inner.pictures.iter().map(|p| lock(&p.view).clone()).collect::<Vec<_>>(),
-        "check":check
+        "check":check, "voice":lock(&backend.voice).is_some()
     })
 }
 
@@ -364,7 +366,7 @@ struct SettingsChange {
 #[tauri::command]
 fn settings(app: tauri::State<'_, App>, body: Value) -> Reply<Settings> {
     let change: SettingsChange = serde_json::from_value(body).map_err(|_| Failure::failed())?;
-    if find_target(&change.target).is_none() || !valid_quality(&change.quality) {
+    if !video_target(&change.target) || !valid_quality(&change.quality) {
         return Err(Failure::failed());
     }
     let mut inner = lock(&app.inner);
@@ -533,6 +535,7 @@ fn stop_all(backend: &App) {
         picture.control.stop(backend);
     }
     backend.background.stop(backend);
+    codex::end_voice(backend);
     check::stop(backend);
     let codex = lock(&backend.codex).clone();
     if let Some(codex) = codex {
@@ -652,6 +655,7 @@ fn main() {
             picture::stop_video,
             picture::open_video,
             ai::ai_state,
+            ai::ai_usage,
             ai::ai_sign_in,
             ai::cancel_sign_in,
             ai::get_ai,
@@ -664,6 +668,9 @@ fn main() {
             check::check_copy,
             check::check_undo,
             check::check_stop,
+            check::voice_start,
+            check::voice_tell,
+            check::voice_stop,
             youtube::youtube_state,
             youtube::youtube_connect,
             youtube::youtube_sync,

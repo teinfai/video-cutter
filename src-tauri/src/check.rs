@@ -49,12 +49,13 @@ fn nonsense() -> Failure {
 pub struct Pick {
     pub model: String,
     pub effort: String,
+    pub speed: String,
     wide: f64,
 }
 
 impl Pick {
     pub fn checked(mut self) -> Reply<Self> {
-        if !ai::valid_pick(&self.model, &self.effort) {
+        if !ai::valid_pick(&self.model, &self.effort, &self.speed) {
             return Err(Failure::failed());
         }
         self.wide = self.wide.round().clamp(300.0, 1920.0);
@@ -291,6 +292,55 @@ struct State {
 }
 
 impl State {
+    fn chat(&self, mark: u32) -> String {
+        let mut chat: Vec<String> = self
+            .messages
+            .iter()
+            .rev()
+            .filter(|m| m.id <= mark && !m.text.is_empty())
+            .take(10)
+            .map(|m| {
+                let who = if m.user {
+                    "User"
+                } else if m.notice {
+                    "App"
+                } else {
+                    "You"
+                };
+                format!("{who}: {}", m.text)
+            })
+            .collect();
+        chat.reverse();
+        chat.join("\n")
+    }
+
+    fn seen(&self, song: &Song) -> String {
+        let list = self
+            .takes
+            .iter()
+            .map(|t| {
+                let chosen = if t.n == self.chosen { " Chosen." } else { "" };
+                let parts = t
+                    .parts
+                    .iter()
+                    .map(|part| {
+                        if t.off.contains(&part.name) {
+                            format!("{} (off)", part.name)
+                        } else {
+                            part.name.clone()
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!("{} {}.{chosen} Parts: {parts}", t.label(), t.zh)
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        fill(prompt("SEEN"), song)
+            .replace("<LIST>", if list.is_empty() { "None yet." } else { &list })
+            .replace("<LAST 10 MESSAGES>", &self.chat(u32::MAX))
+    }
+
     fn snapshot(&self) -> Snapshot {
         Snapshot {
             takes: self.takes.clone(),
@@ -574,28 +624,7 @@ impl Talk {
             .replace("<WIDE>", &wide.to_string())
             .replace("<TEN>", &((wide * 10 + 960) / 1920).to_string());
         if !first {
-            let chat = self.with(|s| {
-                let mark = s.job.as_ref().map_or(0, |j| j.mark);
-                let mut chat: Vec<String> = s
-                    .messages
-                    .iter()
-                    .rev()
-                    .filter(|m| m.id <= mark && !m.text.is_empty())
-                    .take(10)
-                    .map(|m| {
-                        let who = if m.user {
-                            "User"
-                        } else if m.notice {
-                            "App"
-                        } else {
-                            "You"
-                        };
-                        format!("{who}: {}", m.text)
-                    })
-                    .collect();
-                chat.reverse();
-                chat.join("\n")
-            })?;
+            let chat = self.with(|s| s.chat(s.job.as_ref().map_or(0, |j| j.mark)))?;
             base.push_str("\n\n");
             base.push_str(&prompt("BACK").replace("<LAST 10 MESSAGES>", &chat));
         }
@@ -727,7 +756,7 @@ impl Talk {
             &self.control,
             &conversation.thread,
             items,
-            &self.pick.effort,
+            &self.pick,
             None,
             |said| match said {
                 Said::Text(raw) => {
@@ -853,6 +882,16 @@ impl Talk {
             let mut why = Vec::new();
             if let Some(piece) = block(&raw, "WORDS") {
                 match read_json(piece, '{') {
+                    Ok(value)
+                        if ["label", "top", "bottom", "line"].iter().any(|k| {
+                            value[*k].as_str().is_some_and(|s| {
+                                s.chars().any(|c| c > '\u{024f}' && c.is_alphabetic())
+                            })
+                        }) =>
+                    {
+                        need_words = true;
+                        why.push("the thumbnail text has to be English".into());
+                    }
                     Ok(value) => {
                         thought.words = Some(Words::read(&value));
                         need_words = false;
@@ -992,10 +1031,28 @@ impl Talk {
     }
 
     fn several(&mut self, count: usize) -> Reply<()> {
-        let Some(current) = self.with(|s| s.chosen().cloned())? else {
-            return self.animate();
+        let (current, count) = match self.with(|s| s.chosen().cloned())? {
+            Some(current) => (current, count),
+            None => {
+                self.animate()?;
+                let first = self
+                    .with(|s| {
+                        let before = s.snapshot();
+                        if let Some(job) = &mut s.job {
+                            job.before = before;
+                            job.mark = next_id();
+                        }
+                        s.chosen().cloned()
+                    })?
+                    .ok_or_else(nonsense)?;
+                (first, count - 1)
+            }
         };
         self.with(|s| {
+            s.phase = "look";
+            s.step = 1;
+            s.steps = 2;
+            s.percent = None;
             if let Some(job) = &mut s.job {
                 job.kind = Kind::Several;
             }
@@ -1027,7 +1084,7 @@ impl Talk {
                 .and_then(|piece| read_json(piece, '['));
             let why = match read {
                 Ok(found) => {
-                    ideas = found
+                    let found = found
                         .as_array()
                         .into_iter()
                         .flatten()
@@ -1039,20 +1096,31 @@ impl Talk {
                             )
                         })
                         .filter(|i| !i.0.is_empty() && !i.2.is_empty())
-                        .take(count)
-                        .collect();
-                    "no idea has a name and an idea".to_owned()
+                        .take(count);
+                    for idea in found {
+                        if !ideas.contains(&idea) {
+                            ideas.push(idea);
+                            if ideas.len() == count {
+                                break;
+                            }
+                        }
+                    }
+                    format!("{} of the {count} ideas are missing", count - ideas.len())
                 }
                 Err(e) => format!("the IDEAS JSON cannot be read ({e})"),
             };
-            if !ideas.is_empty() {
+            if ideas.len() == count {
                 break;
-            }
-            if attempt == 2 {
-                return Err(nonsense());
             }
             items = vec![text(&prompt("BAD").replace("<WHY>", &why))];
         }
+        ideas.resize_with(count, || {
+            (
+                String::new(),
+                String::new(),
+                "Your own, clearly different from the others".into(),
+            )
+        });
         let all = json!(ideas
             .iter()
             .map(|i| json!({"name": i.0, "zh": i.1, "idea": i.2}))
@@ -1104,12 +1172,22 @@ impl Talk {
                 scope.spawn(move || {
                     let n = take.n;
                     let name = take.name.clone();
-                    if let Err(e) = talk.make(take, make, from) {
-                        let app = talk.app.state::<App>();
-                        app.log(&e);
-                        let ends = e.code() == "ai_limit"
-                            || e.code() == "ai_failed"
-                            || e.to_string() == gone().to_string();
+                    let ends = |e: &Failure| {
+                        matches!(e.code(), "ai_limit" | "ai_failed" | "no_ai" | "stopped")
+                            || e.message == gone().message
+                    };
+                    let result = talk.make(&take, &make, from).or_else(|e| {
+                        if ends(&e) {
+                            return Err(e);
+                        }
+                        talk.with(|s| s.messages.retain(|m| m.worker != Some(n)))?;
+                        talk.conversation = None;
+                        crate::remove_dir(&talk.folder(n))
+                            .map_err(|e| talk.app.state::<App>().fail(e))?;
+                        talk.make(&take, &make, from)
+                    });
+                    if let Err(e) = result {
+                        let ends = ends(&e);
                         if ends {
                             lock(fatal).get_or_insert(e);
                         }
@@ -1133,9 +1211,9 @@ impl Talk {
         fatal.map_or(Ok(()), Err)
     }
 
-    fn make(&mut self, take: Take, make: String, from: &Path) -> Reply<()> {
+    fn make(&mut self, take: &Take, make: &str, from: &Path) -> Reply<()> {
         film::copy(from, &self.folder(take.n)).map_err(|e| self.app.state::<App>().fail(e))?;
-        let thought = self.think("MAKE", vec![text(&make)], &take, None)?;
+        let thought = self.think("MAKE", vec![text(make)], take, None)?;
         let mut take = thought.take.ok_or_else(nonsense)?;
         take.phase = "checking";
         self.replace(&take)?;
@@ -1268,7 +1346,6 @@ fn start(
         #[cfg(target_os = "macos")]
         let _awake = crate::process::keep_awake();
         let result = talk.lay_out().and_then(|()| work(&mut talk));
-        let app = talk.app.state::<App>();
         let _ = talk.with(|s| {
             let Some(job) = s.job.take() else {
                 return;
@@ -1289,7 +1366,6 @@ fn start(
                     }
                 }
                 Err(e) => {
-                    app.log(&e);
                     s.conversation = None;
                     s.phase = "error";
                     s.error = Some(json!({
@@ -1354,7 +1430,8 @@ pub fn view(app: &App) -> Value {
         })
         .collect();
     json!({
-        "session": check.session, "phase": s.phase, "step": s.step, "steps": s.steps,
+        "session": check.session, "song": check.song.path, "phase": s.phase, "step": s.step, "steps": s.steps,
+        "jobMark": s.job.as_ref().map(|j| j.mark),
         "percent": s.percent, "seconds": s.since.map_or(0, |t| t.elapsed().as_secs()),
         "messages": s.messages, "takes": takes, "chosen": s.chosen, "parts": parts,
         "clip": chosen.map_or_else(PathBuf::new, |t| t.clip.clone()),
@@ -1421,6 +1498,7 @@ pub fn check_open(app: AppHandle, body: Value) -> Reply<()> {
         }
         return Ok(());
     }
+    codex::end_voice(&backend);
     stop(&backend);
     let run = dir.join("run.js");
     let script = include_str!("run.js");
@@ -1732,4 +1810,39 @@ pub fn check_undo(app: AppHandle) -> Reply<()> {
 #[tauri::command]
 pub fn check_stop(app: AppHandle) {
     stop(&app.state::<App>());
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VoiceBody {
+    session: String,
+    sdp: String,
+}
+
+#[tauri::command]
+pub async fn voice_start(app: AppHandle, body: Value) -> Reply<String> {
+    let VoiceBody { session, sdp } = parse(body)?;
+    let check = open(&app.state::<App>())?;
+    if check.session != session {
+        return Err(Failure::failed());
+    }
+    let seen = lock(&check.state).seen(&check.song);
+    let answer = codex::voice(&app, check.dir.clone(), sdp, seen)?;
+    picture::blocking(move || {
+        answer
+            .recv_timeout(std::time::Duration::from_secs(20))
+            .map_err(|_| gone())?
+    })
+    .await
+}
+
+#[tauri::command]
+pub fn voice_tell(app: AppHandle, body: Value) -> Reply<()> {
+    let message = body["text"].as_str().ok_or_else(Failure::failed)?;
+    codex::tell(&app.state::<App>(), message)
+}
+
+#[tauri::command]
+pub fn voice_stop(app: AppHandle) {
+    codex::end_voice(&app.state::<App>());
 }

@@ -20,6 +20,7 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261227-plan-painted-parts.md` covers painted parts; it changes the two Check plans only where it says so.
 - `261228-plan-update-window.md` covers bringing the Mac window to the front after an update and keeping permissions across releases.
 - `261228-plan-real-movement.md` covers animation programs, working folders and the preview and video renderer. It replaces the earlier rules for movement and painted parts.
+- `261228-plan-after-2-7.md` covers MP3, live voice, Codex speed and usage, thumbnail text, picture suggestions and animations.
 
 ## House rules
 
@@ -54,6 +55,7 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 ## Lifecycle and file access
 
 - Any number of jobs run at once; each has its own id, work folder, thumbs folder and `Control`. `stop` and `open` take the job `id`. Paste or Enter only calls `lookup` (`yt-dlp -J`); only Start starts jobs.
+- Save as starts at MP4 each time. MP3 saves the whole sound in one 192 kbps file named after its folder. The saved video target and quality stay the same.
 - A second launch focuses the existing window. Closing it while any job runs asks whether to stop all and quit. On Mac, the Quit menu item and Cmd+Q ask the same question. Quitting from the Dock or logging out stops running tools without asking.
 - Media uses Tauri's asset protocol. Rust grants access to the thumbnail cache and each job's output folder. Open and reveal commands accept only a job's folder or one of its listed parts.
 - Stop kills that job's running tool process group on Mac or its process tree on Windows. Finished files stay in the output folder.
@@ -74,7 +76,9 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 - `run.js` runs the program in Deno with read access only to the animation folder and the runner itself. Six frames are drawn at once and sent straight to ffmpeg. Only one film is drawn at a time. `main()` turns App Nap off.
 - AI is Codex only, signed in by its own command and used only through `codex app-server` (`codex.rs`). A reached limit returns `ai_limit`. No line from Codex is logged. Its threads start without the user's own plugins, apps and MCP servers.
 - One minute from the middle of the song is sent to a model that takes audio; others get a picture of the sound.
-- Animate Again makes 1 to 5 animations. The video is made from the chosen one.
+- Model, Effort and Speed apply to drawing and animation. The profile shows how much of each Codex limit is left when available.
+- Live voice uses Codex realtime v3 over WebRTC in Check. A separate listener interrupts turns on the voice thread. Requests wait for the current job and use the same chat and Undo as typing. Leaving Check releases the microphone.
+- Animate Again makes 1 to 5 animations. The count starts at 1 for each picture and song. The video is made from the chosen one.
 - `src-tauri/src/check.txt` holds facts and the owner's own words about movement. Do not add rules of taste, amount, style or camera, or effects for one kind of picture, to the prompts or code.
 - YouTube needs `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` at build time. Without them the page hides YouTube. Channels are kept in `<config>/VideoCutter/youtube.json`.
 

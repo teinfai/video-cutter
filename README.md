@@ -1,6 +1,6 @@
 # Video Cutter
 
-Video Cutter downloads a YouTube video and cuts it into MP4 files for Flova upload or model references. It runs on your computer. You can preview each finished part in the app while the rest of the video is being cut.
+Video Cutter saves a YouTube video as MP4 parts or the whole sound as one MP3. You can preview each finished file in the app.
 
 ## Download and first open
 
@@ -15,9 +15,11 @@ New versions download automatically and take effect the next time you open the a
 
 ## How to use
 
-1. Choose **Cut for**. For Flova upload, choose **Best quality** or **Fast**. For a reference, choose the whole video or one clip and its start time. Use **Change** to pick a different save folder.
-2. Paste a YouTube video link to start. You can also type the link and press **Enter** or **Start**. A timestamp in a pasted reference link fills in the start time.
-3. Select a finished part to play it. Use **Open folder** to see the output or **Copy path** to copy its location. **Stop** keeps your finished files.
+1. Paste one or more YouTube links, or type a link and press **Enter**.
+2. Choose **MP4** for video parts or **MP3** for the full sound at 192 kbps. The app starts with MP4 each time.
+3. For MP4, choose **Cut for**. For Flova upload, choose **Best quality** or **Fast**. For a reference, choose the whole video or one clip and its start time. A timestamp in a pasted reference link fills in the start time.
+4. Use **Change** to pick a different save folder. Press **Start** to download.
+5. Select a finished file to play it. Use **Open folder** to see the output or **Copy path** to copy its location. **Stop** keeps your finished files.
 
 ## Targets
 
