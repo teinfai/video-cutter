@@ -82,12 +82,16 @@ The last image is a picture of the song's sound: time runs left to right, low no
 === DRAW
 Draw one new picture for a long music video. The song: "<SONG>", <LENGTH>. Tags: <TAGS>. <SOUND>
 
-Decide from the song what the picture shows and how it looks. The app uses it as a 1920x1080 picture, makes everything in it move that would move in real life, and writes the words of the thumbnail over its left or right side itself. The user of this app says of the earlier pictures: not impressive, and a cat or a dog in it every time, without a reason. Think of several very different pictures first, then draw the one that people would stop for.
-<REFERENCE><SHOWN>
+<LOOK>
+The app uses it as a 1920x1080 picture, makes everything in it move that would move in real life, and writes the words of the thumbnail over its left or right side itself.
+
 Make it with your image generation tool, not with code. Save it as drawn.png in the current folder. Then answer with one short sentence for the user that says what it shows and why it suits the song.
 
+=== FREE
+Decide from the song what the picture shows and how it looks. The user of this app says of the earlier pictures: not impressive, and a cat or a dog in it every time, without a reason. Think of several very different pictures first, then draw the one that people would stop for.
+
 === REFERENCE
-The user added a picture that shows what they like. Make a new picture, not a copy.
+The user chose the attached picture as the reference and wants one that clearly belongs to it: the same kind of place, the same season, occasion and time of day, the same mood, light and colours, the same way of drawing, and the same kinds of things and living beings in it. Look at it first. Make a new picture of that world, not a copy: another view or moment, with the things in other places. Where the song and the reference do not fit together, the reference decides.
 
 === SHOWN
 These were shown before; make something clearly different: <WHYS>

@@ -21,6 +21,7 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261228-plan-update-window.md` covers bringing the Mac window to the front after an update and keeping permissions across releases.
 - `261228-plan-real-movement.md` covers animation programs, working folders and the preview and video renderer. It replaces the earlier rules for movement and painted parts.
 - `261228-plan-after-2-7.md` covers MP3, live voice, Codex speed and usage, thumbnail text, picture suggestions and animations.
+- `261228-plan-reference-picture.md` covers how Suggest with Reference follows the chosen picture.
 
 ## House rules
 

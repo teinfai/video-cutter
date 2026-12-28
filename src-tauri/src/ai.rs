@@ -347,9 +347,8 @@ pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
             .join("thumbs")
             .join(format!("draw-{}", new_id()));
         private_dir(&dir).map_err(|e| backend.fail(e))?;
-        let mut reference = String::new();
         let mut images = Vec::new();
-        if !request.reference.is_empty() {
+        let look = if !request.reference.is_empty() {
             let source = Path::new(&request.reference);
             if !usable(source, &[&crate::picture::IMAGES]) {
                 return Err(Failure::failed());
@@ -374,22 +373,21 @@ pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
                 return Err(Failure::new("bad_picture", "This picture can't be opened."));
             }
             images.push(json!({"type": "localImage", "path": small}));
-            reference = format!("{}\n", check::prompt("REFERENCE"));
-        }
-        let shown: Vec<String> = request
-            .avoid
-            .iter()
-            .rev()
-            .take(20)
-            .map(|s| s.chars().take(200).collect())
-            .collect();
-        let shown = if shown.is_empty() {
-            String::new()
+            check::prompt("REFERENCE").to_owned()
         } else {
-            format!(
-                "{}\n",
-                check::prompt("SHOWN").replace("<WHYS>", &shown.join(" | "))
-            )
+            let mut look = check::prompt("FREE").to_owned();
+            if !request.avoid.is_empty() {
+                let shown: Vec<String> = request
+                    .avoid
+                    .iter()
+                    .rev()
+                    .take(20)
+                    .map(|s| s.chars().take(200).collect())
+                    .collect();
+                look.push('\n');
+                look.push_str(&check::prompt("SHOWN").replace("<WHYS>", &shown.join(" | ")));
+            }
+            look
         };
         let thread = codex::thread(&app, &dir, &pick.model)?;
         let song = check::sound(
@@ -401,8 +399,7 @@ pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
         );
         let text = fill(check::prompt("DRAW"), &request.song)
             .replace("<SOUND>", song.said)
-            .replace("<REFERENCE>", &reference)
-            .replace("<SHOWN>", &shown);
+            .replace("<LOOK>", &look);
         let mut input = vec![check::text(&text)];
         input.append(&mut images);
         input.extend(song.attachment);
