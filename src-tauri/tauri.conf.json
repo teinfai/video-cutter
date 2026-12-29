@@ -14,7 +14,7 @@
     "targets": ["app", "dmg", "nsis"],
     "createUpdaterArtifacts": true,
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
-    "macOS": { "signingIdentity": "-", "entitlements": "Entitlements.plist" },
+    "macOS": { "signingIdentity": "-" },
     "windows": { "nsis": { "installMode": "currentUser" } }
   },
   "plugins": {

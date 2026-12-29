@@ -1,13 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-mod ai;
-mod check;
-mod codex;
-mod film;
 mod job;
-mod picture;
 mod process;
 mod tools;
-mod youtube;
 
 use job::{video_target, Task, TARGETS};
 use process::Control;
@@ -108,9 +102,6 @@ impl Failure {
             message: message.into(),
         }
     }
-    fn code(&self) -> &'static str {
-        self.code
-    }
     fn failed() -> Self {
         Self::new("failed", "Something went wrong. Try again.")
     }
@@ -135,10 +126,6 @@ impl Language {
             Self::En => en,
             Self::Zh => zh,
         }
-    }
-
-    fn name(self) -> &'static str {
-        self.pick("English", "Simplified Chinese")
     }
 }
 
@@ -184,7 +171,6 @@ struct Inner {
     #[cfg(windows)]
     pending: Option<(tauri_plugin_updater::Update, Vec<u8>)>,
     jobs: Vec<Arc<Task>>,
-    pictures: Vec<Arc<picture::PictureTask>>,
     workers: Vec<std::thread::JoinHandle<()>>,
     prepare: Option<async_runtime::JoinHandle<()>>,
     checking: Option<async_runtime::JoinHandle<()>>,
@@ -194,7 +180,7 @@ struct Inner {
 }
 impl Inner {
     fn running(&self) -> bool {
-        self.jobs.iter().any(|j| j.running()) || self.pictures.iter().any(|p| p.running())
+        self.jobs.iter().any(|j| j.running())
     }
     fn find(&self, id: &str) -> Reply<Arc<Task>> {
         self.jobs
@@ -211,22 +197,11 @@ struct App {
     log_file: Mutex<File>,
     inner: Mutex<Inner>,
     background: Control,
-    signing: Mutex<Arc<Control>>,
-    youtube: Mutex<youtube::Store>,
-    check: Mutex<Option<Arc<check::Check>>>,
-    codex: Mutex<Option<Arc<codex::Codex>>>,
-    voice: Mutex<Option<codex::Voice>>,
 }
 
 impl App {
     fn language(&self) -> Language {
         lock(&self.inner).settings.language
-    }
-
-    fn new_sign_in(&self) -> Arc<Control> {
-        let control = Arc::new(Control::default());
-        std::mem::replace(&mut *lock(&self.signing), control.clone()).stop(self);
-        control
     }
     fn log(&self, message: impl fmt::Display) {
         let _ = writeln!(lock(&self.log_file), "{message}");
@@ -300,11 +275,6 @@ impl App {
         let updated = fs::read_to_string(&marker).is_ok_and(|v| v.trim() == version);
         remove_file(&marker)?;
         Ok(Self {
-            youtube: Mutex::new(youtube::Store::load(&data)),
-            signing: Mutex::default(),
-            check: Mutex::default(),
-            codex: Mutex::default(),
-            voice: Mutex::default(),
             data,
             cache,
             log_file: Mutex::new(log_file),
@@ -322,7 +292,6 @@ impl App {
                 #[cfg(windows)]
                 pending: None,
                 jobs: Vec::new(),
-                pictures: Vec::new(),
                 workers: Vec::new(),
                 prepare: None,
                 checking: None,
@@ -352,14 +321,11 @@ impl App {
 #[tauri::command]
 fn state(app: AppHandle) -> Value {
     let backend = app.state::<App>();
-    let check = check::view(&backend);
     let inner = lock(&backend.inner);
     json!({
         "version":app.package_info().version.to_string(), "update":inner.update,
         "tools":inner.tools, "settings":inner.settings, "os":if cfg!(windows) { "windows" } else { "mac" },
-        "jobs":inner.jobs.iter().map(|j| &j.view).collect::<Vec<_>>(), "targets":TARGETS,
-        "pictures":inner.pictures.iter().map(|p| lock(&p.view).clone()).collect::<Vec<_>>(),
-        "check":check, "voice":lock(&backend.voice).is_some()
+        "jobs":inner.jobs.iter().map(|j| &j.view).collect::<Vec<_>>(), "targets":TARGETS
     })
 }
 
@@ -555,23 +521,11 @@ fn stop_all(backend: &App) {
         return;
     }
     let jobs = inner.jobs.clone();
-    let pictures = inner.pictures.clone();
     drop(inner);
     for job in jobs {
         job.control.stop(backend);
     }
-    for picture in pictures {
-        picture.control.stop(backend);
-    }
     backend.background.stop(backend);
-    codex::end_voice(backend);
-    check::stop(backend);
-    let codex = lock(&backend.codex).clone();
-    if let Some(codex) = codex {
-        codex.control.stop(backend);
-    }
-    let signing = lock(&backend.signing).clone();
-    signing.stop(backend);
     lock(&backend.inner).tools_stopped = true;
 }
 
@@ -614,13 +568,12 @@ fn quit(handle: AppHandle, restart: bool) {
 
 fn request_close(handle: &AppHandle) {
     let backend = handle.state::<App>();
-    let working = check::working(&backend);
     let mut inner = lock(&backend.inner);
     if inner.closing || inner.confirming {
         return;
     }
     inner.confirming = true;
-    let running = working || inner.running();
+    let running = inner.running();
     let language = inner.settings.language;
     drop(inner);
     if running {
@@ -676,39 +629,7 @@ fn main() {
             choose_folder,
             open,
             check_update,
-            install_update,
-            picture::pick_files,
-            picture::load_picture,
-            picture::media_info,
-            picture::add_shot,
-            picture::paste_shot,
-            picture::save_thumbnail,
-            picture::start_video,
-            picture::upload_again,
-            picture::stop_video,
-            picture::open_video,
-            ai::ai_state,
-            ai::ai_usage,
-            ai::ai_sign_in,
-            ai::cancel_sign_in,
-            ai::get_ai,
-            ai::listen,
-            ai::draw,
-            check::check_open,
-            check::check_again,
-            check::check_say,
-            check::check_part,
-            check::check_choose,
-            check::check_copy,
-            check::check_undo,
-            check::check_stop,
-            check::voice_start,
-            check::voice_tell,
-            check::voice_stop,
-            youtube::youtube_state,
-            youtube::youtube_connect,
-            youtube::youtube_sync,
-            youtube::youtube_disconnect
+            install_update
         ])
         .setup(|app| {
             app.manage(App::load(app.handle()).map_err(|e| -> Box<dyn std::error::Error> { e })?);

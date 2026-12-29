@@ -1,28 +1,10 @@
 use crate::{lock, App, Failure, Result};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::Path;
-use std::process::{ChildStdin, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::{mpsc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
-
-#[cfg(target_os = "macos")]
-pub fn keep_awake() -> Option<impl Drop> {
-    struct Awake(std::process::Child);
-
-    impl Drop for Awake {
-        fn drop(&mut self) {
-            let _ = self.0.kill();
-            let _ = self.0.wait();
-        }
-    }
-
-    Command::new("/usr/bin/caffeinate")
-        .args(["-i", "-w", &std::process::id().to_string()])
-        .spawn()
-        .ok()
-        .map(Awake)
-}
 
 #[derive(Default)]
 pub struct Control {
@@ -115,31 +97,14 @@ impl App {
         dir: Option<&Path>,
         name: &str,
         args: &[String],
-        event: impl FnMut(Event) -> Result<()>,
-    ) -> Result<()> {
-        let mut cmd = Command::new(self.bin(name));
-        cmd.args(args);
-        self.run_with(control, dir, cmd, name, None, None, event)
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    pub fn run_with(
-        &self,
-        control: &Control,
-        dir: Option<&Path>,
-        mut cmd: Command,
-        name: &str,
-        input: Option<Box<dyn FnOnce(ChildStdin) + Send + '_>>,
-        output: Option<Stdio>,
         mut event: impl FnMut(Event) -> Result<()>,
     ) -> Result<()> {
-        cmd.stdin(if input.is_some() {
-            Stdio::piped()
-        } else {
-            Stdio::null()
-        })
-        .stdout(output.unwrap_or_else(Stdio::piped))
-        .stderr(Stdio::piped());
+        let path = self.bin(name);
+        let mut cmd = Command::new(path);
+        cmd.args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
         log_command(self, &cmd);
         if let Some(dir) = dir {
             cmd.current_dir(dir);
@@ -164,26 +129,13 @@ impl App {
             child
         };
         let pid = child.id();
-        drop(cmd);
-        let stdout = child.stdout.take();
+        let stdout = child.stdout.take().expect("piped stdout");
         let stderr = child.stderr.take().expect("piped stderr");
-        let stdin = child.stdin.take();
         let mut denied = false;
-        let redirected = stdout.is_none();
-        let kill = || {
-            if let Err(e) = kill_tree(self, pid) {
-                self.log(e);
-            }
-        };
-        let mut result = thread::scope(|scope| -> Result<()> {
-            if let (Some(pipe), Some(input)) = (stdin, input) {
-                scope.spawn(move || input(pipe));
-            }
+        let result = thread::scope(|scope| -> Result<()> {
             let (tx, rx) = mpsc::channel();
-            let stdout = stdout.map(|pipe| {
-                let tx = tx.clone();
-                scope.spawn(move || read_lines(pipe, false, tx))
-            });
+            let stdout_tx = tx.clone();
+            let stdout = scope.spawn(move || read_lines(stdout, false, stdout_tx));
             let stderr = scope.spawn(move || read_lines(stderr, true, tx));
             let mut tick = Instant::now();
             let mut result = Ok(());
@@ -193,7 +145,7 @@ impl App {
                 let step = match received {
                     Ok((stderr, bytes)) => {
                         let text = String::from_utf8_lossy(&bytes);
-                        if stderr && name != "codex" {
+                        if stderr {
                             let _ = lock(&self.log_file).write_all(&bytes);
                             denied |= text.contains("Sign in to confirm you");
                         }
@@ -223,13 +175,13 @@ impl App {
                     }
                 });
                 if let Err(err) = step {
-                    kill();
+                    if let Err(kill_err) = kill_tree(self, pid) {
+                        self.log(kill_err);
+                    }
                     result = Err(err);
                 }
             }
-            if let Some(reader) = stdout {
-                reader.join().map_err(|_| "stdout reader stopped")??;
-            }
+            stdout.join().map_err(|_| "stdout reader stopped")??;
             stderr.join().map_err(|_| "stderr reader stopped")??;
             result
         });
@@ -238,9 +190,6 @@ impl App {
             match child.try_wait() {
                 Ok(None) => {
                     drop(processes);
-                    if redirected && result.is_ok() {
-                        result = event(Event::Tick).inspect_err(|_| kill());
-                    }
                     thread::sleep(Duration::from_millis(10));
                 }
                 status => {

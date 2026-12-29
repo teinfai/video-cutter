@@ -5,29 +5,23 @@
 <title>Video Cutter</title>
 <style>
 * {box-sizing:border-box}
-:root{color-scheme:light;--ink:#202727;--muted:#60696a;--page:#fff;--line:#dce1e0;--wash:#f4f7f6;--primary:#097569;--soft:#dceeea;--error:#b91c1c;font:400 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--page)}
+:root{color-scheme:light;--ink:#202727;--muted:#60696a;--page:#fff;--line:#dce1e0;--wash:#f4f7f6;--primary:#097569;--soft:#dceeea;font:400 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--page)}
 body{margin:0}
 :root{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;--inner:100dvh}
 html,body{height:100%;overflow:hidden}
-:root{font-size:13px;line-height:1.4;--dim:var(--muted);accent-color:var(--primary);--pane:calc(var(--inner) - 148px)}
+:root{font-size:13px;line-height:1.4;--dim:var(--muted);accent-color:var(--primary)}
 [hidden]{display:none!important}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-button,input,textarea,select{font:inherit;color:inherit;min-width:0}
-button,input:not([type=checkbox],[type=range]),select,textarea{background:white;border:1px solid #ceced2;border-radius:7px;padding:5px 9px;box-shadow:0 1px 2px #00000009}
-button,select,input:is([type=checkbox],[type=range]){cursor:pointer}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,input,select{background:white;border:1px solid #ceced2;border-radius:7px;padding:5px 9px;box-shadow:0 1px 2px #00000009}
+button,select{cursor:pointer}
 button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:4px 11px;font-weight:500;white-space:nowrap;text-decoration:none}
 button:enabled:hover{background:#ededf0}
 button:disabled{opacity:.46;cursor:default}
 button.primary{background:var(--primary);border-color:var(--primary);color:white}
 button.primary:enabled:hover{background:#066358}
 :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-input,select,textarea{width:100%;accent-color:var(--primary)}
-input[type=checkbox]{width:auto;margin:0}
-input[role=switch]{appearance:none;background:#898990;border-radius:12px;width:32px;height:19px;padding:2px;flex:none}
-input[role=switch]:checked{background:var(--primary)}
-input[role=switch]:before{display:block;content:"";background:white;border-radius:50%;width:15px;height:15px;box-shadow:0 1px 2px #0003}
-input[role=switch]:checked:before{margin-left:auto}
-textarea{display:block;resize:vertical;line-height:1.45}
+input,select{width:100%;accent-color:var(--primary)}
 h1,h2,h3,p{margin:0}
 h1{font-size:22px;letter-spacing:-.45px}h2{font-size:16px}h3{font-size:14px}
 strong,h1,h2,h3,b{font-weight:600}
@@ -35,28 +29,18 @@ p,.dim,small{font-size:13px;color:var(--dim)}
 .row,.between,.center,.stack{display:flex;align-items:center;gap:10px}
 .center{justify-content:center}.between{justify-content:space-between}.stack{flex-direction:column;align-items:stretch}
 .grow{flex:1;min-width:0}
-.plain,#steps button,.seg button{background:none;border:none;box-shadow:none;min-height:0}
+.plain,.seg button{background:none;border:none;box-shadow:none;min-height:0}
 .link{color:var(--primary);border:0;background:none;box-shadow:none;padding:3px}
 .warn{color:#a5420a}.ok{color:var(--primary)}
 ::selection{color:var(--ink);background:var(--soft)}
 .tabs{position:relative;background:#f5f6f6}
 #profile{position:absolute;right:18px;width:28px;height:28px;border-radius:50%;padding:0}
 #profile.pending:after{content:"";position:absolute;right:-1px;top:-1px;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px white}
-.avatar{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,#944011 14%,white);color:#944011;font-size:11px;font-weight:600}
 #panel{position:absolute;right:14px;top:42px;z-index:20;width:370px;padding:14px;border-radius:12px;background:white;border:1px solid var(--line);box-shadow:0 8px 26px #0002}
 #panel button{font-size:12px;padding:4px 9px}
 #panel .stack{gap:7px}
-.picks{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;gap:6px;font-size:12px;color:var(--dim)}
-.picks label,#chatPicks{min-width:0}
-#chatPicks{gap:5px}
-.usage progress{height:7px;flex:1}
-.usage small,.speedNote,#account{font-size:12px}
-.hearing{flex:none;font-size:12px;overflow-wrap:anywhere}
-.hearing:empty{display:none}
-.picks select{color:var(--ink);padding:4px}
-#panel section+section,#accounts,#updates{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#updates{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 #panel .row{gap:6px}
-#panel .stack>button{align-self:flex-start}
 #updates{position:relative}
 #updates .row{min-height:28px}
 #updates .row+.row{margin-top:7px}
@@ -65,41 +49,19 @@ p,.dim,small{font-size:13px;color:var(--dim)}
 #updateStatus svg{vertical-align:middle;margin-right:5px}
 #updateMeter{position:absolute;bottom:-4px;width:100%;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
 #updateMeter i{display:block;height:100%;background:var(--primary)}
-.ai{min-height:29px}
-.ai .warn{display:block;font-size:12px}
-#signIn .ai .warn{display:inline;margin-left:8px}
-.signin-row{min-height:28px}
-.signin-row{gap:6px}
-.signin-row button{margin-left:auto}
-#panel .signin-row{font-size:12px;text-wrap:balance}
-.files label{padding:9px 10px;cursor:pointer;border-radius:5px}
-.files label:hover{background:var(--wash)}
 input[type=radio]{width:auto;margin:0}
-.files label span.grow,.ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.files label small{color:var(--dim)}
-#lists{max-height:calc(var(--inner) - 260px);margin-bottom:12px}
 .seg{display:flex;border-radius:8px;background:#e4e4e7;padding:2px;gap:1px}
 .seg button{flex:1;padding:4px 13px;border-radius:6px;color:#44454e}
 .seg button[aria-pressed=true]{background:var(--soft);color:var(--primary);box-shadow:0 1px 4px #0003;font-weight:600}
-#steps{gap:16px;border-block:1px solid var(--line)}
-#steps button{color:var(--dim);height:100%;gap:9px;border-radius:0;padding:0 5px}
-#steps button[aria-current]{color:var(--primary);font-weight:600;box-shadow:inset 0 -2px var(--primary)}
-#steps span{border-radius:50%;width:22px;height:22px;display:grid;place-items:center;background:#e6e6eb}
-#steps [aria-current] span{background:var(--primary);color:white}
-#steps .done:not([aria-current]) span{background:var(--soft);color:var(--primary)}
-#steps i{width:clamp(16px,5vw,80px);height:1px;background:#dbdbe0}
-footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;background:#f8f8fa;border-top:1px solid #dedee2}
-footer button,.actions button{min-height:32px;padding:5px 16px}
-#back{justify-self:start}#next{justify-self:end;min-width:155px}
-#status{color:var(--dim);text-align:center;max-width:min(730px,55vw);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-main,.scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.actions button{min-height:32px;padding:5px 16px}
+.scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #cut{grid-row:2/-1;background:var(--wash);border-top:1px solid var(--line)}
 #cut:has(#downloads:not([hidden])){align-items:flex-start;padding-top:16px}
 @media(max-width:1190px){
   #cut{padding-inline:12px}
 }
 #cut form{width:min(576px,95%);padding:24px;gap:18px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 5px #00000009}
-#cut label[for],#cut legend,dialog label[for=exampleLink],#badExample+h3{display:block;margin-bottom:6px;font-weight:600;padding:0}
+#cut label[for],#cut legend{display:block;margin-bottom:6px;font-weight:600;padding:0}
 #cut fieldset{margin:0;border:0;padding:0;min-width:0}
 #cut form{margin-block:auto}
 #cut:has(#downloads:not([hidden])) form{margin-block:0}
@@ -125,8 +87,7 @@ main,.scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-wi
 #cards article{padding:12px;border-radius:9px;background:var(--wash);flex:none}
 #cards progress{width:100%;height:7px}
 #cards summary{color:var(--primary);cursor:pointer}
-.parts img,.files>.row img{width:68px}
-.preview img{width:100%;border-radius:8px}
+.parts img{width:68px}
 .guide .center{align-items:flex-start;line-height:58px}
 .guide .center>div{display:grid;line-height:1.5;text-align:center;gap:4px}
 .guide :is(img,svg){width:100px;height:58px;object-fit:cover;border-radius:7px}
@@ -141,206 +102,21 @@ main,.scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-wi
 :is(#quality,#format) small{grid-column:1/-1}
 #cut .save-line{border-top:1px solid var(--line);padding-top:16px}
 #start{height:34px;min-width:108px}
-.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr minmax(100px,clamp(150px,calc(var(--pane) - 235px),310px)) auto 1fr;gap:12px 22px;height:100%;padding:24px}
-.drop{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);justify-items:center;border:2px dashed #c6c7cf;border-radius:12px;background:#fafafb;padding:18px}
-.drop.filled{border:1px solid var(--line);background:white}
-.drop h1{align-self:end}
-.drop .selection{position:relative;align-items:center;justify-content:center;gap:12px;min-height:0;width:100%;text-align:center;overflow-wrap:anywhere}
-.drop img{height:100%;width:auto;max-width:100%;border-radius:8px}
-.selection>svg{width:54px;height:54px;stroke-width:1.25;color:#646873}
-.drop>.row{grid-row:4;align-self:start;flex-wrap:wrap;justify-content:center}
-.drop .hearing{flex-basis:100%;text-align:center}
-.drop .limit{text-align:center;align-items:center}
-.drop .warn{color:var(--error)}
-.selection:has(.drawing) img{filter:brightness(.52)}
-.drawing{position:absolute;background:white;border-radius:10px;padding:12px 16px;font-weight:500}
-.drop button{padding:8px 12px}
-@media(max-width:1060px){
-  .inputs{gap:12px;padding:12px}
-  .drop{padding:12px}
-  .drop button{padding:8px}
-  .drop>.row{gap:6px}
-}
-.limit{gap:8px}
-.limit .row{gap:8px;flex-wrap:wrap}
-.limit button{margin:0;padding:4px 10px}
-.over{background:var(--soft)!important;outline:2px dashed var(--primary);outline-offset:-3px}
 img{display:block;object-fit:cover;border-radius:5px;width:76px;aspect-ratio:16/9}
 dialog{border:0;border-radius:0 0 14px 14px;background:#f6f6f8;box-shadow:0 15px 34px #0003,0 0 0 .6px #0003;width:460px;max-height:var(--inner);overflow:auto;padding:20px;margin:0 auto;top:0;color:inherit}
 dialog::backdrop{background:#16191f38}
-dialog:has(#signIn){top:46px;max-height:calc(var(--inner) - 46px);padding:16px 20px}
-dialog:has(#signIn) h2{margin-bottom:12px}
-#signIn section+section{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
-#signIn h3 small{font-size:12px;font-weight:500;border-radius:5px;padding:2px 7px;background:#e6e6eb;color:#44454e}
-#signIn p{margin:3px 0 6px}
-#signIn .youtube-connect{display:grid;grid-template-columns:2fr 3fr;column-gap:10px;text-wrap:balance}
-#signIn .youtube-connect p{margin-bottom:0}
-#signIn .youtube-connect>:last-child{grid-area:1/2/3;place-self:center end;text-align:right}
-#signIn .ai+.ai,#signIn .channel+*{margin-top:5px}
-#signIn .channel p{display:inline;margin-left:8px}
-#signIn+.actions{margin-top:12px}
-#signIn+.actions button:disabled{background:white;color:var(--ink);border-color:#ceced2}
 dialog h2{margin-bottom:14px}dialog p{margin:9px 0}
 .actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
 .files{background:white;border-radius:8px;border:1px solid #ddd;padding:5px}
-.files button,.files>div{justify-content:flex-start;height:56px;width:100%;gap:14px}
-.files button[aria-pressed=true]{background:var(--primary);color:white}
+.files button{justify-content:flex-start;height:56px;width:100%;gap:14px}
 .files small{margin-left:auto;color:inherit;font-variant-numeric:tabular-nums}
 .files svg{margin-inline:8px}
-canvas{display:block;width:100%;border-radius:7px}
-#studio{display:flex;height:100%;min-height:0;overflow:hidden}
-.desk,.conversation,#surface{min-height:0;min-width:0}
-.desk{width:62%;display:flex;align-items:center;justify-content:center;padding:10px 12px;background:var(--wash)}
-#surface{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 36px 32px auto;gap:6px;width:min(100%,calc((var(--pane) - 146px) * 16 / 9))}
-.picture{grid-row:1;position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;isolation:isolate;background:#1b2221;border-radius:8px}
-.art{position:absolute;inset:0}
-.picture .animate{position:absolute;bottom:12px;right:12px;width:150px;height:33px;z-index:3;box-shadow:0 1px 5px #0005;border-color:#ffffff75}
-#count{position:absolute;bottom:12px;right:170px;width:46px;height:33px;z-index:3;text-align:center;box-shadow:0 1px 5px #0005}
-#surface:has(.take){width:min(100%,calc((var(--pane) - 222px) * 16 / 9))}
-.takes{grid-row:2;display:flex;gap:6px;overflow:auto hidden;scrollbar-width:thin;justify-content:safe center;height:70px}
-.takes:empty{display:none}
-.take{position:relative;display:flex;flex:1 0 100px;width:0;max-width:122px;height:68px;overflow:hidden;border:2px solid var(--line);border-radius:9px}
-.take.chosen{border-width:3px;border-color:var(--primary)}
-.take .art-pick{position:relative;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:6px;overflow:hidden;background:#1b2221;box-shadow:none}
-.take .art-pick:disabled{opacity:1}
-.take video{width:100%;height:100%;object-fit:cover}
-.take .wait{position:absolute;inset:auto 3px 18px;color:white;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000}
-.take>div{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:stretch;padding:12px 5px 2px;line-height:1.3;color:white;background:linear-gradient(#0000,#000b);pointer-events:none}
-.take b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.take div button{position:absolute;right:3px;bottom:43px;min-height:0;height:18px;padding:0 6px;font-size:10px;color:var(--ink);pointer-events:auto}
-.mark{display:block;font-weight:600;font-size:12px;color:var(--primary)}
-.question .mark{color:inherit;opacity:.8}
-.picture .animate:disabled{opacity:1;cursor:default;background:#5d7f79;border-color:#5d7f79}
-.seg.choice{top:auto;bottom:12px;left:53px;transform:none;height:33px}
-.choice button[aria-pressed=false]:disabled{opacity:.5}
-.job{grid-row:4;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:23px 5px;gap:4px 7px;align-items:center;height:32px;font-size:12px;white-space:nowrap}
-.job>span{color:var(--dim);font-variant-numeric:tabular-nums}
-#jobStages{gap:4px}
-#jobStages svg{width:12px;height:12px}
-#jobText{margin-left:8px;color:var(--ink);font-weight:500}
-.job button{grid-column:4;min-height:0;height:22px;padding:0 10px}
-.job progress{grid-area:2/1/3/-1;width:100%;height:5px}
-.picture canvas{height:100%}
-.picture .hit{position:absolute;min-height:0;background:none;border:0;border-radius:50%;box-shadow:none;padding:0}
-.picture .hit:is(:hover,:focus-visible,.focus){background:#ffffff0f;box-shadow:0 0 0 2px #ffffffc7,0 0 15px #fff7,0 0 2px 2px #0006;z-index:1}
-.things{grid-row:3;display:flex;align-items:center;gap:3px;height:36px;overflow:auto hidden;scrollbar-width:thin;justify-content:safe center}
-.chip{flex:none;font-weight:500;background:white;color:var(--dim);border-radius:16px;box-shadow:none;font-size:12px;padding:4px 7px;border-color:var(--line)}
-.chip i{width:8px;height:8px;border-radius:50%;border:1px solid #8b9492;flex:none}
-.chip.enabled{color:var(--ink)}
-.chip.enabled i{background:var(--primary);border-color:var(--primary)}
-.chip:is([aria-pressed=true],:hover){background:var(--soft);border-color:var(--primary);color:var(--primary)}
-.quick{position:absolute;transform:translate(-50%,-50%);padding:5px 9px 9px;z-index:8;background:#fffffff7;border:1px solid #0002;box-shadow:0 5px 25px #0004;border-radius:11px}
-.quick .between{margin-bottom:3px}
-.quick .plain{padding:3px}
-.quick .row{gap:5px}
-.quick .row button{padding:3px 8px}
-.spot{position:absolute;z-index:2;width:17px;height:17px;border-radius:50% 50% 50% 0;border:2px solid white;box-shadow:0 1px 5px #0009;background:var(--primary);transform:translate(-50%,-100%) rotate(-45deg);pointer-events:none}
-.play{padding:5px}
-.picture .play{position:absolute;left:12px;bottom:12px;border-radius:50%;background:#15201fd1;border:1px solid #fff6;color:white;width:33px;height:33px;z-index:3}
-.picture .play:hover:enabled{background:var(--primary)}
-.play svg{stroke-width:2.5}
-.things:has(.chip:nth-child(7)){gap:2px}
-.things:has(.chip:nth-child(7)) .chip{padding-inline:4px;gap:3px}
-.conversation{display:flex;flex-direction:column;flex:1;padding:16px 17px;border-left:1px solid var(--line);gap:12px}
-.chathead{padding-bottom:12px;border-bottom:1px solid var(--line);gap:6px;min-height:41px}
-.chathead h2{margin-right:auto}
-.chathead select{width:auto;max-width:210px;font-size:12px;padding:3px 5px;text-overflow:ellipsis}
-.note{font-size:12px;margin-left:34px;flex:none}
-#talk{display:flex;flex-direction:column;flex:1;gap:13px;padding:3px 12px 3px 2px;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
-.reply,.question,#talk .limit{flex:none}
-#talk .limit{margin-left:34px}
-.reply{display:flex;align-items:flex-start;gap:9px;padding-right:2px}
-.reply>svg{width:25px;height:25px;color:var(--primary);background:var(--soft);padding:4px;border-radius:50%;margin-top:-2px;flex:none}
-.reply>div,.question{white-space:pre-line}
-.reply .row{gap:7px;font-size:13px;margin-top:3px}
-.reply .row>span{flex:none;width:17px}
-.reply .row .dots{gap:2px;justify-content:center}
-.reply .row .dots i{width:4px;height:4px}
-.reply .faults{margin-top:8px;font-size:13px}
-.reply .link{font-size:13px;text-decoration:underline;min-height:0;padding:0 3px}
-.question{align-self:flex-end;background:var(--primary);color:white;padding:8px 13px;border-radius:15px 15px 3px 15px;max-width:88%}
-.dots{display:inline-flex;gap:4px;align-items:center;height:19px;vertical-align:middle}
-.dots i{border-radius:50%;background:var(--primary);width:5px;height:5px;animation:pulse .9s infinite alternate}
-.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-@keyframes pulse{from{opacity:.23}to{opacity:1;transform:translateY(-3px)}}
-.composer{position:relative;flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;background:white;padding:11px;border:1px solid #bdc9c6;box-shadow:0 1px 4px #1224210c;border-radius:13px;gap:6px}
-.composer:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px #09756922}
-#prompt{flex:1;resize:none;padding:0;border:0;border-radius:0;box-shadow:none;outline:none;background:none;line-height:20px;color:var(--ink);max-height:89px;font-size:14px}
-#prompt::placeholder{color:#616c69}
-.shot{width:54px;height:38px;object-fit:cover;border-radius:5px}
-.composer:not(.talking) #token:not(:empty){display:flex;gap:5px;flex-wrap:wrap}
-.question .shot{display:inline-block;vertical-align:middle}
-#token .remove{position:relative;padding:0}
-.remove span{position:absolute;top:-5px;right:-4px;border-radius:50%;background:white;width:18px}
-#attachments{margin:0;inset:auto;padding:5px;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px #0002}
-#attachments button{display:block;text-align:left;width:100%;padding:7px}
-#plus{font-size:20px}
-#plus,#mic,#send{border-radius:50%;height:31px;width:31px;flex:none;padding:3px;align-self:flex-end}
-#mic{color:var(--primary);background:var(--soft);border-color:transparent;box-shadow:none}
-#mic:hover{border-color:var(--primary)}
-#voice,.talking>:not(#voice){display:none}
-.talking #voice{display:flex;align-items:center;width:100%;min-height:40px;gap:11px}
-#voice b{font-size:14px;color:var(--primary)}
-#voice small{display:block;overflow-wrap:anywhere;max-height:72px;overflow:auto}
-#voice small:empty{display:none}
-#voice button{height:31px;color:var(--error)}
-.wave{display:flex;align-items:center;gap:3px}
-.wave i{width:3px;height:22px;border-radius:3px;background:var(--primary);animation:wave .55s ease-in-out infinite alternate}
-.wave i:nth-child(even){height:15px;animation-delay:-.35s}
-.wave i:nth-child(3){height:28px;animation-delay:-.2s}
-@keyframes wave{from{transform:scaleY(.28)}}
-#send svg{stroke-width:2.25}
-#token:empty{display:none}
-.tag{color:var(--primary);border:0;box-shadow:none;background:var(--soft);padding:3px 6px;min-height:23px}
-.tag svg{width:14px;height:14px}
-#token{width:100%}
-@media(prefers-reduced-motion:reduce){.dots i,.wave i{animation:none}}
-.viewMode{position:absolute;z-index:5;top:9px;left:50%;transform:translateX(-50%);background:#11211fe3;border:1px solid #ffffff75;box-shadow:0 2px 6px #0002}
-.viewMode button{flex:auto;font-weight:600;padding:4px 11px;color:white;font-size:12px}
-.viewMode button[aria-pressed=false]:hover:enabled{background:#ffffff30}
-.viewMode button[aria-pressed=true]:enabled{background:white;color:var(--primary)}
-.picture canvas[data-cover]{cursor:default}
-.caption{grid-row:5;display:flex;align-items:center;gap:10px;width:100%}
-.caption #title{flex:1;font-size:14px;font-weight:600;background:transparent;border:1px solid transparent;box-shadow:none;text-overflow:ellipsis;padding:5px 6px}
-.caption #title:hover,.caption #title:focus{border-color:#97b2ad;background:white;color:var(--ink)}
-.caption button{padding:4px 12px}
-dialog:has(#description){width:620px}
-dialog label:has(textarea){display:grid;gap:5px;margin-top:12px;font-weight:600}
-dialog textarea{font-weight:400;resize:none}
-.publish{max-width:1040px;margin:auto;padding:clamp(22px,calc(var(--pane) - 458px),52px) 24px 8px;display:grid;grid-template-columns:46% minmax(0,1fr);gap:40px;align-items:start}
-.review{gap:12px}
-.review h1{font-size:19px;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.review .warn:has(#scheduleError:only-child:empty){display:none}
-.review .seg{height:36px}
-.options{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:10px 12px}
-.options select,.options button,.options input{height:32px}
-.options button{justify-content:space-between;font-weight:400}
-.options .row,.picks .row{position:relative}
-#channel,#target,.picks select{appearance:none;padding-right:34px}
-#channel+svg,#target+svg,.picks select+svg{position:absolute;right:12px;pointer-events:none}
-.picks select{padding-right:20px;text-overflow:ellipsis}
-.picks select+svg{right:4px}
-.storage{border-top:1px solid var(--line);padding-top:12px;gap:5px}
-.storage label{cursor:pointer;gap:7px;font-weight:500}
-.review .dim{font-size:12px}
-.review progress{width:100%;height:9px}
-.review .result{align-items:start;overflow-wrap:anywhere}
-.review .result p{max-height:110px;overflow:auto}
-.review :is(p,.result):empty{display:none}
+#target{appearance:none;padding-right:34px}
+#target+svg{position:absolute;right:12px;pointer-events:none}
 #notice{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:9px;background:#242428;color:white;z-index:30;pointer-events:none}
 #notice:empty{display:none}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-#app{display:grid;grid-template-rows:46px 48px 1fr 54px;grid-template-columns:minmax(0,1fr);height:100dvh;background:white;position:relative}
-body.dragging .drop{border-color:var(--primary)}
-.art{cursor:crosshair}
-.art>img,.art>video,.art>canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;object-fit:cover}
-.art>canvas{cursor:default}
-.badge{position:absolute;z-index:4;top:9px;left:9px;padding:3px 9px;border-radius:12px;background:#15201fd1;color:white;font-size:12px}
-.drop .selection>img{width:auto;height:100%;max-width:100%;aspect-ratio:auto;object-fit:contain}
-.drop .why{text-align:center;overflow-wrap:anywhere;max-width:100%}
-.avatar{overflow:hidden}
-.avatar img{width:100%;height:100%;border-radius:0;aspect-ratio:1}
-.shot{display:inline-block}
+#app{display:grid;grid-template-rows:46px 1fr;grid-template-columns:minmax(0,1fr);height:100dvh;background:white;position:relative}
 #found img{width:64px}
 #found b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #found small{white-space:nowrap}
@@ -359,13 +135,8 @@ body.dragging .drop{border-color:var(--primary)}
 .setup progress{width:100%;height:7px}
 #cutError:empty{display:none}
 #panel{max-height:calc(var(--inner) - 54px);overflow:auto}
-#panel .channel b,#panel .channel p{overflow-wrap:anywhere}
 dialog h2{overflow-wrap:anywhere}
-#lists{overflow:auto}
-#lists label span.grow{flex:1;min-width:0}
-.files label{display:flex;align-items:center;gap:10px}
 .guide .sample{width:100px;height:58px;object-fit:cover;border-radius:7px}
-.review .warn{flex-wrap:wrap}
 #preview{width:min(820px,calc(100vw - 40px));top:auto;margin:auto;border-radius:12px}
 #preview video,#preview .poster{width:100%;max-height:calc(100dvh - 330px);aspect-ratio:16/9;background:black;border-radius:8px;object-fit:contain}
 #preview video:not([poster]){height:60px;aspect-ratio:auto}
@@ -380,13 +151,12 @@ dialog h2{overflow-wrap:anywhere}
 <body>
 <div id="app">
   <div class="center tabs">
-    <div class="seg"><button id="music">Make Music Videos</button><button id="youtube">Cut a YouTube Video</button></div>
-    <button id="profile" aria-label="Profile" title="Profile" aria-expanded="false" aria-controls="panel"></button>
-    <aside id="panel" aria-label="Profile" hidden>
+    <h1>Cut a YouTube Video</h1>
+    <button id="profile" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="panel"></button>
+    <aside id="panel" aria-label="Settings" hidden>
       <section class="stack"><h2>Language</h2>
         <div class="seg" translate="no"><button data-do="language:en" lang="en" aria-pressed="true" disabled>English</button><button data-do="language:zh" lang="zh" aria-pressed="false" disabled>中文</button></div>
       </section>
-      <div id="accounts"></div>
       <section id="updates">
         <div class="row"><h2>Video Cutter</h2><small class="grow" id="version"></small><button data-do="guide">Guide</button></div>
         <div class="row">
@@ -398,10 +168,7 @@ dialog h2{overflow-wrap:anywhere}
       </section>
     </aside>
   </div>
-  <nav id="steps" class="center" aria-label="Steps"></nav>
-  <main></main>
-  <footer><button id="back">Back</button><span id="status"></span><button id="next" class="primary"></button></footer>
-  <div class="center" id="cut" hidden>
+  <div class="center" id="cut">
     <form class="stack">
       <p>Paste YouTube links. Check the videos, then press Start. They all run at the same time.</p>
       <div class="setup" id="setup" hidden><span role="status">Getting video tools ready…</span><progress max="100" aria-label="Video tools progress"></progress></div>
@@ -461,30 +228,19 @@ dialog h2{overflow-wrap:anywhere}
 'use strict'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const paths={
   folder:'M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
   arrow:'M4 12h15m-6-6 6 6-6 6',
   link:'m10 13 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 2 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0',
-  person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
-  down:'M6 9l6 6 6-6',
-  x:'M6 6l12 12M18 6 6 18',check:'M4 12l5 5L20 6',
-  song:'M9 18V6l11-3v13M9 10l11-3M9 18a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0m11-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0',
-  picture:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 17l6-6 4 4 3-3 5 5M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
-  play:'M6 3l14 9-14 9z',pause:'M8 4v16M16 4v16',
-  spark:'M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4zM19 1v6m-3-3h6',
-  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V5M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8',
-  send:'M12 20V4m-7 7 7-7 7 7'
+  gear:'M10 2h4l.6 2.6 1.7.7 2.3-1.4 2.8 2.8-1.4 2.3.7 1.7L23 11v2l-2.3.3-.7 1.7 1.4 2.3-2.8 2.8-2.3-1.4-1.7.7L14 22h-4l-.6-2.6-1.7-.7-2.3 1.4-2.8-2.8L4 15l-.7-1.7L1 13v-2l2.3-.3L4 9 2.6 6.7l2.8-2.8 2.3 1.4 1.7-.7ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  check:'M4 12l5 5L20 6',
+  song:'M9 18V6l11-3v13M9 10l11-3M9 18a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0m11-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0'
 }
-const setHTML=(el,html)=>{if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html}}
 const icon=(id,style='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="${style}"><path d="${paths[id]}"/></svg>`
 const btn=(act,body,cls='',attr='')=>`<button type="button" data-do="${act}" class="${cls}" ${attr}>${body}</button>`
-const pressed=b=>`aria-pressed="${!!b}"`
 const labeled=s=>`aria-label="${esc(s)}" title="${esc(s)}"`
-const checked=b=>b?'checked':'', disabled=b=>b?'disabled':''
 
 let language='en'
-const named=item=>language==='zh'&&item.zh||item.name
 const plain=text=>`<span translate="no">${esc(text)}</span>`
 const patterns=Object.keys(zh).filter(key=>key.includes('{}')).sort((a,b)=>b.length-a.length)
   .map(key=>[key,new RegExp('^'+key.split('{}').map(s=>s.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')).join('(.*?)')+'$','s')])
@@ -505,12 +261,13 @@ const local=text=>language==='zh'?chinese(text):text
 const originals=new WeakMap()
 const attributes=['title','aria-label','placeholder','alt']
 function turnText(node){
-  const value=node.nodeValue, last=originals.get(node)
+  const owner=node.ownerElement||node, key=node.name||'text'
+  const value=node.nodeValue, last=originals.get(owner)?.[key]
   if(!value||language==='zh'&&value===last?.shown)return
   const en=value===last?.shown?last.en:value
   const shown=language==='zh'?en.replace(en.trim(),chinese):en
-  if(shown!==en)originals.set(node,{en,shown})
-  else originals.delete(node)
+  if(shown!==en)originals.set(owner,{...originals.get(owner),[key]:{en,shown}})
+  else if(last)delete originals.get(owner)[key]
   if(value!==shown)node.nodeValue=shown
 }
 function turn(node){
@@ -539,8 +296,6 @@ function setLanguage(value){
   }
   turn(document.body)
   if(language==='zh')observer.observe(document,{subtree:true,childList:true,characterData:true,attributeFilter:attributes})
-  if(!onCut&&step>1)display()
-  if(!panel.hidden&&(onCut||step!==2))renderPanel()
 }
 function setText(el,text){
   if(el.dataset.text!==text){el.textContent=text;el.dataset.text=text}
@@ -549,21 +304,10 @@ function setText(el,text){
 const T=window.__TAURI__
 const api=(name,body)=>T.core.invoke(name,body===undefined?{}:{body})
 const fileSrc=path=>T.core.convertFileSrc(path)
-const load=(key,fallback)=>{
-  try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}
-}
-const keep=(key,value)=>localStorage.setItem(key,JSON.stringify(value))
 const problemText=e=>e?.message||(typeof e==='string'?e:'')||'Something went wrong. Try again.'
-const IMG=['png','jpg','jpeg','webp','bmp','tif','tiff']
-const VID=['mp4','mov','m4v','mkv','webm','avi']
-const SONG=['mp3','m4a','m4b','aac','wav','aif','aiff','flac','opus','ogg','oga','wma','caf']
-const ext=path=>path.split('.').pop().toLowerCase()
-const baseName=path=>path.split(/[\\/]/).pop()
 
 let state
 const windows=()=>state?.os==='windows'
-const here=()=>windows()?'This Computer':'This Mac'
-const thisOne=()=>windows()?'this computer':'this Mac'
 const revealText=()=>windows()?'Show in Folder':'Show in Finder'
 const separator=()=>windows()?String.fromCharCode(92):'/'
 const folderName=()=>{
@@ -574,8 +318,8 @@ function stamp(seconds){
   const n=Math.round(seconds),pad=x=>String(x).padStart(2,'0')
   return (n>=3600?Math.floor(n/3600)+':'+pad(Math.floor(n/60)%60):Math.floor(n/60))+':'+pad(n%60)
 }
-function message(s,duration=3000,name=''){
-  const html=(name?plain(name):'')+esc(s)
+function message(s,duration=3000){
+  const html=esc(s)
   $('#live').innerHTML=html
   $('#notice').innerHTML=html
   clearTimeout(message.timer)
@@ -588,1186 +332,26 @@ async function copyText(text,done){
   if($('#preview').open){$('#preview-toast').textContent=done;setTimeout(()=>$('#preview-toast').textContent='',2600)}
   else message(done)
 }
-async function pick(kind){
-  try{return await api('pick_files',{kind})}
-  catch(e){fail(e);return []}
-}
-
-let aiState=null, picks=load('ai-picks',{})
-const signedIn=()=>!!aiState?.codex.signedIn
-const gotAI=found=>{aiState=found;keep('ai-order',signedIn()?['codex']:[])}
-let usage=[], account='', usageTicket=0
-const EFFORTS=['low','medium','high','xhigh','max']
-const EFFORT_NAMES={low:'Low',medium:'Medium',high:'High',xhigh:'Extra high',max:'Max'}
-function effortsFor(model){
-  const info=aiState?.models.codex
-  const found=info?.list.find(item=>item.id===(model||info.model))
-  return found?found.efforts:EFFORTS
-}
-function speedsFor(model){
-  const info=aiState?.models.codex
-  const tiers=info?.list.find(item=>item.id===(model||info.model))?.speeds||[]
-  return [{id:'default',name:'Standard',about:'Uses Codex at its usual speed.'},...tiers]
-}
-function pickOf(){
-  const info=aiState?.models.codex
-  let model=picks.model||'',effort=picks.effort||'high'
-  if(!info?.list.some(item=>item.id===model))model=info?.list.find(m=>m.audio)?.id||''
-  if(!effortsFor(model).includes(effort))effort=''
-  const speed=speedsFor(model).find(t=>t.id===(picks.speed||info?.speed))?.id||'default'
-  return {model,effort,speed,wide:$('.picture')?.clientWidth||Math.round(innerWidth*.55)}
-}
-function hearingNote(){
-  const info=aiState?.models.codex
-  if(!info)return ''
-  const model=pickOf().model||info.model
-  const chosen=info.list.find(m=>m.id===model)
-  if(!chosen||chosen.audio)return ''
-  const ear=info.list.find(m=>m.audio)
-  return ear?`${chosen.name} can't hear music, so ${ear.name} listens to your song for it.`:`${chosen.name} can't hear music.`
-}
-let yt={available:false,syncedAt:0,channels:[]}, syncing=false
-let channelId=load('yt-channel',''), ticked=load('yt-lists',{}), upload=load('yt-upload',true)
-const channel=()=>yt.channels.find(c=>c.id===channelId&&!c.expired)||yt.channels.find(c=>!c.expired)||null
-const uploading=()=>yt.available&&upload
-const listsOf=c=>(ticked[c.id]??={ids:[],names:[]})
-function selectedLists(){
-  const c=channel()
-  if(!c)return []
-  const chosen=listsOf(c)
-  return [...c.playlists.filter(p=>chosen.ids.includes(p.id)),...chosen.names.map(name=>({name}))]
-}
-let connecting=null, failedSignIn=null, signTicket=0
-
-const blank=()=>({picture:null,song:null,why:'',motion:null,job:null,drawing:'',retry:null,problem:''})
-let video=blank(), step=1, play=!matchMedia('(prefers-reduced-motion: reduce)').matches, publishTime=defaultDate()
-const cache=new Map(), shown=load('shown',[]).slice(-20)
-let onCut=load('tab','music')==='cut'||!load('ai-order',[]).length, tabChosen=false, deleteAfter=false, pictureSeq=0, songSeq=0, drawSeq=0
-const steps=['Add','Check','Publish']
-const jobData=()=>state?.pictures.find(j=>j.id===video.job?.id)
-const RUNNING=['loop','join','check','upload','confirm']
-const jobRunning=()=>!!video.job&&(video.job.starting||RUNNING.includes(jobData()?.phase??'loop'))
-const jobFinished=()=>jobData()?.phase==='done'
-
-function motionFor(v){
-  if(!v.picture||!v.song)return null
-  const key=v.picture.session+'|'+v.song.path
-  let m=cache.get(key)
-  if(!m){
-    m={count:1,still:false,cover:false,draft:'',target:'',pin:null,shots:[],takes:[],title:'',description:'',tags:''}
-    cache.set(key,m)
-  }
-  v.motion=m
-  return m
-}
-const check=()=>video.motion&&state?.check?.session===video.picture?.session&&state.check.song===video.song.path?state.check:null
-const thinking=c=>['look','preview','qc','chat','make'].includes(c?.phase)
-const animated=()=>!!check()?.clip&&!video.motion.still
-const isStill=()=>!animated()
-
-function lengthWords(seconds){
-  if(seconds>=3570){
-    const h=Math.round(seconds/1800)/2
-    return h+(h===1?' Hour':' Hours')
-  }
-  const min=Math.max(1,Math.round(seconds/60))
-  return min+(min===1?' Minute':' Minutes')
-}
-const songName=v=>v.song?.name?.replace(/\.[^.]+$/,'')||'Music'
-function wordsOf(v){
-  const w=check()?.words||{}
-  if(w.title)return w
-  const title=songName(v), top=[...title].some(c=>c.codePointAt(0)>0x024f&&/\p{Alphabetic}/u.test(c))?'':title
-  return {file:'',title,description:'',tags:'',label:'',top,bottom:'',line:'',side:'left'}
-}
-function output(v){
-  const w=wordsOf(v), c=uploading()?channel():null, first=c&&selectedLists()[0]
-  const links={PLAYLIST:first&&`https://www.youtube.com/playlist?list=${first.id||'NEW'}`,CHANNEL:c?.name}
-  const made={title:w.title,tags:w.tags,description:w.description.split('\n')
-    .filter(line=>Object.keys(links).every(key=>links[key]||!line.includes('{'+key+'}')))
-    .join('\n').replace(/\{(PLAYLIST|CHANNEL)\}/g,(all,key)=>links[key])}
-  for(const key of ['title','description','tags'])if(v.motion?.[key])made[key]=v.motion[key]
-  return made
-}
-function problem(v){
-  const title=output(v).title.trim()
-  if(!title)return 'Add a title'
-  if([...title].length>100)return 'Shorten the title'
-  return ''
-}
-const images=new Map()
-function loadImage(path){
-  if(!images.has(path)){
-    const img=new Image()
-    img.crossOrigin='anonymous'
-    img.src=fileSrc(path)
-    const ready=img.decode().then(()=>img)
-    ready.catch(()=>images.delete(path))
-    images.set(path,ready)
-  }
-  return images.get(path)
-}
-function paintThumbnail(v,img,canvas){
-  const w=wordsOf(v), ctx=canvas.getContext('2d')
-  const left=w.side!=='right', cx=left?206:1074
-  ctx.save()
-  ctx.drawImage(img,0,0,1280,720)
-  const shade=ctx.createLinearGradient(left?0:1280,0,left?665.6:614.4,0)
-  shade.addColorStop(0,'rgba(17,12,8,.88)')
-  shade.addColorStop(1,'rgba(17,12,8,0)')
-  ctx.fillStyle=shade
-  ctx.fillRect(left?0:614.4,0,665.6,720)
-  ctx.fillStyle='#fff8e9';ctx.shadowColor='#100700af';ctx.shadowBlur=9;ctx.shadowOffsetY=3;ctx.textAlign='center'
-  const text=(s,size,font,x,y,width,spacing=0)=>{
-    ctx.letterSpacing=spacing+'px'
-    ctx.font=font(size)
-    while(size>12&&ctx.measureText(s).width>width)ctx.font=font(--size)
-    ctx.fillText(s,x,y)
-  }
-  const label=w.label.toUpperCase()
-  if(label){
-    ctx.font='600 26px system-ui';ctx.letterSpacing='5px'
-    const half=Math.min(362,ctx.measureText(label).width)/2
-    ctx.save();ctx.translate(cx-half-29,94);ctx.scale(1.65,1.65);ctx.strokeStyle='#fff3d5';ctx.lineWidth=1.6
-    ctx.stroke(new Path2D(paths.song));ctx.restore()
-    text(label,26,n=>`600 ${n}px system-ui`,cx+25,127,362,5)
-  }
-  const serif=n=>`bold ${n}px Georgia,serif`
-  text(w.top,143,serif,cx,286,352)
-  text(w.bottom,143,serif,cx,423,352)
-  text(w.line,39,n=>`500 ${n}px "Songti SC",serif`,cx,514,359,1)
-  ctx.fillStyle='#ffda86'
-  text(lengthWords(v.song.seconds).toUpperCase(),32,n=>`bold ${n}px system-ui`,cx,602,398,6)
-  ctx.restore()
-}
-async function thumbnail(v,canvas){
-  if(!v.picture||!v.song||!canvas)return
-  try{
-    const img=await loadImage(v.picture.path)
-    if(canvas.isConnected)paintThumbnail(v,img,canvas)
-  }catch{}
-}
-const toBlob=(canvas,type,quality)=>new Promise((done,no)=>canvas.toBlob(blob=>blob?done(blob):no(new Error("This picture can't be saved.")),type,quality))
-const rawCall=async(command,blob,headers)=>T.core.invoke(command,new Uint8Array(await blob.arrayBuffer()),{headers})
-
-function defaultDate(){
-  const d=new Date(Date.now()+6*3600000)
-  d.setHours(d.getHours()+1,0,0,0)
-  return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
-}
-function dateText(ms){
-  const d=new Date(ms)
-  if(language==='zh')return d.toLocaleString('zh-CN',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
-  return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
-}
-const videoSize=()=>Math.max(.1,video.song.seconds/3600*(isStill()?.21:1.3)).toFixed(1)
-function scheduleProblem(){
-  if(!uploading()||!channel())return ''
-  if(!publishTime||!(+new Date(publishTime)>Date.now()+12000))return 'Choose a later publish time'
-  return ''
-}
 
 const dialog=$('#sheet'), panel=$('#panel'), profile=$('#profile')
-function sheet(title,body,action,label,locked=false,secondary=btn('cancel',action?'Cancel':'Close')){
-  dialog.innerHTML=`<h2 id="sheetTitle">${title}</h2>${body}<div class="actions">${secondary}${action?btn(action,label,action==='stop'?'':'primary',disabled(locked)):''}</div>`
+function sheet(title,body,action,label,secondary=btn('cancel','Close')){
+  dialog.innerHTML=`<h2 id="sheetTitle">${title}</h2>${body}<div class="actions">${secondary}${action?btn(action,label,'primary'):''}</div>`
   if(!dialog.open)dialog.showModal()
-}
-const dots='<span class="dots"><i></i><i></i><i></i></span>'
-const avatar=c=>`<span class="avatar" translate="no">${/^https:\/\//.test(c.image)?`<img src="${esc(c.image)}" alt="" referrerpolicy="no-referrer">`:esc([...c.name][0]||'?')}</span>`
-const connectedMark=(text='Connected')=>`<span class="row ok">${icon('check')} ${text}</span>`
-const aiBusy=()=>!!video.drawing||thinking(check())||!!voice
-
-function signInAction(id,label,primaryButton=false,retryLabel='Try Again'){
-  const youtube=id==='youtube'
-  const waiting=connecting===id
-  const failed=failedSignIn?.id===id
-  const button=waiting?btn('cancelSignIn','Cancel'):
-    btn('connect:'+id,failed?retryLabel:label,primaryButton?'primary':'',disabled(connecting||!youtube&&aiBusy()))
-  if(!waiting&&!failed)return button
-  const text=failed?esc(failedSignIn.text):(youtube?'Choose your channel in the browser…':'Waiting for your browser…')+' '+dots
-  return `<div class="row signin-row"><span role="status">${text}</span>${button}</div>`
-}
-function pickSelect(key){
-  const info=aiState.models.codex, pick=pickOf()
-  const options=key==='model'?info.list.map(m=>[m.id,m.name]):
-    key==='speed'?speedsFor(pick.model).map(t=>[t.id,t.name,t.about]):effortsFor(pick.model).map(e=>[e,EFFORT_NAMES[e]||e])
-  if(key==='model'&&!info.list.some(m=>m.audio)){
-    const fallback=info.list.find(m=>m.id===info.model)?.name||info.model
-    options.unshift(['','Default ('+fallback+')'])
-  }
-  const name=key[0].toUpperCase()+key.slice(1)
-  const title=options.find(o=>o[0]===pick[key])?.[2]||name
-  return `<select data-pick name="${key}" aria-label="${name}" title="${esc(title)}" ${disabled(aiBusy())}>${options.map(([value,text,about])=>`<option value="${esc(value)}" ${about?'title="'+esc(about)+'"':''} ${pick[key]===value?'selected':''}>${esc(text)}</option>`).join('')}</select>`
-}
-function usageLine({left,minutes,resetsAt}){
-  const span=!minutes?'':minutes%1440===0?minutes/1440+'-day ':minutes%60===0?minutes/60+'-hour ':minutes+'-minute '
-  const when=resetsAt?new Date(resetsAt*1000).toLocaleString(language==='zh'?'zh-CN':'en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''
-  return `<div class="usage"><div class="row"><b>${left}% left</b><progress value="${left}" max="100" aria-label="Codex use left"></progress></div><small>${span||'Codex '}limit${when?' · starts again '+when:''}</small></div>`
-}
-function codexRow(profileView=false){
-  if(!aiState)return `<p>Checking… ${dots}</p>`
-  const {installed,signedIn:inside}=aiState.codex
-  const action=!installed?`<div class="row"><span class="dim">Not on this computer</span>${btn('getAI:codex','Get Codex…')}</div>`:
-    inside?connectedMark():signInAction('codex','Connect',true)
-  const row=`<div class="between ai"><b>Codex</b>${action}</div>`
-  if(!profileView||!inside)return row
-  const pick=pickOf(), speed=speedsFor(pick.model).find(t=>t.id===pick.speed)
-  return row+`<small id="account" translate="no" class="ellipsis" title="${esc(account)}" ${account?'':'hidden'}>${esc(account)}</small>
-    <div class="picks">${['model','effort','speed'].map(key=>`<label>${key[0].toUpperCase()+key.slice(1)}<span class="row">${pickSelect(key)}${icon('down')}</span></label>`).join('')}</div>
-    <small class="hearing">${esc(hearingNote())}</small>
-    <small class="speedNote">${esc(speed.about)}</small><div id="usage" class="stack" ${usage.length?'':'hidden'}>${usage.map(usageLine).join('')}</div>`
-}
-function channelRows(inProfile=false){
-  return yt.channels.map(c=>`<div class="row channel">${avatar(c)}
-    <div class="grow"><b translate="no">${esc(c.name)}</b><p>${c.expired?'<span class="warn">Signed out</span>':c.playlists.length+' playlists'}</p></div>
-    ${inProfile?(c.expired?signInAction('youtube','Connect again'):'')+btn('disconnect',"Disconnect",'',`data-id="${esc(c.id)}" `+disabled(jobRunning()&&uploading()&&channel()?.id===c.id)):c.expired?'':icon('check','color:var(--primary)')}
-  </div>`).join('')
-}
-const youtubeAction=(label='Connect YouTube…')=>signInAction('youtube',channel()?'Connect Another Channel…':label)
-function connectSheet(){
-  const resume=!onCut&&!!(video.picture||video.song)
-  const focus=dialog.contains(document.activeElement)&&document.activeElement.dataset.do
-  sheet('Connect Codex to Make Music Videos',`<div id="signIn">
-    ${resume?'<p>Your picture, song and changes are kept.</p>':''}
-    <section>
-      <p>Sign in with your ChatGPT account. Codex finds what can move, chats with you and draws pictures.</p>
-      ${codexRow()}
-    </section>
-    ${resume||!yt.available?'':`<section class="${channel()?'':'youtube-connect'}">
-      <h3 class="row">YouTube <small>Optional</small></h3>
-      <p>Only for uploading. You can do this later.</p>
-      ${channelRows()}${youtubeAction('Connect…')}
-    </section>`}
-  </div>`,'continue','Continue',!signedIn(),btn('notNow','Not Now'))
-  const target=focus&&dialog.querySelector(`[data-do="${focus}"]:enabled`)
-  ;(target||dialog.querySelector('.signin-row button')||dialog.querySelector('[data-do=continue]:enabled')||dialog.querySelector('button:enabled'))?.focus()
-}
-function syncText(){
-  const n=yt.channels.length
-  if(syncing)return `Syncing ${n} channel${n===1?'':'s'}… ${dots}`
-  if(!yt.syncedAt)return 'Not synced yet'
-  const minutes=Math.floor((Date.now()-yt.syncedAt)/60000)
-  return minutes<2?'Synced just now':`Synced ${minutes} min ago`
-}
-function renderPanel(){
-  const focus=$('#accounts').contains(document.activeElement)&&document.activeElement.dataset.do
-  $('#accounts').innerHTML=`<section class="stack"><h2>AI</h2>${codexRow(true)}
-    </section>
-    ${yt.available?`<section class="stack">
-      <div class="between"><h2>YouTube</h2>${channel()?connectedMark()+btn('sync','Sync','',disabled(syncing)):''}</div>
-      <p role="status" id="syncLine">${yt.channels.length?syncText():'Only for uploading'}</p>
-      ${channelRows(true)}${youtubeAction()}
-    </section>`:''}`
-  if(focus)(panel.querySelector(`[data-do="${focus}"]:enabled`)||panel.querySelector('.signin-row button')||profile).focus()
 }
 function toggleProfile(open){
   panel.hidden=!open
   profile.setAttribute('aria-expanded',open)
-  const ticket=++usageTicket
-  account=''
-  if(!open)return
-  usage=[]
-  renderPanel()
-  api('ai_usage').then(found=>{
-    if(ticket!==usageTicket)return
-    usage=found?.limits||[]
-    account=found?.email?[found.email,found.workspaceName].filter(Boolean).join(' · '):''
-    const line=$('#account')
-    if(line&&account){line.hidden=false;line.textContent=line.title=account}
-    const box=$('#usage')
-    if(box&&usage.length){box.hidden=false;box.innerHTML=usage.map(usageLine).join('')}
-  }).catch(()=>{})
 }
 function refreshProfileButton(){
   const offered=['available','retry','downloading'].includes(state?.update?.state)
-  const c=channel()
-  const html=c?avatar(c):icon('person')
+  const html=icon('gear')
   if(profile.dataset.html!==html){profile.innerHTML=html;profile.dataset.html=html}
   profile.classList.toggle('pending',offered)
-  profile.title=offered?'Profile, update available':'Profile'
+  profile.title=offered?'Settings, update available':'Settings'
   profile.setAttribute('aria-label',profile.title)
-}
-function refreshAccounts(){
-  if($('#chatPicks'))setHTML($('#chatPicks'),aiState?pickSelect('model')+pickSelect('effort')+pickSelect('speed'):'')
-  const note=$('main .hearing')
-  if(note)setText(note,step===1&&!signedIn()?'':hearingNote())
-  if(dialog.open&&$('#signIn'))connectSheet()
-  if(!panel.hidden)renderPanel()
-  refreshProfileButton()
-}
-function redraw(){
-  if(!onCut)display()
-  refreshAccounts()
-}
-async function checkAI(){
-  const first=!aiState
-  try{gotAI(await api('ai_state'))}
-  catch(e){fail(e);return}
-  refreshAccounts()
-  if(first&&!tabChosen){
-    if(signedIn()){if(onCut&&load('tab','music')==='music')tab(false,false)}
-    else if(!video.picture&&!video.song&&!onCut)tab(true,false)
-  }
-  if(!onCut&&!signedIn()&&!dialog.open)connectSheet()
-}
-async function connect(id){
-  if(connecting)return
-  const ticket=++signTicket
-  connecting=id
-  failedSignIn=null
-  refreshAccounts()
-  if(step===3&&!onCut)display()
-  try{
-    const answer=id==='youtube'?await api('youtube_connect'):await api('ai_sign_in',{name:id})
-    if(ticket!==signTicket)return
-    if(id==='youtube')yt=answer
-    else gotAI(answer)
-  }catch(e){
-    if(ticket!==signTicket)return
-    failedSignIn={id,text:problemText(e)}
-  }
-  connecting=null
-  redraw()
-  if(id!=='youtube'&&!failedSignIn&&step>1)openCheck()
-  if(dialog.open&&$('#signIn')&&!failedSignIn)dialog.querySelector('[data-do=continue]')?.focus()
-}
-function cancelSignIn(){
-  signTicket++
-  connecting=null
-  api('cancel_sign_in').catch(fail)
-  redraw()
-}
-async function syncChannels(say){
-  if(syncing||!yt.available||!yt.channels.length)return
-  syncing=true
-  refreshAccounts()
-  try{
-    yt=await api('youtube_sync')
-    if(say)message('All channels are up to date.')
-  }catch(e){
-    if(say)fail(e)
-    try{yt=await api('youtube_state')}catch{}
-  }
-  syncing=false
-  redraw()
-}
-
-const LIMIT='Codex reached its limit. Your work is kept.'
-function limitPrompt(text){
-  return `<div class="stack limit" role="status"><p class="warn">${esc(text)}</p><div class="row">${btn('retryAI','Try Again')}</div></div>`
-}
-
-const songBody=song=>({path:song.path,name:song.name,seconds:song.seconds,tags:song.tags||''})
-function cancelDrawing(){
-  drawSeq++
-  video.drawing=''
-  video.retry=null
-}
-async function suggestPicture(reference=''){
-  if(!video.song){
-    await chooseSong()
-    if(!video.song)return
-  }
-  if(video.drawing)return
-  const v=video, seq=++drawSeq
-  const live=()=>seq===drawSeq&&v===video
-  const run=async()=>{
-    v.retry=null
-    v.problem=''
-    v.drawing='Listening to your song…'
-    redraw()
-    try{
-      const pick=pickOf(), song=songBody(v.song)
-      await api('listen',{pick,song})
-      if(!live())return
-      v.drawing=reference?'Making a new picture with yours as the reference…':'Codex is drawing a picture…'
-      redraw()
-      const result=await api('draw',{pick,song,reference,avoid:shown})
-      if(!live())return
-      v.drawing=''
-      if(await setPicture(result.path,result.why)&&result.why){
-        shown.push(result.why)
-        if(shown.length>20)shown.shift()
-        keep('shown',shown)
-      }
-    }catch(e){
-      if(!live())return
-      v.drawing=''
-      if(e?.code==='ai_limit')v.retry=run
-      else v.problem=problemText(e)
-      redraw()
-      if(e?.code==='ai_failed')checkAI()
-    }
-  }
-  run()
-}
-
-async function setPicture(path,why=''){
-  const seq=++pictureSeq
-  try{
-    const result=await api('load_picture',{path})
-    if(seq!==pictureSeq)return false
-    endVoice()
-    video.picture={session:result.session,name:result.name,path:result.picture,fromVideo:result.fromVideo}
-    video.why=why
-    video.motion=null
-    video.retry=null
-    video.problem=''
-    motionFor(video)
-    redraw()
-    return true
-  }catch(e){fail(e);return false}
-}
-async function setSong(path){
-  const seq=++songSeq
-  try{
-    const [info]=await api('media_info',{paths:[path]})
-    if(seq!==songSeq)return
-    if(!info)return message("This file can't be opened.")
-    if(!info.sound)return message(' has no sound.',3000,info.name)
-    endVoice()
-    video.song=info
-    video.motion=null
-    motionFor(video)
-    redraw()
-  }catch(e){fail(e)}
-}
-async function choosePicture(){
-  const [path]=await pick('picture')
-  if(!path||jobRunning())return
-  cancelDrawing()
-  await setPicture(path)
-}
-async function chooseSong(){
-  const [path]=await pick('song')
-  if(path&&!jobRunning())await setSong(path)
-}
-async function takeFiles(files,kind){
-  if(jobRunning()||video.job)return
-  const image=files.find(p=>IMG.includes(ext(p))), movie=files.find(p=>VID.includes(ext(p))), song=files.find(p=>SONG.includes(ext(p)))
-  if(!image&&!movie&&!song)return message('Drop a picture, a song or a video.')
-  const empty=!video.picture&&!video.song
-  const picture=image||(movie&&(empty||kind==='picture'||!kind&&!video.picture)?movie:null)
-  const sound=song||(movie&&(empty||kind==='song'||!kind&&!video.song)?movie:null)
-  if(!picture&&!sound)return message('Drop it on Picture or Song.')
-  if(picture){cancelDrawing();await setPicture(picture)}
-  if(sound)await setSong(sound)
-}
-
-function box(kind,label,content){
-  const suggest=kind==='picture'
-  const retrying=suggest&&video.retry
-  const drawingNow=suggest&&video.drawing
-  const locked=disabled(video.drawing||video.retry)
-  const note=suggest&&(video.problem?`<small class="warn why">${esc(video.problem)}</small>`:video.why?`<small class="why" translate="no">${esc(video.why)}</small>`:'')
-  return `<section class="drop ${content?'filled':''}" data-kind="${kind}">
-    <h1>${label}</h1>
-    <div class="stack selection">${content||(drawingNow||retrying?'':icon(suggest?'picture':'song')+'<h2>'+(suggest?'Choose a picture, or let the AI suggest one':'Choose a song')+'</h2>')}
-      ${drawingNow?`<div class="drawing row" role="status">${esc(video.drawing)} ${dots}</div>`:''}
-    </div>
-    ${retrying?limitPrompt(LIMIT):drawingNow?'':note||''}
-    <div class="row">
-      ${btn('files:'+kind,content?'Change…':'Choose…',content||suggest?'':'primary',labeled((content?'Change ':'Choose ')+kind))}
-      ${suggest?btn('suggest',icon('spark')+'Suggest by AI',content?'':'primary','title="Codex draws a picture for your song." '+locked):''}
-      ${suggest?btn('files:reference','Suggest with Reference…','','title="The AI listens to your song, then makes a new picture with yours as the reference" '+locked):''}
-      ${suggest?`<small class="hearing">${signedIn()?esc(hearingNote()):''}</small>`:''}
-    </div>
-  </section>`
-}
-function addPage(){
-  const picture=video.picture&&`<img translate="no" src="${esc(fileSrc(video.picture.path))}" alt="${esc(video.picture.name)}">`
-  const song=video.song&&`${icon('song')}<h2 translate="no">${esc(video.song.name)}</h2><p>${stamp(video.song.seconds)}</p>`
-  return '<div class="inputs">'+box('picture','Picture',picture)+box('song','Song',song)+'</div>'
 }
 const changeFolder=()=>btn('folder','Change','link')
 const savesTo=()=>`<div class="row">${icon('folder')}<span>Saves to <b translate="no">${esc(folderName())}</b></span>${changeFolder()}</div>`
-
-function studio(){
-  return `<div id="studio">
-    <div class="desk"><section id="surface">
-      <div class="picture"><div class="art"><img alt="" id="still" translate="no"><video id="clip" muted loop autoplay playsinline hidden></video><div id="hot"></div><canvas id="coverArt" width="1280" height="720" aria-label="Thumbnail" hidden></canvas></div><div id="controls"></div></div>
-      <div class="takes" id="takes"></div>
-      <div class="things" id="things"></div>
-      <div class="job" id="job"><span id="jobStages" class="row"></span><span id="jobText" translate="no" class="ellipsis" role="status"></span><span id="jobTime"></span>${btn('checkStop','Cancel','','id="jobCancel"')}<progress id="jobBar" max="100" aria-label="Preview progress"></progress></div>
-      <div class="caption"><input id="title" translate="no" maxlength="200"><span id="length"></span>${btn('details','Details')}</div>
-    </section></div>
-    <section class="conversation">
-      <div class="row chathead"><h2>Chat</h2><span class="row" id="chatPicks"></span></div>
-      <small class="hearing"></small>
-      <div id="talk" class="scroll" aria-label="Conversation"></div>
-      <div class="composer">
-        <div id="token"></div>
-        <button type="button" id="plus" popovertarget="attachments" aria-label="Add a screenshot or video">+</button>
-        <div popover id="attachments">${btn('files:shot','Add Screenshot…','plain')}${btn('files:example','Copy Motion from a Video…','plain')}</div>
-        <textarea rows="2" id="prompt" aria-label="Tell the AI what to change" placeholder="Tell the AI what to change"></textarea>
-        ${btn('talk',icon('mic'),'',labeled('Talk')+' id="mic"')}
-        ${btn('send',icon('send'),'primary',labeled('Send')+' id="send"')}
-        <div id="voice">
-          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <div class="grow" role="status"><b></b><small translate="no"></small></div>
-          ${btn('endVoice','End')}
-        </div>
-      </div>
-    </section>
-  </div>`
-}
-const pct=(v,whole)=>(v/whole*100).toFixed(3)+'%'
-function chips(){
-  return check()?.parts||[]
-}
-function controls(m){
-  let html=viewMode(m.cover)
-  if(m.cover)return html
-  const c=check(), busy=thinking(c)
-  html+=animated()?btn('play',icon(play?'pause':'play'),'play',labeled(play?'Pause':'Play')):''
-  html+=`<div class="seg viewMode choice">${btn('choice:still','Still','',pressed(isStill())+' title="Nothing moves. Only the music plays."')}${btn('choice:animated','Animated','',pressed(animated())+' '+disabled(!c?.clip))}</div>`
-  html+=`<input id="count" type="number" min="1" max="5" value="${m.count}" ${labeled('How many different animations to make')} ${disabled(!c||busy)}>`
-  html+=btn('animate',icon('spark')+(c?.clip?'Animate Again':'Animate'),'primary animate','title="Codex makes a new movement" '+disabled(!c||busy))
-  const p=chips().find(p=>p.id===m.target)
-  if(p){
-    const [x,y,w,h]=p.box, ly=(y+h/2)/10.8, lx=(x+w/2)/19.2
-    html+=`<div class="quick" style="left:${clamp(lx,19,81)}%;top:${ly>46?ly-21:ly+21}%"><div class="between"><b translate="no">${esc(named(p))}</b>${btn('clearTarget',icon('x'),'plain',labeled('Close'))}</div>
-    <div class="row">${btn('adjust:'+(p.on?'off':'on'),p.on?'Turn off':'Turn on',p.on?'':'primary',disabled(busy))}${btn('adjust:more','More','',disabled(busy))}${btn('adjust:less','Less','',disabled(busy))}</div></div>`
-  }
-  return html
-}
-const viewMode=cover=>`<div class="seg viewMode">${btn('view:video','Video','',pressed(!cover))}${btn('view:thumbnail','Thumbnail','',pressed(cover))}</div>`
-function hotspots(m){
-  const items=chips().filter(p=>p.box[2]*p.box[3]<1920*1080/2).sort((a,b)=>b.box[2]*b.box[3]-a.box[2]*a.box[3])
-  let html=items.map(p=>{
-    const [x,y,w,h]=p.box
-    return btn('thing:'+p.id,'','hit '+(m.target===p.id?'focus':''),`style="left:${pct(x,1920)};top:${pct(y,1080)};width:${pct(w,1920)};height:${pct(h,1080)}" ${partLabel(p)}`)
-  }).join('')
-  if(m.pin)html+=`<span class="spot" style="left:${pct(m.pin.x,1920)};top:${pct(m.pin.y,1080)}"></span>`
-  return html
-}
-const partLabel=p=>'translate="no" '+labeled(named(p)+' · '+local(p.on?'On':'Off'))
-const things=m=>chips().map(p=>btn('thing:'+p.id,`<i></i>${esc(named(p))}`,'chip '+(p.on?'enabled':''),pressed(m.target===p.id)+' '+partLabel(p))).join('')
-
-const takeLabel=t=>t.n+' · '+named(t)
-function showTakes(){
-  const c=check(), box=$('#takes'), takes=c?.takes.length>1?c.takes:[]
-  for(const el of [...box.children])if(!takes.some(t=>t.n===+el.dataset.n))el.remove()
-  takes.forEach((t,i)=>{
-    const wait=t.present?named(t.present):local(t.phase==='making'?'Making…':t.phase==='checking'?'Checking…':'')
-    const el=box.querySelector(`[data-n="${t.n}"]`)||Object.assign(document.createElement('div'),{className:'take'})
-    el.dataset.n=t.n
-    if(box.children[i]!==el)box.insertBefore(el,box.children[i]||null)
-    setHTML(el,`${btn('choose:'+t.n,(t.clip?`<video muted loop playsinline ${play?'autoplay':''} src="${esc(fileSrc(t.clip))}"></video>`:'')+(wait?`<span class="wait ellipsis" title="${esc(wait)}">${esc(wait)}</span>`:''),'art-pick','translate="no" '+labeled(takeLabel(t))+' '+disabled(!t.clip))}
-    <div><b translate="no">${esc(takeLabel(t))}</b>${btn('addTake:'+t.n,'Add to Chat','',disabled(!t.clip))}</div>`)
-    el.classList.toggle('chosen',t.n===c.chosen)
-    el.querySelector('.art-pick').setAttribute('aria-pressed',t.n===c.chosen)
-  })
-}
-function showClip(){
-  const clip=$('#clip'), m=video.motion
-  if(!clip||!m)return
-  const src=animated()?fileSrc(check().clip):''
-  if(clip.dataset.src!==src){
-    clip.dataset.src=src
-    if(src)clip.src=src
-    else{clip.removeAttribute('src');clip.load()}
-  }
-  clip.hidden=!src||m.cover
-  if(src&&play&&!m.cover)clip.play().catch(()=>{})
-  else clip.pause()
-}
-const stageNames={look:'Look and listen',make:'Make',qc:'Check'}
-const stageActions={look:'Looking at your picture',make:'Making the animation',qc:'Checking the result'}
-function jobText(c){
-  if(c.present)return named(c.present)
-  if(c.phase==='preview')return local('Making the preview')
-  if(c.painting)return local('Painting')
-  return local(stageActions[c.stages[c.stage]||c.phase]||'Working…')
-}
-function timeLeft(seconds){
-  if(seconds==null)return ''
-  return ' · '+(seconds===0?'Longer than last time':seconds<60?'less than a minute left':`about ${Math.round(seconds/60)} min left`)
-}
-function showJob(){
-  const c=check(), running=thinking(c), stopped=c?.phase==='stopped'
-  $('#job').style.visibility=running||stopped?'visible':'hidden'
-  setHTML($('#jobStages'),running?c.stages.map((stage,i)=>i===c.stage?`<b class="ok" aria-current="step">${stageNames[stage]}</b>`:stageNames[stage]).join(icon('arrow')):'')
-  const text=stopped?local('Stopped.'):!running?'':jobText(c)
-  const line=$('#jobText')
-  setText(line,text)
-  if(line.title!==text)line.title=text
-  setText($('#jobTime'),running?stamp(c.seconds)+timeLeft(c.secondsLeft):'')
-  $('#jobCancel').hidden=$('#jobBar').hidden=!running
-  if(c?.percent!=null)$('#jobBar').value=c.percent
-  else $('#jobBar').removeAttribute('value')
-}
-function stepList(msg){
-  const row=item=>{
-    const done=item.state==='done', now=msg.writing&&item.state==='now'
-    const mark=done?icon('check'):now?dots:'<span></span>'
-    return `<div class="row ${done?'ok':now?'':'dim'}" translate="no">${mark}${esc(named(item))}</div>`
-  }
-  const work=msg.steps.filter(item=>!item.fault).map(row).join('')
-  const faults=msg.steps.filter(item=>item.fault).map(row).join('')
-  return work+(faults?`<div class="faults"><b>Found in the check</b>${faults}</div>`:'')
-}
-function chatLog(c){
-  const last=c.messages.findLast(msg=>msg.changed&&!msg.undone)
-  const waiting=c.painting?dots+' Painting…':dots
-  let html=c.messages.map(msg=>{
-    const undo=msg===last&&c.canUndo&&!thinking(c)?' '+btn('checkUndo','Undo','link'):''
-    const subject=msg.subject
-    if(msg.notice){
-      const note=subject?plain(local(subject.pattern).replace('{}',()=>named(subject))):esc(msg.text)
-      return `<p class="note">${note}${undo}</p>`
-    }
-    const tags=msg.tags.map(t=>`<span class="mark" translate="no">${esc(takeLabel(t))}</span>`).join('')
-    if(msg.user){
-      const text=subject?('zh' in subject?named(subject):local(subject.name))+msg.text.slice(subject.name.length):msg.text
-      return `<div class="question">${tags}${(msg.shots||[]).map(shotImage).join(' ')+(msg.shots?.length?'<br>':'')}${plain(text)}</div>`
-    }
-    return `<div class="reply">${icon('spark')}<div>${tags}${plain(msg.text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}${msg.writing&&!msg.steps.length?' '+waiting:''}${stepList(msg)}${undo}</div></div>`
-  }).join('')
-  if(['look','chat'].includes(c.phase)&&!c.messages.some(msg=>msg.writing))html+=`<div class="reply">${icon('spark')}<div>${waiting}</div></div>`
-  if(c.phase==='error')html+=limitPrompt(c.error.message)
-  return html
-}
-const shotImage=path=>`<img class="shot" src="${esc(fileSrc(path))}" alt="Screenshot">`
-const cannotSend=m=>thinking(check())||!m.draft.trim()&&!m.shots.length
-function sendButton(m){
-  const answering=check()?.phase==='chat', send=$('#send')
-  send.dataset.do=answering?'checkStop':'send'
-  send.title=answering?'Stop':'Send'
-  send.setAttribute('aria-label',send.title)
-  setHTML(send,answering?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>':icon('send'))
-  send.disabled=!answering&&cannotSend(m)
-}
-function chatContent(){
-  const m=video.motion, c=check(), talk=$('#talk')
-  if(!m||!talk)return
-  const atBottom=talk.scrollHeight-talk.scrollTop-talk.clientHeight<40
-  const html=c?chatLog(c):''
-  if(talk.dataset.html!==html){
-    setHTML(talk,html)
-    if(atBottom)talk.scrollTop=talk.scrollHeight
-  }
-  const selected=chips().find(p=>p.id===m.target)
-  let token=selected||m.pin?btn('clearTarget',(selected?plain(named(selected)):'This spot')+icon('x'),'tag',labeled('Remove selection')):''
-  m.takes=m.takes.filter(n=>c?.takes.some(t=>t.n===n))
-  token+=m.takes.map(n=>{
-    const label=takeLabel(c.takes.find(t=>t.n===n))
-    return btn('removeTake:'+n,esc(label)+icon('x'),'tag','translate="no" '+labeled(local('Remove')+' '+label))
-  }).join('')
-  token+=m.shots.map((s,i)=>btn('removeShot:'+i,shotImage(s.path)+'<span>×</span>','remove',labeled('Remove screenshot'))).join('')
-  setHTML($('#token'),token)
-  $('#plus').disabled=thinking(c)
-  sendButton(m)
-}
-function refreshStudio(focus=false){
-  if(step!==2||onCut)return
-  const m=video.motion
-  if(!m)return
-  const still=$('#still'), src=fileSrc(video.picture.path)
-  if(still.getAttribute('src')!==src)still.src=src
-  still.alt=songName(video)
-  $('#title').setAttribute('aria-label',local('Video title'))
-  still.hidden=m.cover
-  $('#coverArt').hidden=!m.cover
-  setHTML($('#hot'),m.cover?'':hotspots(m))
-  setHTML($('#controls'),controls(m))
-  setHTML($('#things'),m.cover?'':things(m))
-  showTakes()
-  const out=output(video)
-  if(document.activeElement!==$('#title'))$('#title').value=$('#title').title=out.title
-  $('#length').textContent=stamp(video.song.seconds)
-  if(m.cover)thumbnail(video,$('#coverArt'))
-  showClip()
-  showJob()
-  chatContent()
-  refreshAccounts()
-  if(focus)$('#prompt').focus({preventScroll:true})
-  footer()
-}
-function mountStudio(){
-  const m=video.motion
-  $('#attachments').onbeforetoggle=e=>{
-    if(e.newState==='open'){
-      const r=$('#plus').getBoundingClientRect()
-      e.target.style.left=r.left+'px'
-      e.target.style.bottom=innerHeight-r.top+6+'px'
-    }
-  }
-  $('#prompt').onpaste=e=>{
-    const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'))
-    if(files.length){e.preventDefault();pasteShots(files)}
-  }
-  $('#prompt').value=m.draft
-  editDraft($('#prompt'))
-  if(voice)showVoice()
-  refreshStudio()
-}
-function editDraft(el){
-  const m=video.motion
-  m.draft=el.value
-  sendButton(m)
-  el.style.height='auto'
-  el.style.height=Math.min(89,el.scrollHeight)+'px'
-}
-
-async function command(name,body){
-  try{await api(name,body);await refresh()}
-  catch(e){fail(e);return problemText(e)}
-}
-function openCheck(){
-  if(video.picture&&video.song)return command('check_open',{session:video.picture.session,song:songBody(video.song),pick:pickOf()})
-}
-async function sendRequest(raw,voiced=false){
-  const m=video.motion, text=raw.trim()
-  if(!text&&!m.shots.length||thinking(check())||!check())return
-  const body={text,part:m.target,pin:m.pin?[m.pin.x,m.pin.y]:null,shots:m.shots.splice(0).map(s=>s.name),takes:m.takes.splice(0),pick:pickOf()}
-  if(!voiced&&$('#prompt')){$('#prompt').value='';editDraft($('#prompt'))}
-  m.target='';m.pin=null
-  const error=await command('check_say',body)
-  $('#talk')?.scrollTo(0,1e6)
-  return error
-}
-async function addShots(files){
-  const m=video.motion
-  if(!m||thinking(check()))return
-  for(const path of files){
-    if(m.shots.length>=4){message('Up to 4 screenshots at a time.');break}
-    try{m.shots.push(await api('add_shot',{session:video.picture.session,path}))}
-    catch(e){fail(e)}
-  }
-  chatContent()
-}
-async function pasteShots(files){
-  const m=video.motion
-  if(!m||thinking(check()))return
-  for(const file of files){
-    if(m.shots.length>=4){message('Up to 4 screenshots at a time.');break}
-    try{m.shots.push(await rawCall('paste_shot',file,{session:video.picture.session}))}
-    catch(e){fail(e)}
-  }
-  chatContent()
-}
-const copyMotion=source=>command('check_copy',{source,pick:pickOf()})
-function exampleSheet(){
-  sheet('Copy Motion from a Video',`<p>The AI looks at 4 seconds from the middle, then moves your picture the same way.</p><label for="exampleLink">YouTube link</label><input id="exampleLink" placeholder="Paste a YouTube link"><p class="warn" id="badExample"></p><h3>Or a video on ${thisOne()}</h3><p>${btn('exampleFile','Choose a Video…')}</p>`,'useExample','Use This Video',true)
-  $('#exampleLink').focus()
-}
-
-let voice=null
-function showVoice(){
-  if(!voice||!$('#voice'))return
-  $('.composer').classList.add('talking')
-  const label=!voice.ready?'Connecting':voice.speaking?'Speaking':voice.sending||thinking(check())?'Working':'Listening'
-  $('#voice b').textContent=label+'…'
-  const hint=$('#voice small')
-  if(hint.textContent!==voice.last){
-    hint.textContent=voice.last
-    hint.scrollTop=hint.scrollHeight
-  }
-}
-function endVoice(){
-  const call=voice
-  if(!call)return
-  voice=null
-  clearTimeout(call.timer)
-  call.mic?.getTracks().forEach(t=>t.stop())
-  call.pc?.close()
-  call.audio.pause()
-  call.audio.srcObject=null
-  if(call.started)api('voice_stop').catch(()=>{})
-  $('.composer')?.classList.remove('talking')
-  const prompt=$('#prompt')
-  if(prompt&&call.queue.length){
-    prompt.value=[prompt.value,...call.queue].filter(Boolean).join('\n')
-    editDraft(prompt)
-  }
-  refreshAccounts()
-}
-function voiceFailed(call,e){
-  if(voice!==call)return
-  endVoice()
-  const denied=['NotAllowedError','SecurityError'].includes(e?.name)&&!call.mic
-  const update='Update Codex, then try again.'
-  message(denied?(windows()?'Allow the microphone for Video Cutter, then try again.':'Allow Microphone for Video Cutter in System Settings, Privacy & Security.'):
-    e?.message===update?update:"Voice didn't start. Try again.",7000)
-}
-const tellVoice=text=>api('voice_tell',{text:'[From the app] '+text})
-function stillWorking(c){
-  const task=c.present?named(c.present):c.phase==='chat'?'Working on your request':stageNames[c.stages[c.stage]]||jobText(c)
-  const last=c.messages.findLast(m=>!m.user&&!m.notice&&m.text)
-  return tellVoice(`Still working: ${task}, ${stamp(c.seconds)} so far. Nothing is finished yet. A new wish is done next.`+(last?' The AI last wrote: '+last.text:''))
-}
-async function voiceProgress(){
-  const call=voice, c=check()
-  if(!call?.ready||!c||call.sending)return
-  showVoice()
-  if(thinking(c)){
-    call.after=c.jobMark
-    return
-  }
-  call.sending=true
-  try{
-    if(call.after!=null){
-      const replies=c.messages.filter(m=>m.id>call.after&&!m.user&&m.text)
-      call.after=null
-      const stopped=(!replies.length&&c.phase==='stopped')||replies.some(m=>m.notice&&m.text.startsWith('Stopped.'))
-      const result=replies.map(m=>m.text).join('\n')
-      await tellVoice(c.error?'The work failed. '+c.error.message:stopped?'The work was stopped.':
-        result?'Finished. The AI wrote: '+result:'Finished.')
-    }
-    if(voice!==call||!call.queue.length||thinking(check()))return
-    call.after=check().messages.at(-1)?.id||0
-    showVoice()
-    const error=await sendRequest(call.queue.shift(),true)
-    if(error&&voice===call){
-      call.after=null
-      await tellVoice('The work failed. '+error)
-    }
-  }catch(e){
-    voiceFailed(call,e)
-  }finally{
-    call.sending=false
-    if(voice===call)showVoice()
-  }
-}
-function voiceEvent(call,event){
-  if(voice!==call)return
-  let data
-  try{data=JSON.parse(event.data)}catch{return}
-  const type=data?.type
-  if(type==='error')return voiceFailed(call)
-  if(type==='turn.created'||type==='turn.done'){
-    const turn=data.turn
-    if(typeof turn?.id!=='string'||!turn.id||typeof turn.transcript!=='string')return
-    call.turn=turn.id
-    call.last=turn.transcript.trim()
-    call.speaking=turn.role==='assistant'&&type==='turn.created'
-  }else if(type==='turn.delta'&&call.turn&&data.turn_id===call.turn&&typeof data.delta==='string'){
-    call.last+=data.delta
-  }else if(type==='delegation.created'){
-    const content=data.item?.content
-    if(!Array.isArray(content))return
-    const text=content.map(c=>typeof c?.text==='string'?c.text:'').join(' ').trim()
-    if(!text)return
-    call.queue.push(text)
-    const c=check()
-    if(c&&(thinking(c)||call.sending))stillWorking(c).catch(e=>voiceFailed(call,e))
-    voiceProgress()
-  }
-  showVoice()
-}
-async function startVoice(){
-  if(voice||onCut||step!==2)return
-  const call=voice={queue:[],last:'',audio:new Audio()}
-  showVoice()
-  refreshAccounts()
-  try{
-    const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true}})
-    if(voice!==call){mic.getTracks().forEach(t=>t.stop());return}
-    call.mic=mic
-    const pc=call.pc=new RTCPeerConnection()
-    for(const track of mic.getTracks()){
-      pc.addTrack(track,mic)
-      track.onended=()=>voiceFailed(call)
-    }
-    pc.ontrack=e=>{
-      if(voice!==call)return
-      call.audio.srcObject=e.streams[0]||new MediaStream([e.track])
-      call.audio.play().catch(e=>voiceFailed(call,e))
-    }
-    pc.onconnectionstatechange=()=>{
-      if(['failed','closed'].includes(pc.connectionState))voiceFailed(call)
-    }
-    const dc=pc.createDataChannel('oai-events')
-    dc.onmessage=e=>voiceEvent(call,e)
-    dc.onclose=dc.onerror=()=>voiceFailed(call)
-    dc.onopen=()=>{
-      if(voice!==call)return
-      clearTimeout(call.timer)
-      call.ready=true
-      voiceProgress()
-      if(thinking(check()))stillWorking(check()).catch(e=>voiceFailed(call,e))
-      refresh()
-    }
-    await pc.setLocalDescription(await pc.createOffer())
-    if(pc.iceGatheringState!=='complete')await new Promise(done=>{
-      pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')done()}
-      setTimeout(done,3000)
-    })
-    if(voice!==call)return
-    call.started=true
-    const sdp=await api('voice_start',{session:video.picture.session,sdp:pc.localDescription.sdp})
-    if(voice!==call){
-      if(!voice?.started)api('voice_stop').catch(()=>{})
-      return
-    }
-    call.timer=setTimeout(()=>voiceFailed(call),20000)
-    await pc.setRemoteDescription({type:'answer',sdp})
-  }catch(e){voiceFailed(call,e)}
-}
-
-function playlistSheet(){
-  const c=channel()
-  if(!c)return
-  const chosen=listsOf(c)
-  const rows=[...c.playlists.map(p=>({...p,on:chosen.ids.includes(p.id)})),...chosen.names.map(name=>({name,on:true}))].map(p=>`<label><input type="checkbox" data-list="${esc(p.id||'')}" data-name="${esc(p.name)}" ${checked(p.on)}>
-    <span class="grow ellipsis" translate="no" title="${esc(p.name)}">${esc(p.name)}</span>
-    <small>${p.id?(p.count==null?'':p.count+' video'+(p.count===1?'':'s')):'New'}</small></label>`).join('')
-  sheet('Add to Playlists',`<p>Playlists on ${plain(c.name)}. Choose any number, or none.</p>
-    <div class="files scroll" id="lists">${rows}</div>
-    <input id="newList" aria-label="New playlist name" placeholder="New playlist name" maxlength="150">`,'saveLists','Done')
-}
-function saveLists(){
-  const c=channel()
-  if(!c)return
-  const boxes=all('#lists input:checked')
-  const chosen={ids:boxes.map(b=>b.dataset.list).filter(Boolean),names:boxes.filter(b=>!b.dataset.list).map(b=>b.dataset.name)}
-  const name=$('#newList').value.replace(/[<>]/g,'').trim()
-  if(name){
-    const match=c.playlists.find(p=>p.name.toLowerCase()===name.toLowerCase())
-    if(match){if(!chosen.ids.includes(match.id))chosen.ids.push(match.id)}
-    else if(!chosen.names.some(n=>n.toLowerCase()===name.toLowerCase()))chosen.names.push(name)
-  }
-  ticked[c.id]=chosen
-  keep('yt-lists',ticked)
-  dialog.close()
-  display()
-  $('[data-do=playlists]')?.focus()
-}
-function destination(){
-  if(!uploading())return `${savesTo()}<p>About ${videoSize()} GB.</p>`
-  const c=channel()
-  const pending=connecting==='youtube'||failedSignIn?.id==='youtube'
-  if(!c)return pending?youtubeAction():`<div class="row">${youtubeAction()}<p>Sign in once. The app remembers it.</p></div>`
-  const names=esc(selectedLists().map(p=>p.name).join(language==='zh'?'、':', '))
-  const usable=yt.channels.filter(x=>!x.expired)
-  return `<div class="options">
-    <label for="channel">Channel</label>
-    ${pending?youtubeAction():`<div class="row">${avatar(c)}<select id="channel">
-      ${usable.map(x=>`<option translate="no" value="${esc(x.id)}" ${c.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}
-      <option value="add" ${disabled(connecting)}>Connect Another Channel…</option>
-    </select>${icon('down')}</div>`}
-    <label for="playlistButton">Playlists</label>
-    ${btn('playlists',`<span class="ellipsis">${names||'None'}</span>${icon('down')}`,'',`id="playlistButton" ${names?'translate="no"':''} title="${names||'None'}" aria-haspopup="dialog" ${disabled(connecting==='youtube')}`)}
-    <label for="publishTime">Publish time</label><input type="datetime-local" value="${esc(publishTime)}" id="publishTime">
-  </div>
-  <div class="stack storage">
-    <label class="row"><input type="checkbox" id="deleteAfter" ${checked(deleteAfter)}>Delete from ${here()} After Upload</label>
-    <p id="storage"></p>
-  </div>
-  <p class="dim">Music · Not for kids · AI use off · Private until publish time</p>`
-}
-function publish(){
-  const issue=problem(video)
-  return `<section class="publish">
-    <canvas id="cover" width="1280" height="720" aria-label="Thumbnail"></canvas>
-    <div class="review stack">
-      <h1 translate="no">${esc(output(video).title)}</h1>
-      ${video.job?`<h2 id="progress" role="status"></h2><progress max="1" aria-label="Video progress"></progress><div class="result stack"></div>`:
-      `${yt.available?`<div class="seg">${btn('upload','Upload to YouTube','',pressed(upload))}${btn('save',`Save to ${here()} Only`,'',pressed(!upload))}</div>`:''}
-      ${destination()}
-      ${isStill()?'<p>The picture stays still. Only the music plays.</p>':''}
-      <div class="row warn">${issue?issue+btn('fix','Fix'):''}<span id="scheduleError"></span></div>`}
-    </div>
-  </section>`
-}
-function schedule(){
-  if(!$('#scheduleError'))return
-  $('#scheduleError').textContent=scheduleProblem()
-  if($('#storage'))$('#storage').innerHTML=`<span>About ${videoSize()} GB.</span> ${deleteAfter?`Deleted from ${thisOne()} once YouTube has it.`:`Stays in <b translate="no">${esc(folderName())}</b>. ${changeFolder()}`}`
-}
-async function startJob(){
-  const v=video
-  if(v.job||uploading()&&!channel()||scheduleProblem()||problem(v)){schedule();footer();return}
-  const out=output(v), up=uploading(), c=up?channel():null
-  v.job={starting:true,upload:up}
-  display()
-  try{
-    let uploadBody=null
-    if(up){
-      const canvas=document.createElement('canvas')
-      canvas.width=1280;canvas.height=720
-      paintThumbnail(v,await loadImage(v.picture.path),canvas)
-      await rawCall('save_thumbnail',await toBlob(canvas,'image/jpeg',.92),{session:v.picture.session})
-      const chosen=listsOf(c)
-      uploadBody={channel:c.id,playlists:chosen.ids.filter(id=>c.playlists.some(p=>p.id===id)),newPlaylists:chosen.names,
-        publishAt:new Date(publishTime).toISOString(),deleteAfter,title:out.title,description:out.description,
-        tags:out.tags.split(',').map(t=>t.trim()).filter(Boolean)}
-    }
-    const job=await api('start_video',{session:v.picture.session,song:v.song.path,name:wordsOf(v).file||songName(v),animated:animated(),upload:uploadBody})
-    v.job={id:job.id,upload:up,channel:c?.id}
-    await refresh()
-  }catch(e){
-    v.job=null
-    fail(e)
-  }
-  if(v===video&&step===3&&!onCut)display()
-}
-function jobWords(job){
-  const up=job.upload
-  if(job.phase==='loop'||job.phase==='join')return ['Making the video',job.phase==='loop'?job.percent*.004:.4+job.percent*.003]
-  if(job.phase==='check')return ['Checking',.7]
-  if(job.phase==='upload')return [`Uploading ${job.percent}% to `,.7+job.percent*.0025,up.channelName]
-  if(job.phase==='confirm')return ['Confirming',.97]
-  if(job.phase==='done')return up?['Scheduled for '+dateText(up.publishAt),1]:['Saved in ',1,job.folder]
-  if(job.phase==='stopped')return [job.file?'Stopped. The file is kept.':'Stopped.',0]
-  if(job.error?.code==='upload_limit')return [`YouTube’s daily limit reached. I’ll try again at ${dateText(video.job.retryAt)}. File kept.`,0]
-  return [job.error?.message||'Something went wrong. Try again.',0]
-}
-function updateJob(){
-  const job=jobData(), label=$('#progress')
-  if(!job||!label)return
-  const limit=job.phase==='error'&&job.error?.code==='upload_limit'
-  if(limit&&!video.job.retryAt){
-    const v=video
-    v.job.retryAt=Date.now()+3600000
-    v.job.timer=setTimeout(()=>{if(v===video&&jobData()?.phase==='error')retryJob()},3600000)
-  }
-  const [status,value,detail]=jobWords(job)
-  setHTML(label,esc(status)+(detail?plain(detail):''))
-  const bar=$('.review progress')
-  const running=RUNNING.includes(job.phase)
-  bar.hidden=!running
-  bar.value=value
-  label.className=job.phase==='done'?'ok':running?'':'warn'
-  let action=''
-  const reveal=job.folder?btn('finder',revealText()):''
-  if(job.phase==='done'){
-    const up=job.upload
-    if(up){
-      const lists=new Intl.ListFormat(language).format(up.lists)
-      action=`<p>On channel ${plain(up.channelName)}${lists?', in '+plain(lists):''}.</p>`+
-        (up.deleted?`<p>${(job.bytes/1e9).toFixed(1)} GB freed on ${thisOne()}.</p>`:`<div class="row">The file is on ${thisOne()}. ${reveal}</div>`)+
-        (up.note?`<p class="warn">${esc(up.note)}</p>`:'')
-    }else action=reveal
-  }else if(job.phase==='error'){
-    const signedOut=job.error?.code==='signed_out'
-    action=`<div class="row">${signedOut?btn('openProfile','Open Profile'):''}${btn('retry',limit?'Try Now':'Try Again')}${job.file?reveal:''}</div>`
-  }else if(job.phase==='stopped'&&job.file)action=reveal
-  const result=$('.result')
-  if(result.dataset.html!==action){result.innerHTML=action;result.dataset.html=action}
-}
-async function retryJob(){
-  const job=jobData()
-  if(!job)return
-  clearTimeout(video.job.timer)
-  video.job.retryAt=0
-  if(job.upload&&job.file&&job.phase==='error'){
-    try{await api('upload_again',{id:job.id});await refresh()}
-    catch(e){fail(e)}
-    return
-  }
-  video.job=null
-  startJob()
-}
-function syncLists(){
-  const job=jobData()
-  const signedOut=job?.error?.code==='signed_out'
-  if(signedOut&&!video.job.signedOut)api('youtube_state').then(found=>{yt=found;refreshAccounts()},fail)
-  video.job.signedOut=signedOut
-  if(!job?.upload||video.job.synced||job.phase!=='done')return
-  video.job.synced=true
-  const id=video.job.channel
-  api('youtube_state').then(found=>{
-    yt=found
-    const c=yt.channels.find(x=>x.id===id), chosen=c&&listsOf(c)
-    if(!chosen)return
-    chosen.names=chosen.names.filter(name=>{
-      const match=c.playlists.find(p=>p.name===name)
-      if(match&&!chosen.ids.includes(match.id))chosen.ids.push(match.id)
-      return !match
-    })
-    keep('yt-lists',ticked)
-    refreshAccounts()
-  }).catch(fail)
-}
-function reset(){
-  clearTimeout(video.job?.timer)
-  cancelDrawing()
-  endVoice()
-  video=blank();step=1;deleteAfter=false;publishTime=defaultDate()
-  display()
-}
-
-function footer(){
-  if(onCut)return
-  const missing=!video.picture&&!video.song?'Add a picture and a song':!video.picture?'Add a picture':!video.song?'Add a song':''
-  const tools=state?.tools
-  const setup=!tools?'':tools.error||(tools.ready?'':`Getting video tools ready… ${tools.percent}%`)
-  const issue=setup||(video.drawing?'Making a picture':step===1?missing:video.song&&video.picture?problem(video):'')
-  const finished=jobFinished()
-  const nav=steps.map((label,i)=>{
-    const done=i===0?!missing:i===1?step>1&&!issue:finished
-    return btn('step:'+(i+1),`<span>${done&&step!==i+1?icon('check'):i+1}</span>${label}`,done?'done':'',(step===i+1?'aria-current="step" ':'')+disabled(video.job||(missing||video.drawing)&&i>0))
-  }).join('<i></i>')
-  if($('#steps').dataset.state!==nav){$('#steps').innerHTML=nav;$('#steps').dataset.state=nav}
-  $('#back').disabled=step===1||!!video.job
-  const making=thinking(check())&&!check().clip
-  $('#status').textContent=step===3?setup||(making&&!video.job?'Animated is still being made.':''):issue||(step===2&&isStill()?'Ready. The picture stays still.':'Ready')
-  const next=$('#next'), running=jobRunning()
-  next.classList.toggle('primary',!running)
-  next.textContent=video.job?(finished?'Make Another Video':running?'Stop…':'Back to Publish'):step<3?'Next':uploading()?'Upload':'Save'
-  next.disabled=video.job?!!video.job.starting:!!video.drawing||!!missing||step===3&&!!(problem(video)||scheduleProblem()||uploading()&&(!channel()||connecting==='youtube')||tools&&!tools.ready)
-}
-function display(){
-  if(onCut)return
-  const main=$('main'), top=main.dataset.step===String(step)?main.scrollTop:0
-  const focused=main.contains(document.activeElement)?document.activeElement.dataset.do:''
-  main.dataset.step=step
-  if(step===2&&$('#studio')){
-    refreshStudio()
-  }else{
-    main.innerHTML=step===1?addPage():step===2?studio():publish()
-    main.scrollTop=top
-    if(step===2)mountStudio()
-  }
-  if(step===3){
-    thumbnail(video,$('#cover'))
-    if(video.job)updateJob()
-    else schedule()
-  }
-  if(focused)main.querySelector(`[data-do="${focused}"]:enabled`)?.focus({preventScroll:true})
-  footer()
-}
-function go(n){
-  if(video.job||video.drawing||n>1&&(!video.picture||!video.song))return
-  if(n===step)return
-  endVoice()
-  step=n
-  if(n>1)motionFor(video)
-  $('main').innerHTML=''
-  display()
-  if(n>1)openCheck()
-  $('#live').innerHTML=steps[n-1]+(video.song?' · '+plain(video.song.name):'')
-}
-function primaryAction(){
-  if(video.job){
-    if(jobFinished())reset()
-    else if(jobRunning())sheet('Stop making this video?','<p>Your picture and song will stay here.</p>','stop','Stop')
-    else{clearTimeout(video.job.timer);video.job=null;display()}
-  }else if(step<3)go(step+1)
-  else startJob()
-}
-function tab(cut,remember=true){
-  if(cut)endVoice()
-  onCut=cut
-  if(remember)keep('tab',cut?'cut':'music')
-  $('#cut').hidden=!cut
-  for(const el of all('#steps,main,#app>footer'))el.hidden=cut
-  $('#music').setAttribute('aria-pressed',!cut)
-  $('#youtube').setAttribute('aria-pressed',cut)
-  if(cut)renderCut()
-  else display()
-}
-function openMusic(){
-  if(aiState&&!signedIn()){connectSheet();return}
-  tab(false)
-}
-function notNow(){
-  dialog.close()
-  tab(true)
-  $('#music').focus()
-}
 
 function showUpdate(){
   const update=state?.update, phase=update?.state||''
@@ -1786,7 +370,7 @@ function showUpdate(){
   const html=(good&&text?icon('check'):'')+esc(text)
   if(status.dataset.html!==html){status.innerHTML=html;status.dataset.html=html}
   $('#updates [data-do=update]').hidden=!['available','retry'].includes(phase)
-  $('#updates [data-do=checkUpdate]').hidden=['available','retry','downloading','installing','checking'].includes(phase)||jobRunning()||state.jobs.some(working)
+  $('#updates [data-do=checkUpdate]').hidden=['available','retry','downloading','installing','checking'].includes(phase)||state.jobs.some(working)
   const meter=$('#updateMeter'), percent=phase==='installing'?100:update.percent
   meter.hidden=!['downloading','installing'].includes(phase)
   meter.setAttribute('aria-valuenow',percent)
@@ -1795,36 +379,30 @@ function showUpdate(){
 let checkedForUpdates=false
 function askUpdate(){
   const cutting=state.jobs.some(working)
-  const making=state.pictures.some(j=>RUNNING.includes(j.phase))
-  if(!cutting&&!making&&!video.picture&&!video.song)return startUpdate()
+  if(!cutting)return startUpdate()
   toggleProfile(false)
   profile.focus()
-  const warning=cutting?(making?'Updating stops your downloads and the video you are making.':'Updating stops your downloads.'):making?'Updating stops the video you are making.':
-    'Updating closes this video. The picture, the song and your changes are not kept.'
-  sheet('Update now?',`<p>${warning}</p>`,'startUpdate','Update Now',false,btn('cancel','Later'))
+  sheet('Update now?','<p>Updating stops your downloads.</p>','startUpdate','Update Now',btn('cancel','Later'))
 }
 async function startUpdate(){
   try{await api('install_update');await refresh()}
   catch(e){fail(e)}
 }
-function guide(music){
+function guide(){
   toggleProfile(false)
   const tile=(art,label)=>`<div>${art}<b>${label}</b></div>`
   const sample='<img class="sample" src="guide.jpg" alt="">'
-  const result=music?tile(sample,'Picture')+' + '+tile(icon('song'),'Song')+' = '+tile(sample,'Music video'):tile(icon('link'),'Link')+' = '+tile(sample,'23 parts')
-  const list=music?['<b>Add</b> a picture and a song. No picture? Press Suggest by AI.','<b>Check</b> the movement. Choose Still or Animated, or tell Codex in Chat what to change.',
-      `<b>Publish</b>${yt.available?' to YouTube, or save it to ':' and save it to '}${thisOne()}.`]:
-    ['<b>Paste</b> the YouTube link.','<b>Choose MP4</b> for video parts or <b>MP3</b> for sound only.','<b>Start.</b> The files go to '+plain(folderName())+'.']
-  sheet('Guide',`<div class="stack guide"><div class="seg">${btn('guideTab:music','Make Music Videos','',pressed(music))}${btn('guideTab:cut','Cut a YouTube Video','',pressed(!music))}</div>
-    <h3>What you get</h3><div class="center">${result}</div>${music?'':'<p>Save short video parts or one sound file.</p>'}
+  const result=tile(icon('link'),'Link')+' = '+tile(sample,'23 parts')
+  const list=['<b>Paste</b> the YouTube link.','<b>Choose MP4</b> for video parts or <b>MP3</b> for sound only.','<b>Start.</b> The files go to '+plain(folderName())+'.']
+  sheet('Guide',`<div class="stack guide">
+    <h3>What you get</h3><div class="center">${result}</div><p>Save short video parts or one sound file.</p>
     <ol>${list.map(line=>'<li>'+line+'</li>').join('')}</ol></div>`)
-  $('.guide [aria-pressed=true]').focus()
 }
 
 const link=$('#link'), target=$('#target'), time=$('#time'), player=$('#preview-video'), preview=$('#preview')
 let jobs=[], quality='best', explicitMode=false, previewCard, previewId='', previewIndex=0, backdropPressed=false
 let pollTimer, pollVersion=0, settingsQueue=Promise.resolve(), saving=0
-const hidden=new Set(), found=[], openCards=new Set()
+const hidden=new Set(), found=[]
 
 function videoURL(text){
   const raw=text.trim()
@@ -1954,7 +532,7 @@ function cardFor(job){
   card.className='stack'
   card.dataset.id=job.id
   card.innerHTML=`<div class="row"><div class="grow"><h3 translate="no"></h3><p></p></div><button type="button"></button></div>
-    <div role="status"></div><progress max="100"></progress><div class="row folder-actions">${btn('cut:open','Open Folder')}${btn('cut:copy','Copy Path')}</div>
+    <div role="status"></div><progress max="100"></progress><div class="row">${btn('cut:open','Open Folder')}${btn('cut:copy','Copy Path')}</div>
     <details><summary></summary><div class="files parts"></div></details>`
   return card
 }
@@ -2094,7 +672,7 @@ function startCuts(){
 function saveSettings(){
   const change={target:target.value,quality,language}
   saving++
-  settingsQueue=settingsQueue.then(()=>api('settings',change)).catch(e=>onCut?cutError(problemText(e)):fail(e)).finally(()=>saving--)
+  settingsQueue=settingsQueue.then(()=>api('settings',change)).catch(e=>cutError(problemText(e))).finally(()=>saving--)
   updateTarget()
 }
 async function chooseFolder(){
@@ -2116,15 +694,8 @@ async function refresh(){
         target.add(option)
       }
     }
-    const was=state&&JSON.stringify([state.settings,state.tools.ready,state.os])
-    const wasReady=state?.tools.ready, oldError=check()?.error?.code
-    const before=state&&video.motion?[isStill(),JSON.stringify(check()?.words)].join():''
-    const old=check()?.words
+    const was=state
     state=latest
-    const words=check()?.words
-    if(old?.title&&words)for(const key of ['title','description','tags'])if(old[key]!==words[key])video.motion[key]=''
-    if(voice?.ready&&!state.voice)voiceFailed(voice)
-    else voiceProgress()
     if(!saving&&pending===settingsQueue){
       quality=state.settings.quality
       target.value=state.settings.target
@@ -2135,117 +706,28 @@ async function refresh(){
     renderCut()
     showUpdate()
     refreshProfileButton()
-    if(!onCut){
-      if(was!==JSON.stringify([state.settings,state.tools.ready,state.os])&&!(step===2)&&!video.job)display()
-      else if(step===3&&video.job&&!video.job.starting){updateJob();footer()}
-      else if(step===3&&!video.job&&before!==[isStill(),JSON.stringify(check()?.words)].join())display()
-      else footer()
-      if(step===2)refreshStudio()
-    }
-    if(oldError!=='ai_failed'&&check()?.error?.code==='ai_failed')checkAI()
-    if(!onCut&&step>1&&!wasReady&&state.tools.ready&&!check())openCheck()
-    if(video.job)syncLists()
   }catch(e){
     if(version===pollVersion)fail(e)
   }finally{
     if(version===pollVersion){
-      const fast=!!voice||['checking','downloading','installing'].includes(state?.update?.state)||jobs.some(working)||state?.pictures?.some(j=>RUNNING.includes(j.phase))||thinking(state?.check)||state&&!state.tools.ready&&!state.tools.error
+      const fast=['checking','downloading','installing'].includes(state?.update?.state)||jobs.some(working)||state&&!state.tools.ready&&!state.tools.error
       pollTimer=setTimeout(refresh,fast?500:5000)
     }
   }
 }
 
 function dispatch(el){
-  const [key,value]=el.dataset.do.split(':'), n=+value
-  const m=video.motion
+  const [key,value]=el.dataset.do.split(':')
   switch(key){
     case 'language':
       if(value!==language){setLanguage(value);saveSettings()}
       return
-    case 'step':return go(n)
-    case 'files':
-      $('#attachments')?.hidePopover()
-      if(value==='picture')return choosePicture()
-      if(value==='song')return chooseSong()
-      if(value==='reference')return pick('shots').then(([path])=>path&&suggestPicture(path))
-      if(value==='shot')return pick('shots').then(addShots)
-      return exampleSheet()
-    case 'suggest':return suggestPicture()
     case 'folder':return chooseFolder()
-    case 'view':m.cover=value==='thumbnail';m.target='';m.pin=null;return refreshStudio()
-    case 'details':{
-      const out=output(video)
-      return sheet('Details',`<label>Description<textarea translate="no" id="description" rows="13">${esc(out.description)}</textarea></label><label>Tags<textarea translate="no" id="tags" rows="6">${esc(out.tags)}</textarea></label>`,'saveDetails','Done')
-    }
-    case 'saveDetails':{
-      const out=output(video)
-      for(const name of ['description','tags']){
-        const text=$('#'+name).value
-        if(text!==out[name])m[name]=text
-      }
-      dialog.close()
-      return redraw()
-    }
-    case 'removeShot':m.shots.splice(n,1);return chatContent()
-    case 'choice':m.still=value==='still';return refreshStudio()
-    case 'animate':m.still=false;m.cover=false;m.target='';m.pin=null;return command('check_again',{pick:pickOf(),count:m.count})
-    case 'choose':m.still=false;m.target='';m.pin=null;return command('check_choose',{n})
-    case 'addTake':if(!m.takes.includes(n))m.takes.push(n);chatContent();return $('#prompt').focus()
-    case 'removeTake':m.takes=m.takes.filter(t=>t!==n);return chatContent()
-    case 'checkStop':
-      if(check()?.stages[check().stage]==='qc'){m.still=false;m.cover=false}
-      return command('check_stop')
-    case 'checkUndo':return command('check_undo')
-    case 'play':play=!play;return refreshStudio()
-    case 'thing':m.target=m.target===value?'':value;m.pin=null;return refreshStudio()
-    case 'clearTarget':m.target='';m.pin=null;return refreshStudio(true)
-    case 'talk':return startVoice()
-    case 'endVoice':endVoice();return $('#prompt')?.focus()
-    case 'send':return sendRequest(m.draft)
-    case 'adjust':return command('check_part',{part:m.target,act:value,pick:pickOf()})
-    case 'retryAI':{
-      if(video.retry)return video.retry()
-      const retry=check()?.error?.retry
-      return retry&&command(retry.cmd,{...retry.body,pick:pickOf()})
-    }
-    case 'openConnect':return connectSheet()
-    case 'openProfile':toggleProfile(true);return (panel.querySelector('button:enabled')||profile).focus()
-    case 'playlists':return playlistSheet()
-    case 'saveLists':return saveLists()
-    case 'upload':case 'save':
-      upload=key==='upload'
-      keep('yt-upload',upload)
-      display()
-      return $(`[data-do=${key}]`)?.focus()
-    case 'fix':go(2);return $('#title')?.focus()
-    case 'retry':return retryJob()
-    case 'finder':return api('open_video',{id:video.job.id}).catch(fail)
-    case 'stop':dialog.close();return api('stop_video',{id:video.job.id}).then(refresh,fail)
-    case 'connect':return connect(value)
-    case 'cancelSignIn':return cancelSignIn()
-    case 'getAI':return api('get_ai',{name:value}).catch(fail)
-    case 'sync':return syncChannels(true)
-    case 'disconnect':
-      return api('youtube_disconnect',{id:el.dataset.id}).then(found=>{yt=found;redraw()},fail)
-    case 'guide':return guide(!onCut)
-    case 'guideTab':return guide(value==='music')
-    case 'continue':dialog.close();tab(false);return $('#steps [aria-current]:enabled')?.focus()
-    case 'notNow':return notNow()
+    case 'guide':return guide()
     case 'cancel':return dialog.close()
     case 'update':return askUpdate()
     case 'startUpdate':dialog.close();return startUpdate()
     case 'checkUpdate':checkedForUpdates=true;return api('check_update').then(refresh,fail)
-    case 'exampleFile':return pick('video').then(([path])=>{
-      if(!path||!dialog.open||!$('#exampleLink'))return
-      dialog.close()
-      copyMotion(path)
-    })
-    case 'useExample':{
-      const url=videoURL($('#exampleLink').value)
-      if(!url){$('#badExample').textContent="This isn't a YouTube video link.";return}
-      dialog.close()
-      return copyMotion(url.href)
-    }
     case 'cut':{
       if(value==='remove')return
       const card=el.closest('article'), job=jobs.find(j=>j.id===card?.dataset.id)
@@ -2271,89 +753,16 @@ document.addEventListener('click',e=>{
     previewId=part.closest('article').dataset.id
     return showPreviewPart(Number(part.dataset.index))
   }
-  const art=e.target.closest('.art')
-  const m=video.motion
-  if(art&&step===2&&m&&!m.cover){
-    const r=art.getBoundingClientRect()
-    m.pin={x:Math.round(1920*(e.clientX-r.x)/r.width),y:Math.round(1080*(e.clientY-r.y)/r.height)}
-    m.target=''
-    refreshStudio(true)
-  }
-})
-let composing=false
-document.addEventListener('compositionstart',()=>composing=true)
-document.addEventListener('compositionend',e=>{composing=false;input(e.target)})
-document.addEventListener('input',e=>{if(!composing&&!e.isComposing)input(e.target)})
-function input(el){
-  if(el.id==='exampleLink'){
-    $('#badExample').textContent=''
-    $('[data-do=useExample]').disabled=!el.value.trim()
-  }
-  if(el.id==='title'){
-    video.motion.title=el.title=el.value
-    footer()
-  }
-  if(el.id==='deleteAfter'){deleteAfter=el.checked;schedule()}
-  if(el.id==='prompt')editDraft(el)
-  if(el.id==='publishTime'){
-    publishTime=el.value
-    schedule();footer()
-  }
-}
-document.addEventListener('change',e=>{
-  const select=e.target
-  if(select.id==='count'){
-    video.motion.count=clamp(Math.floor(+select.value)||1,1,5)
-    select.value=video.motion.count
-  }else if('pick' in select.dataset){
-    picks={...pickOf(),[select.name]:select.value}
-    picks=pickOf()
-    keep('ai-picks',picks)
-    refreshAccounts()
-  }else if(select.id==='channel'){
-    if(select.value==='add'){
-      select.value=channel().id
-      connect('youtube')
-    }else{
-      channelId=select.value
-      keep('yt-channel',channelId)
-      display()
-    }
-  }
 })
 document.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&e.target.id==='newList'&&!e.isComposing){e.preventDefault();return saveLists()}
-  if(e.key==='Enter'&&e.target.id==='exampleLink'&&!e.isComposing){e.preventDefault();return $('[data-do=useExample]').click()}
   if(preview.open){
     if(oneFile(previewJob())||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
     e.preventDefault()
     return showPreviewPart(previewIndex+(e.key==='ArrowLeft'?-1:1))
   }
-  if(e.key==='Escape'&&voice)return endVoice()
   if(!panel.hidden&&e.key==='Escape'){toggleProfile(false);return profile.focus()}
-  const m=video.motion
-  if(dialog.open||e.isComposing||composing||onCut||step!==2||!m)return
-  if(e.target.id==='title'){
-    if(e.key==='Enter')e.target.blur()
-    return
-  }
-  if(e.key==='Escape'){m.target='';m.pin=null;refreshStudio()}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&e.target.id!=='prompt'){e.preventDefault();command('check_undo')}
-  if(e.target.id==='prompt'&&e.key==='Enter'&&!e.shiftKey&&e.keyCode!==229){e.preventDefault();sendRequest(m.draft)}
 })
-dialog.addEventListener('cancel',e=>{
-  if($('#signIn')){
-    e.preventDefault()
-    notNow()
-  }
-})
-addEventListener('pagehide',endVoice)
-addEventListener('focus',()=>{if(aiState&&(!aiState.codex.installed||!signedIn()))checkAI()})
 profile.onclick=()=>toggleProfile(panel.hidden)
-$('#music').onclick=()=>{tabChosen=true;openMusic()}
-$('#youtube').onclick=()=>{tabChosen=true;tab(true)}
-$('#next').onclick=primaryAction
-$('#back').onclick=()=>go(step-1)
 
 player.addEventListener('error',()=>{
   if(!preview.open||!player.error)return
@@ -2424,46 +833,8 @@ for(const radio of all('input[name=quality]'))radio.onchange=()=>{
   saveSettings()
 }
 
-function endDrag(){all('.over').forEach(el=>el.classList.remove('over'))}
-function dropped(payload){
-  endDrag()
-  if(payload.type==='leave'){document.body.classList.remove('dragging');return}
-  const ratio=window.devicePixelRatio||1
-  const at=payload.position&&document.elementFromPoint(payload.position.x/ratio,payload.position.y/ratio)
-  if(payload.type!=='drop'){
-    document.body.classList.add('dragging')
-    if(step===1&&!onCut&&!dialog.open)at?.closest('.drop')?.classList.add('over')
-    return
-  }
-  document.body.classList.remove('dragging')
-  if(!payload.paths?.length||dialog.open||preview.open)return
-  if(!onCut&&step===2){
-    if(at?.closest('.conversation'))addShots(payload.paths.filter(p=>IMG.includes(ext(p))))
-    return
-  }
-  if(!onCut&&step!==1)return
-  if(onCut){
-    if(video.job||aiState&&!signedIn())return
-    if(!payload.paths.some(p=>[...IMG,...VID,...SONG].includes(ext(p))))return message('Drop a picture, a song or a video.')
-    step=1
-    tab(false)
-  }
-  takeFiles(payload.paths,at?.closest('.drop')?.dataset.kind)
-}
-try{T?.webview?.getCurrentWebview().onDragDropEvent(e=>dropped(e.payload))?.catch?.(()=>{})}catch{}
-
-setInterval(()=>{
-  if(!panel.hidden&&$('#syncLine')&&yt.channels.length)$('#syncLine').innerHTML=syncText()
-  if(step===3&&!video.job&&!onCut){schedule();footer()}
-},30000)
-tab(onCut,false)
+renderCut()
 refresh()
-api('youtube_state').then(found=>{
-  yt=found
-  redraw()
-  syncChannels(false)
-}).catch(fail)
-checkAI()
 </script>
 </body>
 </html>
