@@ -79,11 +79,15 @@ struct PickBody {
 #[tauri::command]
 pub async fn pick_files(app: AppHandle, body: Value) -> Reply<Vec<String>> {
     let request: PickBody = parse(body)?;
+    let lang = app.state::<App>().language();
     let (title, lists): (&str, Vec<&[&str]>) = match request.kind.as_str() {
-        "picture" => ("Pictures and videos", vec![&IMAGES, &VIDEOS]),
-        "song" => ("Music and videos", SOUND.to_vec()),
-        "video" => ("Videos", vec![&VIDEOS]),
-        "shots" => ("Pictures", vec![&IMAGES]),
+        "picture" => (
+            lang.pick("Pictures and videos", "图片和视频"),
+            vec![&IMAGES, &VIDEOS],
+        ),
+        "song" => (lang.pick("Music and videos", "歌和视频"), SOUND.to_vec()),
+        "video" => (lang.pick("Videos", "视频"), vec![&VIDEOS]),
+        "shots" => (lang.pick("Pictures", "图片"), vec![&IMAGES]),
         _ => return Err(Failure::failed()),
     };
     let extensions: Vec<&str> = lists.concat();

@@ -22,6 +22,10 @@ Approved plans live in `docs/plans/`. Read the relevant plans before changing be
 - `261228-plan-real-movement.md` covers animation programs, working folders and the preview and video renderer. It replaces the earlier rules for movement and painted parts.
 - `261228-plan-after-2-7.md` covers MP3, live voice, Codex speed and usage, thumbnail text, picture suggestions and animations.
 - `261228-plan-reference-picture.md` covers how Suggest with Reference follows the chosen picture.
+- `261229-plan-whole-caption.md` covers showing the whole caption under a suggested picture and keeping the chat in the user's language.
+- `261229-plan-live-progress.md` covers one check per animation, live steps, time left, Cancel and the connected account.
+- `261229-plan-app-language.md` covers the language setting and Chinese text.
+- `261229-plan-reference-and-song.md` covers how Suggest with Reference uses both the picture and the song.
 
 ## House rules
 
@@ -62,6 +66,7 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 - Stop kills that job's running tool process group on Mac or its process tree on Windows. Finished files stay in the output folder.
 - On Mac, each animation or video worker runs `caffeinate -i -w <app pid>` to prevent idle sleep until the worker finishes, fails or is cancelled.
 - Version comes from `src-tauri/Cargo.toml`. The updater checks at startup and on request and only offers an **Update** button. Update downloads with progress, verifies the signature, writes `<config>/VideoCutter/updated`, stops every job and reopens the app. On Mac, `request_restart` reopens the app, which runs `/usr/bin/open` on its own bundle to bring the window to the front. On Windows the passive installer reopens it with `/R`. The reopened app shows "Updated to version X."
+- Profile saves `language` in `config.json`. English (`en`) is the default. Simplified Chinese (`zh`) uses the English keys in `web/zh.js`. Mark user and AI text with `translate="no"`. Chat starts in the app language and then follows the user's last message.
 
 ## YouTube behaviour seen in testing
 
@@ -72,12 +77,13 @@ rejects 9-10 min), references have per-model maximums, and Kling 3.0 Omni needs 
 
 - One picture plus one song (or a video, sound only) makes one MP4. The page has Add, Check and Publish.
 - One 60 s, 24 fps loop is rendered at 1920x1080 and joined with the song. The preview is 12 s at half size.
-- Codex writes `film.js` in `make/NUMBER`, paints layers when needed and checks its own frames. The app deletes the original paintings from `~/.codex/generated_images` after the turn.
-- Each job starts with fresh working copies in `make`. The app saves each new version in `kept` and uses that copy for both the preview and the video. Codex checks the preview by opening its file.
+- Codex writes `film.js` in `make/NUMBER` and paints layers when needed. The app deletes the original paintings from `~/.codex/generated_images` after the turn.
+- Each job starts with fresh working copies in `make`. The app saves each new version in `kept` and uses that copy for both the preview and the video. Codex checks each new animation once, lists faults, then fixes them. Cancel during that check keeps the version made before it. Codex checks chat changes in the same turn.
+- Chat, animation cards and voice use the live STEPS list. Time left uses the last completed stages for the same model, effort and speed in `<config>/VideoCutter/times.json`.
 - `run.js` runs the program in Deno with read access only to the animation folder and the runner itself. Six frames are drawn at once and sent straight to ffmpeg. Only one film is drawn at a time. `main()` turns App Nap off.
 - AI is Codex only, signed in by its own command and used only through `codex app-server` (`codex.rs`). A reached limit returns `ai_limit`. No line from Codex is logged. Its threads start without the user's own plugins, apps and MCP servers.
-- One minute from the middle of the song is sent to a model that takes audio; others get a picture of the sound.
-- Model, Effort and Speed apply to drawing and animation. The profile shows how much of each Codex limit is left when available.
+- One minute from the middle of the song is sent to a model that takes audio. For other models, the first model that takes audio listens once per song and its words are used. When no model can listen, Suggest says so and makes no picture.
+- Model, Effort and Speed apply to drawing and animation. The default model is the first listed model that takes audio. The profile shows the connected email, workspace and remaining Codex limits when available. Account details stay out of the log.
 - Live voice uses Codex realtime v3 over WebRTC in Check. A separate listener interrupts turns on the voice thread. Requests wait for the current job and use the same chat and Undo as typing. Leaving Check releases the microphone.
 - Animate Again makes 1 to 5 animations. The count starts at 1 for each picture and song. The video is made from the chosen one.
 - `src-tauri/src/check.txt` holds facts and the owner's own words about movement. Do not add rules of taste, amount, style or camera, or effects for one kind of picture, to the prompts or code.

@@ -345,7 +345,12 @@ fn reply(stream: &mut TcpStream, status: &str, text: &str) {
     );
 }
 
-fn wait_for_code(listener: &TcpListener, control: &Control, state: &str) -> Result<String> {
+fn wait_for_code(
+    app: &App,
+    listener: &TcpListener,
+    control: &Control,
+    state: &str,
+) -> Result<String> {
     let deadline = Instant::now() + Duration::from_secs(300);
     loop {
         if control.stopped() || Instant::now() > deadline {
@@ -384,7 +389,10 @@ fn wait_for_code(listener: &TcpListener, control: &Control, state: &str) -> Resu
         reply(
             &mut stream,
             "200 OK",
-            "You can close this page and go back to Video Cutter.",
+            app.language().pick(
+                "You can close this page and go back to Video Cutter.",
+                "现在可以关掉这个网页，回到 Video Cutter。",
+            ),
         );
         return value("code").ok_or_else(|| unfinished().into());
     }
@@ -413,7 +421,7 @@ fn sign_in(handle: &AppHandle, app: &App, control: &Control) -> Result<()> {
         ],
     )?;
     handle.opener().open_url(url.as_str(), None::<&str>)?;
-    let code = wait_for_code(&listener, control, &state)?;
+    let code = wait_for_code(app, &listener, control, &state)?;
     let got = token(
         &client()?,
         control,

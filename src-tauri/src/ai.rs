@@ -94,7 +94,14 @@ fn takes(model: &Value, input: &str) -> bool {
 pub fn hears(model: &str) -> bool {
     cached_models()
         .iter()
-        .any(|m| m["slug"] == model && takes(m, "audio"))
+        .any(|m| m["visibility"] == "list" && m["slug"] == model && takes(m, "audio"))
+}
+
+pub fn listener() -> Option<String> {
+    cached_models()
+        .iter()
+        .filter(|m| m["visibility"] == "list" && takes(m, "audio"))
+        .find_map(|m| m["slug"].as_str().map(str::to_owned))
 }
 
 fn codex_models() -> Value {
@@ -177,10 +184,15 @@ pub async fn ai_state(app: AppHandle) -> Reply<Value> {
 }
 
 #[tauri::command]
-pub async fn ai_usage(app: AppHandle) -> Vec<Value> {
+pub async fn ai_usage(app: AppHandle) -> Value {
     blocking(move || {
-        let answer = codex::codex(&app)?.call("account/rateLimits/read", json!({}))?;
-        Ok(["primary", "secondary"]
+        let codex = codex::codex(&app)?;
+        let account = codex.call("account/read", json!({})).unwrap_or_default();
+        let account = &account["account"];
+        let answer = codex
+            .call("account/rateLimits/read", json!({}))
+            .unwrap_or_default();
+        let limits: Vec<_> = ["primary", "secondary"]
             .iter()
             .filter_map(|key| {
                 let limit = &answer["rateLimits"][*key];
@@ -190,7 +202,11 @@ pub async fn ai_usage(app: AppHandle) -> Vec<Value> {
                     "resetsAt": limit["resetsAt"].as_i64()
                 }))
             })
-            .collect())
+            .collect();
+        Ok(json!({
+            "email": account["email"].as_str(), "workspaceName": account["workspaceName"].as_str(),
+            "limits": limits
+        }))
     })
     .await
     .unwrap_or_default()
@@ -334,19 +350,50 @@ struct DrawBody {
     avoid: Vec<String>,
 }
 
+fn draw_request(app: &App, body: Value) -> Reply<DrawBody> {
+    ready(app)?;
+    let mut request: DrawBody = parse(body)?;
+    check_song(&request.song)?;
+    request.pick = request.pick.checked()?;
+    Ok(request)
+}
+
+fn draw_dir(app: &App) -> Reply<PathBuf> {
+    let dir = app.cache.join("thumbs").join(format!("draw-{}", new_id()));
+    private_dir(&dir).map_err(|e| app.fail(e))?;
+    Ok(dir)
+}
+
+#[tauri::command]
+pub async fn listen(app: AppHandle, body: Value) -> Reply<()> {
+    blocking(move || {
+        let backend = app.state::<App>();
+        let DrawBody { mut pick, song, .. } = draw_request(&backend, body)?;
+        if hears(&pick.model) || check::known(&song).is_some() && listener().is_some() {
+            return Ok(());
+        }
+        let dir = draw_dir(&backend)?;
+        if pick.model.is_empty() {
+            pick.model = codex::thread(&app, &dir, "")
+                .map_err(check::listen_error)?
+                .model;
+            if hears(&pick.model) {
+                return Ok(());
+            }
+        }
+        check::sound(&app, &backend.background, &dir, &song, &pick.model, &pick)?;
+        Ok(())
+    })
+    .await
+}
+
 #[tauri::command]
 pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
     blocking(move || {
         let backend = app.state::<App>();
-        ready(&backend)?;
-        let request: DrawBody = parse(body)?;
-        check_song(&request.song)?;
-        let pick = request.pick.checked()?;
-        let dir = backend
-            .cache
-            .join("thumbs")
-            .join(format!("draw-{}", new_id()));
-        private_dir(&dir).map_err(|e| backend.fail(e))?;
+        let request = draw_request(&backend, body)?;
+        let pick = request.pick;
+        let dir = draw_dir(&backend)?;
         let mut images = Vec::new();
         let look = if !request.reference.is_empty() {
             let source = Path::new(&request.reference);
@@ -391,14 +438,16 @@ pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
         };
         let thread = codex::thread(&app, &dir, &pick.model)?;
         let song = check::sound(
-            &backend,
+            &app,
             &backend.background,
             &dir,
             &request.song,
-            hears(&thread.model),
-        );
+            &thread.model,
+            &pick,
+        )?;
         let text = fill(check::prompt("DRAW"), &request.song)
-            .replace("<SOUND>", song.said)
+            .replace("<LANGUAGE>", backend.language().name())
+            .replace("<SOUND>", &song.said)
             .replace("<LOOK>", &look);
         let mut input = vec![check::text(&text)];
         input.append(&mut images);
@@ -419,9 +468,14 @@ pub async fn draw(app: AppHandle, body: Value) -> Reply<Value> {
                 "Codex didn't make a picture. Try again.",
             ));
         }
-        let why: String = said
+        let why = said
             .last()
-            .map(|s| s.trim().chars().take(200).collect())
+            .map(|s| {
+                s.trim()
+                    .replace(&format!("[drawn.png]({})", path.display()), "the picture")
+                    .replace("`drawn.png`", "the picture")
+                    .replace("drawn.png", "the picture")
+            })
             .unwrap_or_default();
         Ok(json!({"why": why, "path": path}))
     })

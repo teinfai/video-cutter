@@ -358,7 +358,7 @@ pub fn voice(
             let params = json!({
                 "threadId": thread.id, "outputModality": "audio", "version": "v3",
                 "transport": {"type": "webrtc", "sdp": sdp}, "clientManagedHandoffs": true,
-                "includeStartupContext": false, "prompt": crate::check::prompt("VOICE"),
+                "includeStartupContext": false, "prompt": crate::check::prompt("VOICE").replace("<LANGUAGE>", app.language().name()),
                 "initialItems": [{"role": "developer", "text": seen}]
             });
             let sent =
@@ -480,12 +480,7 @@ pub fn turn(
         if control.stopped() {
             return Err(stopped());
         }
-        let effort = if pick.effort.is_empty() {
-            "high"
-        } else {
-            &pick.effort
-        };
-        let mut params = json!({"threadId": thread.id, "input": input, "effort": effort});
+        let mut params = json!({"threadId": thread.id, "input": input, "effort": pick.effort()});
         if !pick.speed.is_empty() {
             params["serviceTier"] = json!(pick.speed);
         }

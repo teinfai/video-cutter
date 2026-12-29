@@ -122,9 +122,30 @@ impl fmt::Display for Failure {
 }
 impl std::error::Error for Failure {}
 
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Language {
+    En,
+    Zh,
+}
+
+impl Language {
+    fn pick(self, en: &'static str, zh: &'static str) -> &'static str {
+        match self {
+            Self::En => en,
+            Self::Zh => zh,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        self.pick("English", "Simplified Chinese")
+    }
+}
+
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Settings {
+    language: Language,
     target: String,
     quality: String,
     output_dir: PathBuf,
@@ -198,6 +219,10 @@ struct App {
 }
 
 impl App {
+    fn language(&self) -> Language {
+        lock(&self.inner).settings.language
+    }
+
     fn new_sign_in(&self) -> Arc<Control> {
         let control = Arc::new(Control::default());
         std::mem::replace(&mut *lock(&self.signing), control.clone()).stop(self);
@@ -231,6 +256,7 @@ impl App {
             .asset_protocol_scope()
             .allow_directory(cache.join("thumbs"), true)?;
         let mut settings = Settings {
+            language: Language::En,
             target: "flova".into(),
             quality: "best".into(),
             output_dir: dirs::home_dir()
@@ -359,6 +385,7 @@ fn stop(app: tauri::State<'_, App>, body: Value) -> Reply<()> {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SettingsChange {
+    language: Language,
     target: String,
     quality: String,
 }
@@ -371,6 +398,7 @@ fn settings(app: tauri::State<'_, App>, body: Value) -> Reply<Settings> {
     }
     let mut inner = lock(&app.inner);
     let cfg = Settings {
+        language: change.language,
         target: change.target,
         quality: change.quality,
         ..inner.settings.clone()
@@ -381,11 +409,12 @@ fn settings(app: tauri::State<'_, App>, body: Value) -> Reply<Settings> {
 #[tauri::command]
 async fn choose_folder(app: AppHandle) -> Reply<Settings> {
     let handle = app.clone();
+    let language = app.state::<App>().language();
     let picked = async_runtime::spawn_blocking(move || {
         handle
             .dialog()
             .file()
-            .set_title("Choose where to save")
+            .set_title(language.pick("Choose where to save", "选择保存位置"))
             .blocking_pick_folder()
     })
     .await
@@ -592,13 +621,17 @@ fn request_close(handle: &AppHandle) {
     }
     inner.confirming = true;
     let running = working || inner.running();
+    let language = inner.settings.language;
     drop(inner);
     if running {
         let app = handle.clone();
         handle
             .dialog()
-            .message("Stop everything and quit?")
-            .buttons(MessageDialogButtons::YesNo)
+            .message(language.pick("Stop everything and quit?", "要停止所有任务并退出吗？"))
+            .buttons(MessageDialogButtons::OkCancelCustom(
+                language.pick("Yes", "停止并退出").into(),
+                language.pick("No", "取消").into(),
+            ))
             .show(move |yes| {
                 if yes {
                     quit(app, false);
@@ -659,6 +692,7 @@ fn main() {
             ai::ai_sign_in,
             ai::cancel_sign_in,
             ai::get_ai,
+            ai::listen,
             ai::draw,
             check::check_open,
             check::check_again,
